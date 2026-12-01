@@ -99,7 +99,7 @@ function App() {
           }}
         >
           {location.pathname !== '/' && isValidRoute && <Header />}
-          {!isValidRoute && <LanguageToggle variant="floating" />}
+          {!isValidRoute && <LanguageToggle variant="floating" showAudio />}
           <div key={location.pathname} className="page-transition-wrapper">
             <Suspense fallback={<div style={{ minHeight: '100svh', width: '100%' }} />}>
               <Routes location={location}>

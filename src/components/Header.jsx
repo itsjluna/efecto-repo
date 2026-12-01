@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Image, Mail, Phone, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { Home, Image, Mail, Phone, Sparkles } from 'lucide-react';
 import { useAudio } from './AudioProvider';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageToggle from './LanguageToggle';
@@ -10,7 +10,7 @@ const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const location = useLocation();
-  const { isEnabled, toggleAudio, playHoverChime, playClickPulse } = useAudio();
+  const { playHoverChime, playClickPulse } = useAudio();
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -77,22 +77,7 @@ const Header = () => {
               </>
             )}
             
-            {!isMobile && (
-              <>
-                <button 
-                  type="button"
-                  onClick={() => { toggleAudio(); playClickPulse(); }} 
-                  onMouseEnter={handleLinkHover}
-                  className="audio-toggle-btn" 
-                  title={t.nav.toggleSound}
-                  aria-label={t.nav.toggleSound}
-                >
-                  {isEnabled ? <Volume2 size={21} strokeWidth={1.5} /> : <VolumeX size={21} strokeWidth={1.5} />}
-                </button>
-
-                <LanguageToggle variant="header" />
-              </>
-            )}
+            {!isMobile && <LanguageToggle variant="header" showAudio />}
           </nav>
           
           {!isMobile && !isWeddings && (

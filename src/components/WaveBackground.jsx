@@ -28,6 +28,11 @@ const PALETTES = {
     base: new THREE.Color(0.85, 0.65, 0.7),
     accent: new THREE.Color(0.95, 0.85, 0.65),
     highlight: new THREE.Color(1.0, 0.95, 0.95)
+  },
+  '/development': { // Precision Cobalt & Cyan
+    base: new THREE.Color(0.08, 0.32, 0.88),
+    accent: new THREE.Color(0.0, 0.78, 0.95),
+    highlight: new THREE.Color(0.36, 0.16, 0.84)
   }
 };
 

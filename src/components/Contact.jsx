@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAudio } from './AudioProvider';
+import { useLanguage } from '../context/LanguageContext';
 import StatusModal from './StatusModal';
 import './Contact.css';
 
@@ -7,7 +8,8 @@ const Contact = () => {
   const formRef = useRef(null);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('idle');
-  const { playSuccessTrill, playHoverChime, playClickPulse } = useAudio();
+  const { playSuccessTrill, playClickPulse } = useAudio();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -60,33 +62,30 @@ const Contact = () => {
 
   return (
     <>
-      <StatusModal status={status} successMsg="Transmission complete. We will be in touch shortly." errorMsg="Signal disrupted. Please try again." />
+      <StatusModal status={status} successMsg={t.contact.successMsg} errorMsg={t.contact.errorMsg} />
       <section id="contact" className="contact-section section-padding container">
         <div className="contact-grid" ref={formRef}>
           <div className="contact-text">
-            <h2>Let's create something extraordinary.</h2>
-            <p>
-              Ready to elevate your brand's visual identity? Fill out the form, 
-              and our team will be in touch within 24 hours.
-            </p>
+            <h2>{t.contact.heading}</h2>
+            <p>{t.contact.description}</p>
           </div>
           <div className="contact-form-wrapper">
             <form className="main-contact-form" onSubmit={handleSubmit}>
               <div className="form-group">
-                <label htmlFor="name">Full Name</label>
-                <input type="text" id="name" placeholder="Jane Doe" value={formData.name} onChange={handleChange} required />
+                <label htmlFor="name">{t.contact.nameLabel}</label>
+                <input type="text" id="name" placeholder={t.contact.namePlaceholder} value={formData.name} onChange={handleChange} required />
               </div>
               <div className="form-group">
-                <label htmlFor="email">Email Address</label>
-                <input type="email" id="email" placeholder="jane@company.com" value={formData.email} onChange={handleChange} required />
+                <label htmlFor="email">{t.contact.emailLabel}</label>
+                <input type="email" id="email" placeholder={t.contact.emailPlaceholder} value={formData.email} onChange={handleChange} required />
               </div>
               <div className="form-group">
-                <label htmlFor="message">Project Details</label>
-                <textarea id="message" rows="5" placeholder="Tell us about your visual needs..." value={formData.message} onChange={handleChange} required></textarea>
+                <label htmlFor="message">{t.contact.detailsLabel}</label>
+                <textarea id="message" rows="5" placeholder={t.contact.detailsPlaceholder} value={formData.message} onChange={handleChange} required></textarea>
               </div>
               
               <button type="submit" className="btn btn-primary btn-submit" disabled={status === 'loading'}>
-                {status === 'loading' ? 'Sending Request...' : 'Submit Request'}
+                {status === 'loading' ? t.contact.sending : t.contact.submit}
               </button>
             </form>
           </div>

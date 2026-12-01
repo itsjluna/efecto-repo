@@ -1,47 +1,46 @@
-import React from 'react';
+import { useMemo } from 'react';
 import Hero from '../components/Hero';
 import RegistrationInfo from '../components/RegistrationInfo';
 import ServicesList from '../components/ServicesList';
 import Gallery from '../components/Gallery';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
-
-const marketingItems = [
-  { id: 1, type: 'image', src: '/gallery5.jpg', size: 'large', title: 'Brand Management' },
-  { id: 2, type: 'image', src: '/gallery3.jpg', size: 'small', title: 'Graphic Design' },
-  { id: 't1', type: 'text', size: 'small', title: 'OUR APPROACH', content: 'Data-driven strategies paired with world-class design to amplify your reach.' },
-  { id: 3, type: 'image', src: '/gallery1.jpg', size: 'medium', title: 'Web Development' },
-  { id: 4, type: 'image', src: '/gallery7.jpg', size: 'medium', title: 'Mobile App Development' },
-  { id: 't2', type: 'text', size: 'small', title: 'IMPACT', content: 'We don\'t just chase metrics; we build sustainable digital ecosystems.' },
-  { id: 't3', type: 'text', size: 'small', title: 'STRATEGY', content: 'Tailored roadmaps designed specifically for your industry landscape.' },
-  { id: 5, type: 'image', src: '/gallery4.jpg', size: 'large', title: 'Social Media Management' },
-  { id: 6, type: 'image', src: '/gallery2.jpg', size: 'medium', title: 'Website Management' },
-  { id: 't4', type: 'text', size: 'medium', title: 'RESULTS', content: 'Transparent reporting and continuous optimization to maximize your ROI.' },
-  { id: 7, type: 'image', src: '/gallery6.jpg', size: 'wide', title: 'Digital Branding' },
-];
-
-const marketingServices = [
-  "BRAND MANAGEMENT",
-  "WEB & MOBILE DEVELOPMENT",
-  "GRAPHIC DESIGN",
-  "SOCIAL MEDIA MANAGEMENT",
-  "SEO & DIGITAL CAMPAIGNS"
-];
+import { useLanguage } from '../context/LanguageContext';
 
 const Marketing = () => {
+  const { t } = useLanguage();
+  const copy = t.marketing;
+
+  const marketingItems = useMemo(
+    () => [
+      { id: 1, type: 'image', src: '/gallery5.jpg', size: 'large', title: copy.items[1] },
+      { id: 2, type: 'image', src: '/gallery3.jpg', size: 'small', title: copy.items[2] },
+      { id: 't1', type: 'text', size: 'small', title: copy.items.t1Title, content: copy.items.t1Content },
+      { id: 3, type: 'image', src: '/gallery1.jpg', size: 'medium', title: copy.items[3] },
+      { id: 4, type: 'image', src: '/gallery7.jpg', size: 'medium', title: copy.items[4] },
+      { id: 't2', type: 'text', size: 'small', title: copy.items.t2Title, content: copy.items.t2Content },
+      { id: 't3', type: 'text', size: 'small', title: copy.items.t3Title, content: copy.items.t3Content },
+      { id: 5, type: 'image', src: '/gallery4.jpg', size: 'large', title: copy.items[5] },
+      { id: 6, type: 'image', src: '/gallery2.jpg', size: 'medium', title: copy.items[6] },
+      { id: 't4', type: 'text', size: 'medium', title: copy.items.t4Title, content: copy.items.t4Content },
+      { id: 7, type: 'image', src: '/gallery6.jpg', size: 'wide', title: copy.items[7] },
+    ],
+    [copy]
+  );
+
   return (
     <>
       <main style={{ position: 'relative', zIndex: 1 }}>
         <Hero 
-          title="DIGITAL & MARKETING" 
-          subtitle="DRIVING DIGITAL EXCELLENCE" 
-          info="A cutting-edge agency focused on delivering measurable results and scalable digital infrastructure. From holistic brand management to robust web and mobile development, we engineer your market dominance across North America." 
+          title={copy.heroTitle} 
+          subtitle={copy.heroSubtitle} 
+          info={copy.heroInfo} 
         />
-        <ServicesList services={marketingServices} title="CORE CAPABILITIES" />
+        <ServicesList services={copy.services} title={copy.servicesTitle} />
         <RegistrationInfo 
-          title="Efecto Marketing Services" 
-          desc="We build and amplify your digital presence. Our division specializes in comprehensive branding, striking graphic design, scalable web & mobile development, and data-driven social media management." 
-          actionText="Request an Audit"
+          title={copy.regTitle} 
+          desc={copy.regDesc} 
+          actionText={copy.regAction}
         />
         <Gallery items={marketingItems} />
         <Contact />

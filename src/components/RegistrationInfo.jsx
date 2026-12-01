@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useAudio } from './AudioProvider';
+import { useLanguage } from '../context/LanguageContext';
 import StatusModal from './StatusModal';
 import './RegistrationInfo.css';
 
-const RegistrationInfo = ({ title, desc, actionText = "Book a Session" }) => {
+const RegistrationInfo = ({ title, desc, actionText }) => {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState('idle');
   const { playSuccessTrill, playClickPulse } = useAudio();
+  const { t } = useLanguage();
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
@@ -35,7 +37,7 @@ const RegistrationInfo = ({ title, desc, actionText = "Book a Session" }) => {
 
   return (
     <>
-      <StatusModal status={status} successMsg="Subscription established." errorMsg="Connection failed. Try again." />
+      <StatusModal status={status} successMsg={t.registration.successMsg} errorMsg={t.registration.errorMsg} />
       <section id="registration-info" className="registration-info-wrapper">
         <div className="registration-info section-padding container">
           <div className="info-grid">
@@ -43,23 +45,23 @@ const RegistrationInfo = ({ title, desc, actionText = "Book a Session" }) => {
               <h2>{title}</h2>
               <p>{desc}</p>
               <div className="contact-actions">
-                <a href="#contact" className="btn btn-primary">{actionText}</a>
+                <a href="#contact" className="btn btn-primary">{actionText || t.photography.regAction}</a>
               </div>
             </div>
             
             <div className="registration-box">
-              <h3>Stay Updated</h3>
-              <p>Subscribe to our newsletter for the latest visual trends and exclusive offers.</p>
+              <h3>{t.registration.stayUpdated}</h3>
+              <p>{t.registration.newsletterDesc}</p>
               <form className="email-form" onSubmit={handleSubscribe}>
                 <input 
                   type="email" 
-                  placeholder="Enter your email address" 
+                  placeholder={t.registration.emailPlaceholder} 
                   value={email} 
                   onChange={(e) => setEmail(e.target.value)} 
                   required 
                 />
                 <button type="submit" className="btn btn-primary" disabled={status === 'loading'}>
-                  {status === 'loading' ? '...' : 'Subscribe'}
+                  {status === 'loading' ? '...' : t.registration.subscribe}
                 </button>
               </form>
             </div>

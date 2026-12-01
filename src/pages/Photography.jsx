@@ -1,47 +1,46 @@
-import React from 'react';
+import { useMemo } from 'react';
 import Hero from '../components/Hero';
 import RegistrationInfo from '../components/RegistrationInfo';
 import ServicesList from '../components/ServicesList';
 import Gallery from '../components/Gallery';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
-
-const photographyItems = [
-  { id: 1, type: 'image', src: '/gallery1.jpg', size: 'large', title: 'Weddings & Elopements' },
-  { id: 2, type: 'image', src: '/gallery2.jpg', size: 'small', title: 'Corporate Events' },
-  { id: 't1', type: 'text', size: 'small', title: 'OUR VISION', content: 'Crafting pixel-perfect imagery that captures the raw emotion of your moments.' },
-  { id: 3, type: 'image', src: '/gallery3.jpg', size: 'medium', title: 'Brand Lifestyle' },
-  { id: 4, type: 'image', src: '/gallery4.jpg', size: 'medium', title: 'Marketing Campaigns' },
-  { id: 't2', type: 'text', size: 'small', title: 'PERSPECTIVE', content: 'Lenses that capture more than light; they capture pure ambition.' },
-  { id: 't3', type: 'text', size: 'small', title: 'FOCUS', content: 'Uncompromising attention to detail in every single frame.' },
-  { id: 5, type: 'image', src: '/gallery5.jpg', size: 'large', title: 'Editorial & Fashion' },
-  { id: 6, type: 'image', src: '/gallery6.jpg', size: 'medium', title: 'Product Photography' },
-  { id: 't4', type: 'text', size: 'medium', title: 'INNOVATION', content: 'Pushing the boundaries of modern visual storytelling.' },
-  { id: 7, type: 'image', src: '/gallery7.jpg', size: 'wide', title: 'Live Performances' },
-];
-
-const photographyServices = [
-  "WEDDINGS & ELOPEMENTS",
-  "CORPORATE EVENTS",
-  "BRAND LIFESTYLE",
-  "EDITORIAL & FASHION",
-  "PRODUCT PHOTOGRAPHY"
-];
+import { useLanguage } from '../context/LanguageContext';
 
 const Photography = () => {
+  const { t } = useLanguage();
+  const copy = t.photography;
+
+  const photographyItems = useMemo(
+    () => [
+      { id: 1, type: 'image', src: '/gallery1.jpg', size: 'large', title: copy.items[1] },
+      { id: 2, type: 'image', src: '/gallery2.jpg', size: 'small', title: copy.items[2] },
+      { id: 't1', type: 'text', size: 'small', title: copy.items.t1Title, content: copy.items.t1Content },
+      { id: 3, type: 'image', src: '/gallery3.jpg', size: 'medium', title: copy.items[3] },
+      { id: 4, type: 'image', src: '/gallery4.jpg', size: 'medium', title: copy.items[4] },
+      { id: 't2', type: 'text', size: 'small', title: copy.items.t2Title, content: copy.items.t2Content },
+      { id: 't3', type: 'text', size: 'small', title: copy.items.t3Title, content: copy.items.t3Content },
+      { id: 5, type: 'image', src: '/gallery5.jpg', size: 'large', title: copy.items[5] },
+      { id: 6, type: 'image', src: '/gallery6.jpg', size: 'medium', title: copy.items[6] },
+      { id: 't4', type: 'text', size: 'medium', title: copy.items.t4Title, content: copy.items.t4Content },
+      { id: 7, type: 'image', src: '/gallery7.jpg', size: 'wide', title: copy.items[7] },
+    ],
+    [copy]
+  );
+
   return (
     <>
       <main style={{ position: 'relative', zIndex: 1 }}>
         <Hero 
-          title="EFECTO PHOTOGRAPHY" 
-          subtitle="ELEVATING VISUAL NARRATIVES" 
-          info="A premium photography studio dedicated to capturing striking imagery. From timeless weddings to dynamic marketing campaigns, our aesthetic defines your story." 
+          title={copy.heroTitle} 
+          subtitle={copy.heroSubtitle} 
+          info={copy.heroInfo} 
         />
-        <ServicesList services={photographyServices} title="PHOTOGRAPHY EXPERTISE" />
+        <ServicesList services={copy.services} title={copy.servicesTitle} />
         <RegistrationInfo 
-          title="Efecto Photography Services" 
-          desc="We capture the essence of your vision through high-end, dynamic photography. Our expertise spans luxury weddings, comprehensive event coverage, brand lifestyle shoots, and striking assets for marketing campaigns." 
-          actionText="Book a Session"
+          title={copy.regTitle} 
+          desc={copy.regDesc} 
+          actionText={copy.regAction}
         />
         <Gallery items={photographyItems} />
         <Contact />

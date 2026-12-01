@@ -4,13 +4,17 @@ import './App.css';
 import WaveBackground from './components/WaveBackground';
 import Cursor from './components/Cursor';
 import Header from './components/Header';
+import LanguageToggle from './components/LanguageToggle';
 import Landing from './pages/Landing';
+import { useLanguage } from './context/LanguageContext';
+import { usePageSEO } from './hooks/usePageSEO';
 
 // Lazy load routes for optimal bundle splitting
 const Photography = React.lazy(() => import('./pages/Photography'));
 const Marketing = React.lazy(() => import('./pages/Marketing'));
 const Portfolio = React.lazy(() => import('./pages/Portfolio'));
 const Weddings = React.lazy(() => import('./pages/Weddings'));
+const Development = React.lazy(() => import('./pages/Development'));
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 
 // Component to handle scrolling to top on route change
@@ -23,8 +27,10 @@ function ScrollToTop() {
 }
 
 function App() {
+  usePageSEO();
+  const { t } = useLanguage();
   const location = useLocation();
-  const validPaths = ['/', '/photography', '/marketing', '/portfolio', '/weddings'];
+  const validPaths = ['/', '/photography', '/marketing', '/portfolio', '/weddings', '/development'];
   const isValidRoute = validPaths.includes(location.pathname);
   
   const introSeen = sessionStorage.getItem('efecto_intro_seen') === 'true';
@@ -58,7 +64,7 @@ function App() {
               className={`see-beyond-start-btn ${isMorphing ? 'morphing' : ''}`} 
               onClick={handleStart}
             >
-              SEE BEYOND
+              {t.intro.cta}
             </button>
           )}
         </div>
@@ -81,6 +87,7 @@ function App() {
           }}
         >
           {location.pathname !== '/' && isValidRoute && <Header />}
+          {!isValidRoute && <LanguageToggle variant="floating" />}
           <div key={location.pathname} className="page-transition-wrapper">
             <Suspense fallback={<div style={{ height: '100vh', width: '100vw' }} />}>
               <Routes location={location}>
@@ -89,6 +96,7 @@ function App() {
                 <Route path="/marketing" element={<Marketing />} />
                 <Route path="/portfolio" element={<Portfolio />} />
                 <Route path="/weddings" element={<Weddings />} />
+                <Route path="/development" element={<Development />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

@@ -2,35 +2,110 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
+    <meta name="theme-color" content="#f5f5f5" />
+
+    <!-- Icons & Mobile Touch Thumbnails -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Performance Preconnects -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
     <!-- Primary Meta Tags -->
-    <title>Efecto Agency | North America's Premier Marketing & Software Dev Firm</title>
-    <meta name="title" content="Efecto Agency | North America's Premier Marketing & Software Dev Firm" />
-    <meta name="description" content="Crystallize your digital presence. Efecto is a high-end creative agency spanning the US, Canada, and Mexico, specializing in cinematic marketing, elite web development, and custom software dev." />
-    <meta name="keywords" content="marketing agency US, web development Canada, software development Mexico, creative agency North America, digital ecosystem, UI/UX design, custom software, cinematic marketing, editorial photography" />
+    <title>Efecto Agency | North America's Premier Marketing &amp; Software Dev Firm</title>
+    <meta name="title" content="Efecto Agency | North America's Premier Marketing &amp; Software Dev Firm" />
+    <meta name="description" content="Crystallize your digital presence. Efecto is a high-end creative agency with presence across the United States, Canada, and Mexico, specializing in cinematic marketing, elite web development, custom software dev, and editorial photography." />
+    <meta name="keywords" content="marketing agency US, web development Canada, software development Mexico, creative agency North America, agencia de marketing Norteamérica, agence marketing Amérique du Nord, digital ecosystem, UI/UX design, custom software, cinematic marketing, editorial photography, wedding photography" />
     <meta name="author" content="Efecto Agency" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://efecto-agency.com/" />
 
-    <!-- Regional Targeting (North America) -->
+    <!-- Regional & Multilingual Targeting (North America: US, Canada, Mexico) -->
     <link rel="alternate" hreflang="x-default" href="https://efecto-agency.com/" />
-    <link rel="alternate" hreflang="en-US" href="https://efecto-agency.com/" />
-    <link rel="alternate" hreflang="en-CA" href="https://efecto-agency.com/" />
-    <link rel="alternate" hreflang="es-MX" href="https://efecto-agency.com/" />
+    <link rel="alternate" hreflang="en" href="https://efecto-agency.com/?lang=en" />
+    <link rel="alternate" hreflang="en-US" href="https://efecto-agency.com/?lang=en" />
+    <link rel="alternate" hreflang="en-CA" href="https://efecto-agency.com/?lang=en" />
+    <link rel="alternate" hreflang="es" href="https://efecto-agency.com/?lang=es" />
+    <link rel="alternate" hreflang="es-MX" href="https://efecto-agency.com/?lang=es" />
+    <link rel="alternate" hreflang="fr" href="https://efecto-agency.com/?lang=fr" />
+    <link rel="alternate" hreflang="fr-CA" href="https://efecto-agency.com/?lang=fr" />
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph / iMessage / WhatsApp / LinkedIn / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Efecto Agency" />
     <meta property="og:url" content="https://efecto-agency.com/" />
-    <meta property="og:title" content="Efecto Agency | North America's Premier Marketing & Software Dev Firm" />
-    <meta property="og:description" content="Crystallize your digital presence. Efecto is a high-end creative agency spanning the US, Canada, and Mexico, specializing in cinematic marketing, elite web development, and custom software dev." />
-    <meta property="og:image" content="/gallery1.jpg" />
+    <meta property="og:title" content="Efecto Agency | North America's Premier Marketing &amp; Software Dev Firm" />
+    <meta property="og:description" content="Crystallize your digital presence. High-end creative agency with presence across the United States, Canada, and Mexico — cinematic marketing, elite web &amp; software development, and editorial photography." />
+    <meta property="og:image" content="https://efecto-agency.com/og-preview.jpg" />
+    <meta property="og:image:secure_url" content="https://efecto-agency.com/og-preview.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Efecto Agency — See Beyond. Marketing, Software Dev &amp; Photography across the US, Canada, and Mexico." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="en_CA" />
+    <meta property="og:locale:alternate" content="es_MX" />
+    <meta property="og:locale:alternate" content="fr_CA" />
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://efecto-agency.com/" />
-    <meta property="twitter:title" content="Efecto Agency | North America's Premier Marketing & Software Dev Firm" />
-    <meta property="twitter:description" content="Crystallize your digital presence. Efecto is a high-end creative agency spanning the US, Canada, and Mexico, specializing in cinematic marketing, elite web development, and custom software dev." />
-    <meta property="twitter:image" content="/gallery1.jpg" />
+    <!-- Twitter / X Large Summary Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://efecto-agency.com/" />
+    <meta name="twitter:title" content="Efecto Agency | North America's Premier Marketing &amp; Software Dev Firm" />
+    <meta name="twitter:description" content="Crystallize your digital presence across the United States, Canada, and Mexico. Cinematic marketing, custom software dev, and editorial photography." />
+    <meta name="twitter:image" content="https://efecto-agency.com/og-preview.jpg" />
+    <meta name="twitter:image:alt" content="Efecto Agency — See Beyond. Marketing, Software Dev &amp; Photography across the US, Canada, and Mexico." />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://efecto-agency.com/#organization",
+            "name": "Efecto Agency",
+            "url": "https://efecto-agency.com/",
+            "logo": "https://efecto-agency.com/apple-touch-icon.png",
+            "image": "https://efecto-agency.com/og-preview.jpg",
+            "description": "High-end creative agency with presence across the United States, Canada, and Mexico, specializing in cinematic marketing, elite web and mobile software development, and editorial & wedding photography.",
+            "email": "info@efectoagency.com",
+            "telephone": "+1-504-453-4617",
+            "address": {
+              "@type": "PostalAddress",
+              "addressRegion": "TX",
+              "addressCountry": "US"
+            },
+            "areaServed": [
+              { "@type": "Country", "name": "United States" },
+              { "@type": "Country", "name": "Canada" },
+              { "@type": "Country", "name": "Mexico" }
+            ],
+            "availableLanguage": ["English", "Spanish", "French"],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Efecto Agency Services",
+              "itemListElement": [
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Brand Management & Digital Marketing" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Web & Mobile Software Development" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Graphic Design & Digital Branding" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Editorial, Brand & Event Photography" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Luxury Wedding Photography" } }
+              ]
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://efecto-agency.com/#website",
+            "url": "https://efecto-agency.com/",
+            "name": "Efecto Agency",
+            "publisher": { "@id": "https://efecto-agency.com/#organization" },
+            "inLanguage": ["en", "es", "fr"]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

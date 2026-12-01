@@ -17,7 +17,17 @@
 }
 
 .footer-desc {
-  max-width: 300px;
+  max-width: 340px;
+}
+
+.footer-presence {
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  opacity: 0.78;
 }
 
 .footer-links {

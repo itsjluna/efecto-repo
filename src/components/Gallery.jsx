@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import './Gallery.css';
 
-const ProgressiveImage = React.memo(({ src, alt, title, id }) => {
+const ProgressiveImage = React.memo(({ src, alt, title, revealingText }) => {
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
     <>
       <div className={`img-placeholder ${isLoaded ? 'loaded' : ''}`}>
-        <div className="placeholder-content">REVEALING...</div>
+        <div className="placeholder-content">{revealingText}</div>
       </div>
       <img 
         src={src} 
@@ -31,6 +32,7 @@ const ProgressiveImage = React.memo(({ src, alt, title, id }) => {
 });
 
 const Gallery = React.memo(({ items }) => {
+  const { t } = useLanguage();
   const galleryRef = useRef(null);
   const itemRefs = useRef([]);
   const hoverRectRef = useRef(null);
@@ -69,8 +71,8 @@ const Gallery = React.memo(({ items }) => {
       
       <div className="container">
         <div className="gallery-header slide-up">
-          <h2>Selected Works</h2>
-          <p>A curated selection of our recent projects.</p>
+          <h2>{t.gallery.heading}</h2>
+          <p>{t.gallery.subheading}</p>
         </div>
         
         <div className="gallery-grid" ref={galleryRef}>
@@ -111,7 +113,7 @@ const Gallery = React.memo(({ items }) => {
               }}
             >
               {item.type === 'image' ? (
-                <ProgressiveImage src={item.src} alt={item.title} title={item.title} id={item.id} />
+                <ProgressiveImage src={item.src} alt={item.title} title={item.title} revealingText={t.gallery.revealing} />
               ) : (
                 <div className="text-content-block">
                   <h3>{item.title}</h3>

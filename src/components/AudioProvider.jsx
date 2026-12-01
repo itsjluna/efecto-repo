@@ -10,7 +10,8 @@ const CHORD_MAP = {
   '/portfolio': [174.61, 220.00, 261.63, 329.63], 
   '/marketing': [220.00, 261.63, 293.66, 392.00], 
   '/photography': [196.00, 246.94, 293.66, 440.00],
-  '/weddings': [261.63, 329.63, 392.00, 523.25] // C Major (romantic, bright, calm)
+  '/weddings': [261.63, 329.63, 392.00, 523.25], // C Major (romantic, bright, calm)
+  '/development': [164.81, 246.94, 329.63, 493.88] // E Minor / Open 5th (clean, architectural)
 };
 
 export const AudioProvider = ({ children }) => {

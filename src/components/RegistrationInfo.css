@@ -4,15 +4,16 @@
 
 .info-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 4rem;
   align-items: center;
 }
 
 .info-content h2 {
-  font-size: 2.5rem;
+  font-size: clamp(1.85rem, 6vw, 2.5rem);
   margin-bottom: 1.5rem;
   line-height: 1.1;
+  overflow-wrap: break-word;
 }
 
 .info-content p {
@@ -76,7 +77,11 @@
 
 @media (max-width: 900px) {
   .info-grid {
-    grid-template-columns: 1fr;
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .registration-box {
+    padding: 1.75rem;
   }
 }

@@ -33,22 +33,7 @@
 .landing-topbar-left {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 0.85rem;
-}
-
-.landing-presence {
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  font-weight: 600;
-  color: var(--text-primary);
-  opacity: 0.76;
-  padding: 0.45rem 1rem;
-  border-radius: 100px;
-  background: rgba(255, 255, 255, 0.36);
-  -webkit-backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
-  border: 1px solid rgba(255, 255, 255, 0.65);
 }
 
 /* Top-Right EFECTO Logo + AGENCY Subtitle */
@@ -135,8 +120,7 @@
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 1.15rem;
-  padding: 1.05rem 1.8rem;
+  padding: 1.08rem 1.9rem;
   border-radius: 100px;
   background: rgba(255, 255, 255, 0.44);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -148,15 +132,6 @@
               border-color 0.35s ease,
               box-shadow 0.35s ease;
   will-change: transform;
-}
-
-.landing-menu-index {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--text-secondary);
-  opacity: 0.75;
-  transition: color 0.3s ease, opacity 0.3s ease;
 }
 
 .landing-menu-label {
@@ -196,13 +171,6 @@
   background: rgba(255, 255, 255, 0.84);
   border-color: rgba(255, 255, 255, 0.95);
   box-shadow: 0 12px 36px var(--dynamic-glow-strong, rgba(0, 168, 255, 0.3));
-}
-
-.landing-menu-item:hover .landing-menu-index,
-.landing-menu-item:focus-visible .landing-menu-index,
-.landing-menu-item:active .landing-menu-index {
-  color: #000;
-  opacity: 1;
 }
 
 .landing-menu-item:hover .landing-menu-arrow,
@@ -307,11 +275,65 @@
 }
 
 .landing-contact-submit {
-  margin-top: 0.35rem;
+  margin-top: 0.2rem;
   width: 100%;
   padding: 0.92rem 1.5rem;
   font-size: 0.95rem;
   letter-spacing: 0.04em;
+}
+
+/* Direct Email / Phone Contact Buttons */
+.landing-direct-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.35rem 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.landing-direct-divider::before,
+.landing-direct-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.landing-direct-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.landing-direct-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.78rem 1.2rem;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1),
+              background-color 0.25s ease,
+              box-shadow 0.3s ease;
+}
+
+.landing-direct-btn:hover {
+  background: rgba(255, 255, 255, 0.88);
+  color: #000;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px var(--dynamic-glow, rgba(0, 168, 255, 0.2));
 }
 
 /* Tablet & Mobile Responsive Layout */
@@ -339,10 +361,6 @@
 @media (max-width: 600px) {
   .landing-topbar {
     align-items: center;
-  }
-
-  .landing-presence {
-    display: none;
   }
 
   .landing-menu-pill {

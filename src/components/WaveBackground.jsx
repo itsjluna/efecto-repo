@@ -247,7 +247,10 @@ const WaveMaterial = ({ isAppLoading, onRevealComplete }) => {
 
         if (rgbKey !== lastRgbKey.current) {
           lastRgbKey.current = rgbKey;
+          const darkRgb = `${Math.round(rInt * 0.62)},${Math.round(gInt * 0.62)},${Math.round(bInt * 0.62)}`;
           const rootStyle = document.documentElement.style;
+          rootStyle.setProperty('--dynamic-accent', `rgb(${rgbKey})`);
+          rootStyle.setProperty('--dynamic-accent-deep', `rgb(${darkRgb})`);
           rootStyle.setProperty('--dynamic-glow', `rgba(${rgbKey}, 0.2)`);
           rootStyle.setProperty('--dynamic-glow-strong', `rgba(${rgbKey}, 0.35)`);
           rootStyle.setProperty('--dynamic-glow-dark', `rgba(${rgbKey}, 0.4)`);
@@ -276,12 +279,12 @@ const WaveMaterial = ({ isAppLoading, onRevealComplete }) => {
   );
 };
 
-// A helper component to perfectly size the plane to the viewport
+// A helper component to perfectly size the plane to the viewport without recreating geometry on resize
 const ViewportPlane = ({ isAppLoading, onRevealComplete }) => {
   const { viewport } = useThree();
   return (
-    <mesh>
-      <planeGeometry args={[viewport.width, viewport.height]} />
+    <mesh scale={[viewport.width * 1.04, viewport.height * 1.04, 1]}>
+      <planeGeometry args={[1, 1]} />
       <WaveMaterial isAppLoading={isAppLoading} onRevealComplete={onRevealComplete} />
     </mesh>
   );
@@ -289,10 +292,12 @@ const ViewportPlane = ({ isAppLoading, onRevealComplete }) => {
 
 const WaveBackground = ({ isAppLoading, onRevealComplete }) => {
   return (
-    <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: -1 }}>
+    <div style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: -1 }}>
       <Canvas 
         camera={{ position: [0, 0, 1] }} 
-        dpr={[1, 1.25]} 
+        dpr={[1, 1.25]}
+        resize={{ scroll: false, debounce: 0 }}
+        style={{ width: '100%', height: '100%', display: 'block' }}
         gl={{ powerPreference: 'high-performance', antialias: false, alpha: false, depth: false, stencil: false }}
       >
         <ViewportPlane isAppLoading={isAppLoading} onRevealComplete={onRevealComplete} />

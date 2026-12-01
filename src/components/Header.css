@@ -120,14 +120,22 @@
 }
 
 /* Mobile Dock Navigation */
+.mobile-contact-orb {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .header-wrapper {
     top: auto;
     bottom: 1.5rem;
     width: max-content;
     padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-radius: 0;
     /* Morph animation for dock */
-    transition: all 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+    transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
   }
   
   .header-wrapper.scrolled {
@@ -137,17 +145,49 @@
   }
 
   .header {
-    padding: 0.8rem 2rem;
+    padding: 0.82rem 1.5rem;
     justify-content: center;
     background: rgba(255, 255, 255, 0.5);
-    box-shadow: 0 10px 40px rgba(0, 168, 255, 0.2); /* Y2K glow on the dock */
+    box-shadow: 0 10px 32px var(--dynamic-glow, rgba(0, 168, 255, 0.2));
   }
 
   .nav-links {
-    gap: 1.8rem; /* Space between icons (reduced slightly to fit 5 icons) */
+    gap: 1.45rem;
   }
   
   .nav-links a {
     color: #111;
+  }
+
+  /* Separated circular Contact/Call orb synced to the live XMB wave accent */
+  .mobile-contact-orb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: linear-gradient(
+      135deg,
+      var(--dynamic-accent, #111),
+      var(--dynamic-accent-deep, #000)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow:
+      0 10px 28px var(--dynamic-glow-strong, rgba(0, 0, 0, 0.28)),
+      inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1),
+                box-shadow 0.3s ease;
+  }
+
+  .mobile-contact-orb:active,
+  .mobile-contact-orb:hover {
+    color: #fff;
+    transform: scale(1.08);
+    box-shadow:
+      0 12px 34px var(--dynamic-glow-dark, rgba(0, 0, 0, 0.38)),
+      inset 0 1px 2px rgba(255, 255, 255, 0.6);
   }
 }

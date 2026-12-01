@@ -5,17 +5,18 @@ export default async function handler(req, res) {
   }
 
   // Parse the incoming request body
-  const { name, email, message, type = 'Contact Form' } = req.body;
+  const { name, email, contact, message, type = 'Contact Form' } = req.body;
+  const contactInfo = (contact || email || '').trim();
 
-  if (!email) {
-    return res.status(400).json({ error: 'Email is required' });
+  if (!contactInfo) {
+    return res.status(400).json({ error: 'Email or phone number is required' });
   }
 
   // Build the email HTML dynamically based on the form type
   const htmlContent = `
     <h2>New Submission: ${type}</h2>
     ${name ? `<p><strong>Name:</strong> ${name}</p>` : ''}
-    <p><strong>Email:</strong> ${email}</p>
+    <p><strong>${contact && !email ? 'Contact (Email / Phone)' : 'Email / Contact'}:</strong> ${contactInfo}</p>
     ${message ? `<p><strong>Message:</strong><br/>${message}</p>` : ''}
   `;
 
@@ -30,7 +31,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         from: 'Efecto Agency <info@efectoagency.com>',
         to: 'dario@efectoagency.com',
-        subject: `New ${type} Inquiry from ${name || email}`,
+        subject: `New ${type} Inquiry from ${name || contactInfo}`,
         html: htmlContent
       })
     });

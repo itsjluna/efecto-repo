@@ -113,15 +113,17 @@ const Weddings = () => {
         </div>
         
         {/* Liquid Glass View Full Portfolio Button */}
-        <div style={{ display: 'flex', justifyContent: 'center', margin: '4rem 0 8rem 0' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', margin: '4rem 0 8rem 0', padding: '0 1rem' }}>
           <a 
             href="https://efectophotography.pic-time.com/portfolio" 
             target="_blank" 
             rel="noopener noreferrer" 
             style={{ 
               display: 'inline-block',
-              padding: '1.2rem 3.5rem', 
-              fontSize: '1.1rem', 
+              maxWidth: '100%',
+              textAlign: 'center',
+              padding: '1.1rem clamp(1.5rem, 5vw, 3.5rem)', 
+              fontSize: 'clamp(0.9rem, 3vw, 1.1rem)', 
               borderRadius: '100px', 
               background: 'rgba(255, 255, 255, 0.34)', 
               backdropFilter: 'blur(var(--glass-blur)) saturate(var(--glass-saturate))', 

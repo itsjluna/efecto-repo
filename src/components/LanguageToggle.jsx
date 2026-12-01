@@ -1,12 +1,12 @@
-import { Globe } from 'lucide-react';
+import { Globe, Volume2, VolumeX } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAudio } from './AudioProvider';
 import { LANG_META, SUPPORTED_LANGS } from '../i18n/translations';
 import './LanguageToggle.css';
 
-const LanguageToggle = ({ variant = 'header' }) => {
+const LanguageToggle = ({ variant = 'header', showAudio = false }) => {
   const { lang, setLang, t } = useLanguage();
-  const { playHoverChime, playClickPulse } = useAudio();
+  const { isEnabled, toggleAudio, playHoverChime, playClickPulse } = useAudio();
 
   const handleSelect = (code) => {
     if (code === lang) return;
@@ -38,6 +38,26 @@ const LanguageToggle = ({ variant = 'header' }) => {
           </button>
         );
       })}
+
+      {showAudio && (
+        <>
+          <span className="lang-toggle__divider" aria-hidden="true" />
+          <button
+            type="button"
+            className="lang-toggle__audio-btn"
+            onClick={() => {
+              toggleAudio();
+              playClickPulse();
+            }}
+            onMouseEnter={playHoverChime}
+            title={t.nav.toggleSound}
+            aria-label={t.nav.toggleSound}
+            aria-pressed={isEnabled}
+          >
+            {isEnabled ? <Volume2 size={16} strokeWidth={1.8} /> : <VolumeX size={16} strokeWidth={1.8} />}
+          </button>
+        </>
+      )}
     </div>
   );
 };

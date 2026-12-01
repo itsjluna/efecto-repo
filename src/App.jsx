@@ -70,8 +70,19 @@ function App() {
         </div>
         
         {/* Global Fixed Wave Background */}
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: -1 }}>
-          <Suspense fallback={<div style={{width:'100%', height:'100%', background:'#f0f0f0'}}></div>}>
+        <div
+          className="wave-bg-layer"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            minHeight: '100lvh',
+            zIndex: -1,
+            pointerEvents: 'none',
+          }}
+        >
+          <Suspense fallback={<div style={{ width: '100%', height: '100%', background: '#f5f5f5' }}></div>}>
             <WaveBackground isAppLoading={isAppLoading} onRevealComplete={() => setSiteVisible(true)} />
           </Suspense>
         </div>
@@ -82,14 +93,15 @@ function App() {
             opacity: siteVisible ? 1 : 0, 
             transition: 'opacity 1.5s cubic-bezier(0.165, 0.84, 0.44, 1)',
             pointerEvents: siteVisible ? 'auto' : 'none',
-            height: '100%',
-            width: '100%'
+            minHeight: '100svh',
+            width: '100%',
+            maxWidth: '100%',
           }}
         >
           {location.pathname !== '/' && isValidRoute && <Header />}
           {!isValidRoute && <LanguageToggle variant="floating" />}
           <div key={location.pathname} className="page-transition-wrapper">
-            <Suspense fallback={<div style={{ height: '100vh', width: '100vw' }} />}>
+            <Suspense fallback={<div style={{ minHeight: '100svh', width: '100%' }} />}>
               <Routes location={location}>
                 <Route path="/" element={<Landing />} />
                 <Route path="/photography" element={<Photography />} />

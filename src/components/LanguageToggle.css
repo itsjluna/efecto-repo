@@ -54,6 +54,35 @@
   color: #fff;
 }
 
+.lang-toggle__divider {
+  width: 1px;
+  height: 14px;
+  background: rgba(0, 0, 0, 0.14);
+  margin: 0 0.2rem;
+  flex-shrink: 0;
+}
+
+.lang-toggle__audio-btn {
+  border: none;
+  background: transparent;
+  color: #111;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+  padding: 0;
+}
+
+.lang-toggle__audio-btn:hover,
+.lang-toggle__audio-btn:active {
+  background: rgba(255, 255, 255, 0.6);
+  transform: scale(1.06);
+}
+
 @media (max-width: 768px) {
   .lang-toggle--floating {
     top: 1rem;

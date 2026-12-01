@@ -43,7 +43,7 @@ const Header = () => {
 
   return (
     <>
-      {isMobile && <LanguageToggle variant="floating" />}
+      {isMobile && <LanguageToggle variant="floating" showAudio />}
       <div className={`header-wrapper ${scrolled ? 'scrolled' : ''}`}>
         <header className={`header ${isWeddings ? 'header-weddings' : ''}`}>
           {(!isMobile || isWeddings) && (
@@ -71,30 +71,28 @@ const Header = () => {
                   {isMobile ? <Image size={22} strokeWidth={1.5} /> : (isPortfolio ? t.nav.archive : t.nav.gallery)}
                 </a>
                 
-                <a href="#contact" title={t.nav.contact} onClick={handleLinkClick} onMouseEnter={handleLinkHover}>
-                  {isMobile ? <Mail size={22} strokeWidth={1.5} /> : t.nav.contact}
+                <a href="#contact" title={t.nav.contact} aria-label={t.nav.contact} onClick={handleLinkClick} onMouseEnter={handleLinkHover}>
+                  {isMobile ? <Mail size={21} strokeWidth={1.5} /> : t.nav.contact}
                 </a>
-
-                {isMobile && (
-                  <a href="tel:+15044534617" title={t.nav.callUs} aria-label={t.nav.callUs} onClick={handleLinkClick} onMouseEnter={handleLinkHover}>
-                    <Phone size={22} strokeWidth={1.5} />
-                  </a>
-                )}
               </>
             )}
             
-            <button 
-              type="button"
-              onClick={() => { toggleAudio(); playClickPulse(); }} 
-              onMouseEnter={handleLinkHover}
-              className="audio-toggle-btn" 
-              title={t.nav.toggleSound}
-              aria-label={t.nav.toggleSound}
-            >
-              {isEnabled ? <Volume2 size={22} strokeWidth={1.5} /> : <VolumeX size={22} strokeWidth={1.5} />}
-            </button>
+            {!isMobile && (
+              <>
+                <button 
+                  type="button"
+                  onClick={() => { toggleAudio(); playClickPulse(); }} 
+                  onMouseEnter={handleLinkHover}
+                  className="audio-toggle-btn" 
+                  title={t.nav.toggleSound}
+                  aria-label={t.nav.toggleSound}
+                >
+                  {isEnabled ? <Volume2 size={21} strokeWidth={1.5} /> : <VolumeX size={21} strokeWidth={1.5} />}
+                </button>
 
-            {!isMobile && <LanguageToggle variant="header" />}
+                <LanguageToggle variant="header" />
+              </>
+            )}
           </nav>
           
           {!isMobile && !isWeddings && (
@@ -104,6 +102,19 @@ const Header = () => {
             </a>
           )}
         </header>
+
+        {isMobile && !isWeddings && (
+          <a
+            href="tel:+15044534617"
+            className="mobile-contact-orb"
+            title={t.nav.callUs}
+            aria-label={t.nav.callUs}
+            onClick={handleLinkClick}
+            onMouseEnter={handleLinkHover}
+          >
+            <Phone size={20} strokeWidth={2} />
+          </a>
+        )}
       </div>
     </>
   );

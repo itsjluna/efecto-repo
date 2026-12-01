@@ -33,6 +33,8 @@ const ProgressiveImage = React.memo(({ src, alt, title, id }) => {
 const Gallery = React.memo(({ items }) => {
   const galleryRef = useRef(null);
   const itemRefs = useRef([]);
+  const hoverRectRef = useRef(null);
+  const tiltRafRef = useRef(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -53,6 +55,7 @@ const Gallery = React.memo(({ items }) => {
     validRefs.forEach((item) => observer.observe(item));
 
     return () => {
+      if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
       validRefs.forEach((item) => observer.unobserve(item));
       observer.disconnect();
     };
@@ -77,20 +80,33 @@ const Gallery = React.memo(({ items }) => {
               ref={(el) => (itemRefs.current[index] = el)}
               className={`gallery-item item-${item.size} ${item.type === 'text' ? 'text-block' : ''}`}
               style={{ animationDelay: `${index * 0.1}s` }}
+              onMouseEnter={(e) => {
+                hoverRectRef.current = e.currentTarget.getBoundingClientRect();
+              }}
               onMouseMove={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                
-                // Calculate rotation (max 10 degrees)
-                const rotateX = ((y - centerY) / centerY) * -10;
-                const rotateY = ((x - centerX) / centerX) * 10;
-                
-                e.currentTarget.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                const target = e.currentTarget;
+                const rect = hoverRectRef.current || target.getBoundingClientRect();
+                const clientX = e.clientX;
+                const clientY = e.clientY;
+
+                if (tiltRafRef.current) return;
+                tiltRafRef.current = requestAnimationFrame(() => {
+                  tiltRafRef.current = null;
+                  const x = clientX - rect.left;
+                  const y = clientY - rect.top;
+                  const centerX = rect.width / 2;
+                  const centerY = rect.height / 2;
+                  const rotateX = ((y - centerY) / centerY) * -10;
+                  const rotateY = ((x - centerX) / centerX) * 10;
+                  target.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                });
               }}
               onMouseLeave={(e) => {
+                hoverRectRef.current = null;
+                if (tiltRafRef.current) {
+                  cancelAnimationFrame(tiltRafRef.current);
+                  tiltRafRef.current = null;
+                }
                 e.currentTarget.style.transform = '';
               }}
             >

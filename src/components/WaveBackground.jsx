@@ -143,6 +143,9 @@ const WaveMaterial = ({ isAppLoading, onRevealComplete }) => {
   const location = useLocation();
   const speedBurst = useRef(1.0);
   const accumulatedTime = useRef(0);
+  const targetMouse = useRef(new THREE.Vector2(0.5, 0.5));
+  const lastCssSync = useRef(0);
+  const lastRgbKey = useRef('');
 
   // Define uniforms
   const uniforms = useMemo(
@@ -176,13 +179,15 @@ const WaveMaterial = ({ isAppLoading, onRevealComplete }) => {
 
   useFrame((state, delta) => {
     if (materialRef.current) {
+      const dt = Math.min(delta, 0.1);
+
       // Smoothly decay the speed burst back to normal
       if (speedBurst.current > 1.001) {
         speedBurst.current += (1.0 - speedBurst.current) * 0.08;
       }
 
       // Calculate accumulated time respecting the speed burst
-      accumulatedTime.current += (delta * speedBurst.current);
+      accumulatedTime.current += (dt * speedBurst.current);
 
       // Smooth scroll interpolation
       scrollY.current += (targetScrollY.current - scrollY.current) * 0.1;
@@ -213,39 +218,45 @@ const WaveMaterial = ({ isAppLoading, onRevealComplete }) => {
       materialRef.current.uniforms.uColorAccent.value.lerp(targetPalette.accent, 0.03);
       materialRef.current.uniforms.uColorHighlight.value.lerp(targetPalette.highlight, 0.03);
 
-      // Calculate dynamic color for CSS variables to sync the DOM buttons with the WebGL
-      // We replicate the shader math for the center of the screen (uv.x = 0.5)
-      const colorShift = Math.sin(time * 0.15 + 0.5 * 2.0) * 0.5 + 0.5;
-      const highlightShift = Math.cos(time * 0.1) * 0.5 + 0.5;
-      const mixFactor = highlightShift * 0.5;
-      
-      const b = materialRef.current.uniforms.uColorBase.value;
-      const a = materialRef.current.uniforms.uColorAccent.value;
-      const h = materialRef.current.uniforms.uColorHighlight.value;
+      // Throttle CSS variable sync (~8Hz) and skip redundant writes to avoid 60fps :root style invalidation
+      const now = state.clock.elapsedTime;
+      if (now - lastCssSync.current >= 0.12) {
+        lastCssSync.current = now;
 
-      let r = b.r * (1 - colorShift) + a.r * colorShift;
-      let g = b.g * (1 - colorShift) + a.g * colorShift;
-      let blue = b.b * (1 - colorShift) + a.b * colorShift;
+        const colorShift = Math.sin(time * 0.15 + 1.0) * 0.5 + 0.5;
+        const highlightShift = Math.cos(time * 0.1) * 0.5 + 0.5;
+        const mixFactor = highlightShift * 0.5;
+        
+        const b = materialRef.current.uniforms.uColorBase.value;
+        const a = materialRef.current.uniforms.uColorAccent.value;
+        const h = materialRef.current.uniforms.uColorHighlight.value;
+
+        let r = b.r * (1 - colorShift) + a.r * colorShift;
+        let g = b.g * (1 - colorShift) + a.g * colorShift;
+        let blue = b.b * (1 - colorShift) + a.b * colorShift;
+        
+        const rInt = Math.round((r * (1 - mixFactor) + h.r * mixFactor) * 255);
+        const gInt = Math.round((g * (1 - mixFactor) + h.g * mixFactor) * 255);
+        const bInt = Math.round((blue * (1 - mixFactor) + h.b * mixFactor) * 255);
+        const rgbKey = `${rInt},${gInt},${bInt}`;
+
+        if (rgbKey !== lastRgbKey.current) {
+          lastRgbKey.current = rgbKey;
+          const rootStyle = document.documentElement.style;
+          rootStyle.setProperty('--dynamic-glow', `rgba(${rgbKey}, 0.2)`);
+          rootStyle.setProperty('--dynamic-glow-strong', `rgba(${rgbKey}, 0.35)`);
+          rootStyle.setProperty('--dynamic-glow-dark', `rgba(${rgbKey}, 0.4)`);
+        }
+      }
       
-      r = (r * (1 - mixFactor) + h.r * mixFactor) * 255;
-      g = (g * (1 - mixFactor) + h.g * mixFactor) * 255;
-      blue = (blue * (1 - mixFactor) + h.b * mixFactor) * 255;
-      
-      // Sync it to the root document for CSS to use
-      document.documentElement.style.setProperty('--dynamic-glow', `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(blue)}, 0.2)`);
-      document.documentElement.style.setProperty('--dynamic-glow-strong', `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(blue)}, 0.35)`);
-      document.documentElement.style.setProperty('--dynamic-glow-dark', `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(blue)}, 0.4)`);
-      
-      // state.pointer provides normalized coordinates from -1 to 1 based on mouse position.
-      // We map this to 0 to 1 to match our UV coordinates in the shader.
-      const targetMouseX = state.pointer.x * 0.5 + 0.5;
-      const targetMouseY = state.pointer.y * 0.5 + 0.5;
+      // Reuse pre-allocated Vector2 to avoid per-frame GC churn
+      targetMouse.current.set(
+        state.pointer.x * 0.5 + 0.5,
+        state.pointer.y * 0.5 + 0.5
+      );
       
       // Smooth interpolation for the mouse tracking
-      materialRef.current.uniforms.uMouse.value.lerp(
-        new THREE.Vector2(targetMouseX, targetMouseY),
-        0.05
-      );
+      materialRef.current.uniforms.uMouse.value.lerp(targetMouse.current, 0.05);
     }
   });
 
@@ -276,8 +287,8 @@ const WaveBackground = ({ isAppLoading, onRevealComplete }) => {
     <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: -1 }}>
       <Canvas 
         camera={{ position: [0, 0, 1] }} 
-        dpr={[1, 1.5]} 
-        gl={{ powerPreference: 'high-performance', antialias: false, alpha: false }}
+        dpr={[1, 1.25]} 
+        gl={{ powerPreference: 'high-performance', antialias: false, alpha: false, depth: false, stencil: false }}
       >
         <ViewportPlane isAppLoading={isAppLoading} onRevealComplete={onRevealComplete} />
       </Canvas>

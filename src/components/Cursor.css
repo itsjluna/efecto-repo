@@ -13,6 +13,15 @@
   height: 0;
   pointer-events: none;
   z-index: 99999;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform;
+  contain: layout style;
+}
+
+.custom-cursor.visible {
+  opacity: 1;
+  visibility: visible;
 }
 
 .cursor-sphere {
@@ -25,8 +34,8 @@
   
   /* Liquid Glass Styling */
   background: rgba(255, 255, 255, 0.25);
-  -webkit-backdrop-filter: blur(6px) saturate(180%);
-  backdrop-filter: blur(6px) saturate(180%);
+  -webkit-backdrop-filter: blur(6px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(6px) saturate(var(--glass-saturate));
   border: 1px solid rgba(255, 255, 255, 0.7);
   
   /* Dynamic Y2K glow */

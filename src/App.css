@@ -18,6 +18,10 @@
 
 .loading-overlay.fade-out {
   opacity: 0;
+  visibility: hidden;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: opacity 1s cubic-bezier(0.165, 0.84, 0.44, 1), visibility 0s linear 1s;
 }
 
 .see-beyond-start-btn {

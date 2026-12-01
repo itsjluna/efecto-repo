@@ -5,35 +5,38 @@ const MarqueeTrack = ({ items, speed, direction, isGlobalPaused, setGlobalPaused
   const trackRef = useRef(null);
   const containerRef = useRef(null);
   const xPos = useRef(0);
+  const contentWidthRef = useRef(0);
   const animationRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
   const isTransitioning = useRef(false);
 
+  // Measure and cache track width only on mount/resize to avoid per-frame layout reads
   useEffect(() => {
-    // Determine a random starting position so tracks don't align statically
-    // But since it relies on layout, we'll just start at 0 and let them move.
-    
+    const measure = () => {
+      if (trackRef.current) {
+        contentWidthRef.current = trackRef.current.scrollWidth / 4;
+      }
+    };
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    return () => window.removeEventListener('resize', measure);
+  }, [items]);
+
+  useEffect(() => {
     const loop = () => {
       if (!isGlobalPaused && !isTransitioning.current) {
         xPos.current += speed * direction;
         
         const track = trackRef.current;
-        if (track) {
-          // scrollWidth / 2 gives us the width of exactly ONE set of the repeated content
-          // since we duplicated it 4 times, actually scrollWidth / 2 is 2 sets.
-          // Wait, if we duplicate 4 times, scrollWidth is 4x. We want to wrap seamlessly.
-          // We can wrap when we traverse 1/4th of the scrollWidth.
-          const contentWidth = track.scrollWidth / 4;
-          
+        const contentWidth = contentWidthRef.current;
+        if (track && contentWidth > 0) {
           if (direction === -1 && Math.abs(xPos.current) >= contentWidth) {
-            // Reset to 0 seamlessly
             xPos.current += contentWidth;
           } else if (direction === 1 && xPos.current > 0) {
-            // Reset backwards seamlessly
             xPos.current -= contentWidth;
           }
           
-          track.style.transform = `translateX(${xPos.current}px)`;
+          track.style.transform = `translate3d(${xPos.current}px, 0, 0)`;
         }
       }
       animationRef.current = requestAnimationFrame(loop);
@@ -66,7 +69,7 @@ const MarqueeTrack = ({ items, speed, direction, isGlobalPaused, setGlobalPaused
     if (track) {
       // Smoothly animate to the center
       track.style.transition = 'transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1)';
-      track.style.transform = `translateX(${xPos.current}px)`;
+      track.style.transform = `translate3d(${xPos.current}px, 0, 0)`;
       
       // Remove transition after it completes so RAF can take over instantly later
       setTimeout(() => {
@@ -89,7 +92,6 @@ const MarqueeTrack = ({ items, speed, direction, isGlobalPaused, setGlobalPaused
       <div 
         className={`marquee-track ${isGlobalPaused && !isHovered ? 'dimmed' : ''}`} 
         ref={trackRef}
-        style={{ transform: `translateX(${xPos.current}px)` }}
       >
         {repeatedItems.map((item, idx) => (
           <div 

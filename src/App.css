@@ -98,26 +98,10 @@
   }
 }
 
-/* Page Transition Wrapper */
+/* Page Transition Wrapper (kept non-isolating so mix-blend-mode text blends continuously on every frame) */
 .page-transition-wrapper {
-  animation: pageEnter 1.2s cubic-bezier(0.165, 0.84, 0.44, 1);
   height: 100%;
   width: 100%;
-}
-
-@keyframes pageEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-  99% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* Global Selection and UX Polish */

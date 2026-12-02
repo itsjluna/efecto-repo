@@ -78,34 +78,36 @@ function App() {
           </Suspense>
         </div>
 
-        {/* Main site content fades in only after waves reveal initially */}
-        <div 
-          style={{ 
+        {/* Main site content mounts after waves reveal (no opacity/transform wrapper so mix-blend-mode never isolates or flashes white) */}
+        <div
+          className="site-content-layer"
+          style={{
             position: 'relative',
-            opacity: siteVisible ? 1 : 0, 
-            transition: 'opacity 1.5s cubic-bezier(0.165, 0.84, 0.44, 1)',
-            pointerEvents: siteVisible ? 'auto' : 'none',
             minHeight: '100svh',
             width: '100%',
             maxWidth: '100%',
           }}
         >
-          {location.pathname !== '/' && isValidRoute && <Header />}
-          {!isValidRoute && !isAdminRoute && <LanguageToggle variant="floating" showAudio />}
-          <div key={location.pathname} className="page-transition-wrapper">
-            <Suspense fallback={<div style={{ minHeight: '100svh', width: '100%' }} />}>
-              <Routes location={location}>
-                <Route path="/" element={<Landing />} />
-                <Route path="/photography" element={<Photography />} />
-                <Route path="/marketing" element={<Marketing />} />
-                <Route path="/portfolio" element={<Portfolio />} />
-                <Route path="/weddings" element={<Weddings />} />
-                <Route path="/development" element={<Development />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </div>
+          {siteVisible && (
+            <>
+              {location.pathname !== '/' && isValidRoute && <Header />}
+              {!isValidRoute && !isAdminRoute && <LanguageToggle variant="floating" showAudio />}
+              <div key={location.pathname} className="page-transition-wrapper">
+                <Suspense fallback={<div style={{ minHeight: '100svh', width: '100%' }} />}>
+                  <Routes location={location}>
+                    <Route path="/" element={<Landing />} />
+                    <Route path="/photography" element={<Photography />} />
+                    <Route path="/marketing" element={<Marketing />} />
+                    <Route path="/portfolio" element={<Portfolio />} />
+                    <Route path="/weddings" element={<Weddings />} />
+                    <Route path="/development" element={<Development />} />
+                    <Route path="/admin" element={<Admin />} />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </Suspense>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </>

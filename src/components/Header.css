@@ -21,6 +21,7 @@
   justify-content: space-between;
   padding: 1rem 2rem;
   border-radius: 100px;
+  animation: headerFadeIn 0.65s cubic-bezier(0.165, 0.84, 0.44, 1) both;
   
   /* Apple Music Liquid Glass */
   background: rgba(255, 255, 255, 0.34);
@@ -28,6 +29,15 @@
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   border: 1px solid rgba(255, 255, 255, 0.55);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+}
+
+@keyframes headerFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .header-weddings {

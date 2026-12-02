@@ -24,23 +24,31 @@
 }
 
 .hero-logo-placeholder h1 {
+  position: relative;
+  top: 26px;
   font-size: clamp(2rem, 8vw, 5.75rem);
   line-height: 1.02;
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0);
   font-weight: 700;
   letter-spacing: -0.04em;
   max-width: 100%;
   overflow-wrap: break-word;
   mix-blend-mode: exclusion;
+  transition: color 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.15s,
+              top 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.15s;
 }
 
 .hero-subtitle {
+  position: relative;
+  top: 24px;
   font-size: clamp(1.2rem, 3vw, 2rem);
   font-weight: 600;
-  color: #4a4a52;
+  color: rgba(74, 74, 82, 0);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   mix-blend-mode: multiply;
+  transition: color 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.3s,
+              top 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.3s;
 }
 
 .hero-info {
@@ -54,30 +62,28 @@
   text-shadow: var(--text-halo);
 }
 
-/* Text slide up transitions (resolve to transform: none so mix-blend-mode reaches live XMB canvas) */
-.slide-up-1, .slide-up-2, .slide-up-3 {
+/* Blended headings animate via color alpha + relative top (zero stacking context or GPU layer pop) */
+.animate-in .hero-logo-placeholder h1 {
+  top: 0;
+  color: #ffffff;
+}
+
+.animate-in .hero-subtitle {
+  top: 0;
+  color: #4a4a52;
+}
+
+/* Non-blended body intro glides up normally */
+.slide-up-3 {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 1s cubic-bezier(0.165, 0.84, 0.44, 1),
-              transform 1s cubic-bezier(0.165, 0.84, 0.44, 1);
-}
-
-.animate-in .slide-up-1 {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.3s;
-}
-
-.animate-in .slide-up-2 {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.5s;
+  transform: translateY(24px);
+  transition: opacity 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.45s,
+              transform 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.45s;
 }
 
 .animate-in .slide-up-3 {
   opacity: 1;
   transform: none;
-  transition-delay: 0.7s;
 }
 
 /* Adjustments for smaller screens */

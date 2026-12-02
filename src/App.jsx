@@ -15,6 +15,7 @@ const Marketing = React.lazy(() => import('./pages/Marketing'));
 const Portfolio = React.lazy(() => import('./pages/Portfolio'));
 const Weddings = React.lazy(() => import('./pages/Weddings'));
 const Development = React.lazy(() => import('./pages/Development'));
+const Admin = React.lazy(() => import('./pages/Admin'));
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 
 // Component to handle scrolling to top on route change
@@ -31,10 +32,11 @@ function App() {
   const { t } = useLanguage();
   const location = useLocation();
   const validPaths = ['/', '/photography', '/marketing', '/portfolio', '/weddings', '/development'];
+  const isAdminRoute = location.pathname === '/admin';
   const isValidRoute = validPaths.includes(location.pathname);
   
   const introSeen = sessionStorage.getItem('efecto_intro_seen') === 'true';
-  const shouldSkipIntro = !isValidRoute || introSeen;
+  const shouldSkipIntro = !isValidRoute || isAdminRoute || introSeen;
   
   const [siteVisible, setSiteVisible] = useState(false);
   // Skip the 'SEE BEYOND' intro if we are landing directly on a 404 page or if already seen this session
@@ -99,7 +101,7 @@ function App() {
           }}
         >
           {location.pathname !== '/' && isValidRoute && <Header />}
-          {!isValidRoute && <LanguageToggle variant="floating" showAudio />}
+          {!isValidRoute && !isAdminRoute && <LanguageToggle variant="floating" showAudio />}
           <div key={location.pathname} className="page-transition-wrapper">
             <Suspense fallback={<div style={{ minHeight: '100svh', width: '100%' }} />}>
               <Routes location={location}>
@@ -109,6 +111,7 @@ function App() {
                 <Route path="/portfolio" element={<Portfolio />} />
                 <Route path="/weddings" element={<Weddings />} />
                 <Route path="/development" element={<Development />} />
+                <Route path="/admin" element={<Admin />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

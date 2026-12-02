@@ -1,18 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Mail, Phone, Send, X } from 'lucide-react';
 import { useAudio } from '../components/AudioProvider';
 import { useLanguage } from '../context/LanguageContext';
+import { useContent } from '../context/ContentContext';
+import { pickLocalized } from '../lib/cms';
 import LanguageToggle from '../components/LanguageToggle';
 import StatusModal from '../components/StatusModal';
 import './Landing.css';
 
+const emitWavePreview = (route) => {
+  window.dispatchEvent(new CustomEvent('efecto:wave-preview', { detail: { route } }));
+};
+
 const Landing = () => {
   const { playHoverChime, playClickPulse, playSuccessTrill } = useAudio();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const { sectionSettings, globalSettings } = useContent();
+  const landingOverrides = sectionSettings.landing || {};
+
+  const brandName = landingOverrides.brandName || t.landing.brandName;
+  const brandSubtitle = pickLocalized(landingOverrides.brandSubtitle, lang, t.landing.brandSubtitle);
+  const menuTitle = pickLocalized(landingOverrides.menuTitle, lang, t.landing.menuTitle);
+  const formTitle = pickLocalized(landingOverrides.formTitle, lang, t.landing.formTitle);
+  const formSubtitle = pickLocalized(landingOverrides.formSubtitle, lang, t.landing.formSubtitle);
+  const contactTrigger = pickLocalized(landingOverrides.formTitle, lang, t.landing.contactTrigger);
+
   const [contactValue, setContactValue] = useState('');
   const [status, setStatus] = useState('idle');
   const [isContactOpen, setIsContactOpen] = useState(false);
+  const menuLinkRefs = useRef([]);
 
   const menuSections = [
     { to: '/portfolio', label: t.landing.archiveBtn },
@@ -20,6 +37,23 @@ const Landing = () => {
     { to: '/marketing', label: t.landing.marketingBtn },
     { to: '/development', label: t.landing.developmentBtn },
   ];
+
+  // Reset wave preview on unmount
+  useEffect(() => {
+    return () => emitWavePreview(null);
+  }, []);
+
+  const handleMenuKeyDown = (event, index) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const next = (index + 1) % menuSections.length;
+      menuLinkRefs.current[next]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const prev = (index - 1 + menuSections.length) % menuSections.length;
+      menuLinkRefs.current[prev]?.focus();
+    }
+  };
 
   // Close drawer with Escape key
   useEffect(() => {
@@ -93,26 +127,40 @@ const Landing = () => {
             </div>
 
             <div className="landing-brand" aria-label="Efecto Agency">
-              <span className="landing-brand-logo">{t.landing.brandName}</span>
-              <span className="landing-brand-subtitle">{t.landing.brandSubtitle}</span>
+              <span className="landing-brand-logo">{brandName}</span>
+              <span className="landing-brand-subtitle">{brandSubtitle}</span>
             </div>
           </header>
 
-          {/* Main Menu Space: SEE BEYOND + 4 Animated Pills + Slide-In Contact Trigger */}
+          {/* Main Menu Space: SEE BEYOND + 4 Animated Pills */}
           <main className="landing-main">
             <section className="landing-menu-col" aria-labelledby="landing-menu-heading">
               <h1 id="landing-menu-heading" className="landing-menu-title">
-                {t.landing.menuTitle}
+                {menuTitle}
               </h1>
 
-              <nav className="landing-menu-list" aria-label="Primary sections">
-                {menuSections.map((section) => (
+              <nav
+                className="landing-menu-list"
+                aria-label="Primary sections"
+                onMouseLeave={() => emitWavePreview(null)}
+              >
+                {menuSections.map((section, idx) => (
                   <Link
                     key={section.to}
+                    ref={(el) => { menuLinkRefs.current[idx] = el; }}
                     to={section.to}
                     className="landing-menu-item"
-                    onClick={playClickPulse}
-                    onMouseEnter={playHoverChime}
+                    onClick={() => {
+                      emitWavePreview(null);
+                      playClickPulse();
+                    }}
+                    onMouseEnter={() => {
+                      playHoverChime();
+                      emitWavePreview(section.to);
+                    }}
+                    onFocus={() => emitWavePreview(section.to)}
+                    onBlur={() => emitWavePreview(null)}
+                    onKeyDown={(e) => handleMenuKeyDown(e, idx)}
                   >
                     <span className="landing-menu-pill">
                       <span className="landing-menu-label">{section.label}</span>
@@ -140,7 +188,7 @@ const Landing = () => {
           <span className="landing-contact-trigger-icon" aria-hidden="true">
             <Send size={15} strokeWidth={2.1} />
           </span>
-          <span>{t.landing.contactTrigger}</span>
+          <span>{contactTrigger}</span>
         </button>
 
         {/* Click-away scrim for smaller screens when drawer is open */}
@@ -161,9 +209,9 @@ const Landing = () => {
             <div className="landing-contact-top">
               <div className="landing-contact-header">
                 <h2 id="landing-contact-heading" className="landing-contact-title">
-                  {t.landing.formTitle}
+                  {formTitle}
                 </h2>
-                <p className="landing-contact-subtitle">{t.landing.formSubtitle}</p>
+                <p className="landing-contact-subtitle">{formSubtitle}</p>
               </div>
 
               <button
@@ -211,25 +259,25 @@ const Landing = () => {
 
             <div className="landing-direct-actions">
               <a
-                href="mailto:info@efectoagency.com"
+                href={`mailto:${globalSettings.email}`}
                 className="landing-direct-btn"
                 onClick={playClickPulse}
                 onMouseEnter={playHoverChime}
                 tabIndex={isContactOpen ? 0 : -1}
               >
                 <Mail size={16} strokeWidth={1.8} aria-hidden="true" />
-                <span>info@efectoagency.com</span>
+                <span>{globalSettings.email}</span>
               </a>
 
               <a
-                href="tel:+15044534617"
+                href={globalSettings.phoneHref || `tel:${globalSettings.phone.replace(/[^\d+]/g, '')}`}
                 className="landing-direct-btn"
                 onClick={playClickPulse}
                 onMouseEnter={playHoverChime}
                 tabIndex={isContactOpen ? 0 : -1}
               >
                 <Phone size={16} strokeWidth={1.8} aria-hidden="true" />
-                <span>+1 (504) 453-4617</span>
+                <span>{globalSettings.phone}</span>
               </a>
             </div>
           </div>

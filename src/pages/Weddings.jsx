@@ -5,6 +5,8 @@ import Footer from '../components/Footer';
 import StatusModal from '../components/StatusModal';
 import { useAudio } from '../components/AudioProvider';
 import { useLanguage } from '../context/LanguageContext';
+import { useContent } from '../context/ContentContext';
+import { pickLocalized } from '../lib/cms';
 import '../components/RegistrationInfo.css';
 import '../components/Contact.css';
 
@@ -12,25 +14,57 @@ const Weddings = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('idle');
   const { playSuccessTrill, playClickPulse, playHoverChime } = useAudio();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const { getSectionWorks, sectionSettings, globalSettings } = useContent();
   const copy = t.weddings;
+  const overrides = sectionSettings.weddings || {};
 
-  const weddingItems = useMemo(
-    () => [
-      { id: 1, type: 'image', src: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80', size: 'large', title: copy.items[1] },
-      { id: 2, type: 'image', src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80', size: 'small', title: copy.items[2] },
+  const heroTitle = pickLocalized(overrides.heroTitle, lang, copy.heroTitle);
+  const heroSubtitle = pickLocalized(overrides.heroSubtitle, lang, copy.heroSubtitle);
+  const heroInfo = pickLocalized(overrides.heroInfo, lang, copy.heroInfo);
+
+  const weddingItems = useMemo(() => {
+    const dbWorks = getSectionWorks('weddings');
+    const textBlocks = [
       { id: 't1', type: 'text', size: 'small', title: copy.items.t1Title, content: copy.items.t1Content },
-      { id: 3, type: 'image', src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80', size: 'medium', title: copy.items[3] },
-      { id: 4, type: 'image', src: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=800&q=80', size: 'medium', title: copy.items[4] },
       { id: 't2', type: 'text', size: 'small', title: copy.items.t2Title, content: copy.items.t2Content },
       { id: 't3', type: 'text', size: 'small', title: copy.items.t3Title, content: copy.items.t3Content },
-      { id: 5, type: 'image', src: 'https://images.unsplash.com/photo-1532712938736-59c7ea0e2831?auto=format&fit=crop&w=1200&q=80', size: 'large', title: copy.items[5] },
-      { id: 6, type: 'image', src: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=800&q=80', size: 'medium', title: copy.items[6] },
       { id: 't4', type: 'text', size: 'medium', title: copy.items.t4Title, content: copy.items.t4Content },
-      { id: 7, type: 'image', src: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=80', size: 'wide', title: copy.items[7] },
-    ],
-    [copy]
-  );
+    ];
+    const imageItems = dbWorks.length
+      ? dbWorks.map((w) => ({
+          id: w.id,
+          type: 'image',
+          src: w.image_url,
+          size: w.bento_size || 'medium',
+          title: pickLocalized(w.title, lang, 'Wedding'),
+        }))
+      : [
+          { id: 1, type: 'image', src: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80', size: 'large', title: copy.items[1] },
+          { id: 2, type: 'image', src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80', size: 'small', title: copy.items[2] },
+          { id: 3, type: 'image', src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80', size: 'medium', title: copy.items[3] },
+          { id: 4, type: 'image', src: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=800&q=80', size: 'medium', title: copy.items[4] },
+          { id: 5, type: 'image', src: 'https://images.unsplash.com/photo-1532712938736-59c7ea0e2831?auto=format&fit=crop&w=1200&q=80', size: 'large', title: copy.items[5] },
+          { id: 6, type: 'image', src: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=800&q=80', size: 'medium', title: copy.items[6] },
+          { id: 7, type: 'image', src: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=80', size: 'wide', title: copy.items[7] },
+        ];
+
+    const merged = [];
+    let textIdx = 0;
+    imageItems.forEach((img, idx) => {
+      merged.push(img);
+      if ((idx === 1 || idx === 3 || idx === 5) && textBlocks[textIdx]) {
+        merged.push(textBlocks[textIdx++]);
+        if (idx === 3 && textBlocks[textIdx]) {
+          merged.push(textBlocks[textIdx++]);
+        }
+      }
+    });
+    while (textIdx < textBlocks.length) {
+      merged.push(textBlocks[textIdx++]);
+    }
+    return merged;
+  }, [getSectionWorks, copy.items, lang]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -66,9 +100,9 @@ const Weddings = () => {
       <StatusModal status={status} successMsg={copy.successMsg} errorMsg={copy.errorMsg} />
       <main id="top" style={{ position: 'relative', zIndex: 1 }}>
         <Hero 
-          title={copy.heroTitle} 
-          subtitle={copy.heroSubtitle} 
-          info={copy.heroInfo} 
+          title={heroTitle} 
+          subtitle={heroSubtitle} 
+          info={heroInfo} 
         />
         
         {/* Merged Contact Section using RegistrationInfo grid */}
@@ -115,7 +149,7 @@ const Weddings = () => {
         {/* Liquid Glass View Full Portfolio Button */}
         <div style={{ display: 'flex', justifyContent: 'center', margin: '4rem 0 8rem 0', padding: '0 1rem' }}>
           <a 
-            href="https://efectophotography.pic-time.com/portfolio" 
+            href={globalSettings.weddingsPortfolioUrl || 'https://efectophotography.pic-time.com/portfolio'} 
             target="_blank" 
             rel="noopener noreferrer" 
             style={{ 

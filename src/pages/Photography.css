@@ -1,0 +1,536 @@
+.photo-sheet-section {
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+
+.photo-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.55rem;
+}
+
+.photo-sheet-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2.25rem;
+}
+
+.photo-heading {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.photo-subhint {
+  margin-top: 0.45rem;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+}
+
+.photo-sheet-controls {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.photo-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  color: #111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.photo-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.85);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px var(--dynamic-glow, rgba(0, 0, 0, 0.12));
+}
+
+/* Horizontal Snap Contact Sheet (internally scrolled so page never overflows X) */
+.photo-filmstrip-viewport {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.photo-filmstrip-track {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0.5rem clamp(1.25rem, 4vw, 3.5rem) 1.75rem;
+  scrollbar-width: thin;
+}
+
+.photo-frame-card {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  width: min-content;
+  min-width: 150px;
+  display: flex;
+}
+
+.photo-frame-trigger {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 20px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.05);
+  transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1),
+              box-shadow 0.35s ease,
+              background-color 0.3s ease;
+}
+
+.photo-frame-trigger:hover {
+  transform: translateY(-6px);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 16px 40px var(--dynamic-glow-strong, rgba(0, 0, 0, 0.14));
+}
+
+/* Uniform height across all frames while preserving each photo's exact original aspect ratio */
+.photo-frame-media {
+  position: relative;
+  height: clamp(270px, 44vh, 420px);
+  width: max-content;
+  min-width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.photo-frame-media img {
+  height: 100%;
+  width: auto;
+  display: block;
+  transition: transform 0.65s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.photo-frame-trigger:hover .photo-frame-media img {
+  transform: scale(1.05);
+}
+
+.photo-frame-expand {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.photo-frame-trigger:hover .photo-frame-expand,
+.photo-frame-trigger:focus-visible .photo-frame-expand {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.photo-frame-meta {
+  flex: 1;
+  width: 100%;
+  padding: 1.15rem 1.25rem 1.35rem;
+}
+
+.photo-frame-tags {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.45rem;
+}
+
+.photo-frame-meta h3 {
+  font-size: 1.15rem;
+  color: var(--text-primary);
+  margin-bottom: 0.3rem;
+}
+
+.photo-frame-meta p {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* Editorial Disciplines + Staggered Diptychs */
+.photo-editorial {
+  padding-top: 2rem;
+  padding-bottom: 5rem;
+}
+
+.photo-disciplines-bar {
+  margin-bottom: 4.25rem;
+  text-align: center;
+}
+
+.photo-disciplines-title {
+  font-size: clamp(1.65rem, 3.4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+}
+
+.photo-disciplines-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.05);
+}
+
+.photo-discipline-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1.25rem 0.9rem;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  color: var(--text-primary);
+  transition: background-color 0.25s ease;
+}
+
+.photo-discipline-cell:last-child {
+  border-right: none;
+}
+
+.photo-discipline-cell:hover {
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.photo-discipline-icon-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.photo-discipline-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.photo-diptychs {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 6vw, 5.5rem);
+  margin-bottom: 4.5rem;
+}
+
+.photo-diptych {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.photo-diptych.is-reversed .photo-diptych-media {
+  order: 2;
+}
+
+.photo-diptych-media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  padding: 0;
+  background: rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.08);
+}
+
+.photo-diptych-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.photo-diptych-media:hover img {
+  transform: scale(1.04);
+}
+
+.photo-diptych-copy h3 {
+  font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  margin-bottom: 1.15rem;
+}
+
+.photo-diptych-copy p {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin-bottom: 1.75rem;
+}
+
+.photo-diptych-note {
+  padding: 1.25rem 1.5rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.photo-note-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.photo-note-body {
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Weddings Bridge Banner */
+.photo-weddings-bridge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: clamp(1.75rem, 3vw, 2.75rem);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 12px 36px var(--dynamic-glow, rgba(0, 0, 0, 0.06));
+}
+
+.photo-weddings-text h3 {
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  margin-bottom: 0.35rem;
+}
+
+.photo-weddings-text p {
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+}
+
+/* Full-Screen Liquid Glass Lightbox */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(8, 8, 12, 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.75rem, 2.5vw, 2rem);
+  animation: lightboxFade 0.25s ease;
+}
+
+@keyframes lightboxFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.photo-lightbox-panel {
+  width: min(1040px, 100%);
+  max-height: calc(100svh - 2rem);
+  border-radius: 24px;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  color: #fff;
+}
+
+.photo-lightbox-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.photo-lightbox-meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+
+.photo-lightbox-close,
+.photo-lightbox-arrow {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.photo-lightbox-close:hover,
+.photo-lightbox-arrow:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(1.06);
+}
+
+.photo-lightbox-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+}
+
+.photo-lightbox-img {
+  max-width: 100%;
+  max-height: 64svh;
+  border-radius: 14px;
+  object-fit: contain;
+  display: block;
+}
+
+.photo-lightbox-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.photo-lightbox-arrow:hover {
+  transform: translateY(-50%) scale(1.06);
+}
+
+.photo-lightbox-arrow--prev {
+  left: 0.5rem;
+}
+
+.photo-lightbox-arrow--next {
+  right: 0.5rem;
+}
+
+.photo-lightbox-caption {
+  text-align: center;
+}
+
+.photo-lightbox-caption h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.25rem;
+}
+
+.photo-lightbox-caption p {
+  font-size: 0.92rem;
+  opacity: 0.82;
+}
+
+@media (max-width: 1024px) {
+  .photo-disciplines-strip {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .photo-discipline-cell {
+    flex: 1 1 33.333%;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+}
+
+@media (max-width: 900px) {
+  .photo-diptych {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .photo-diptych.is-reversed .photo-diptych-media {
+    order: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .photo-discipline-cell {
+    flex: 1 1 100%;
+    border-right: none;
+    padding: 1rem 1.1rem;
+  }
+
+  .photo-discipline-cell:last-child {
+    border-bottom: none;
+  }
+
+  .photo-frame-media {
+    height: 260px;
+  }
+
+  .photo-frame-card {
+    min-width: 145px;
+  }
+}

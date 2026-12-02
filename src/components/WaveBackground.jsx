@@ -151,6 +151,10 @@ const WaveMaterial = ({ isAppLoading, onRevealComplete }) => {
   const targetMouse = useRef(new THREE.Vector2(0.5, 0.5));
   const lastCssSync = useRef(0);
   const lastRgbKey = useRef('');
+  const previewRouteRef = useRef(null);
+  const blendBaseRef = useRef(new THREE.Color());
+  const blendAccentRef = useRef(new THREE.Color());
+  const blendHighlightRef = useRef(new THREE.Color());
 
   // Define uniforms
   const uniforms = useMemo(
@@ -177,10 +181,20 @@ const WaveMaterial = ({ isAppLoading, onRevealComplete }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Trigger speed burst on route changes
+  // Trigger speed burst on route changes and reset any hover preview
   useEffect(() => {
-    speedBurst.current = 15.0; 
+    speedBurst.current = 15.0;
+    previewRouteRef.current = null;
   }, [location.pathname]);
+
+  // Listen for Landing pill hover-tint preview events (zero React re-renders)
+  useEffect(() => {
+    const handlePreview = (event) => {
+      previewRouteRef.current = event.detail?.route || null;
+    };
+    window.addEventListener('efecto:wave-preview', handlePreview);
+    return () => window.removeEventListener('efecto:wave-preview', handlePreview);
+  }, []);
 
   useFrame((state, delta) => {
     if (materialRef.current) {
@@ -217,11 +231,24 @@ const WaveMaterial = ({ isAppLoading, onRevealComplete }) => {
         if (onRevealComplete) onRevealComplete();
       }
       
-      // Smoothly interpolate shader colors towards the target palette
-      const targetPalette = PALETTES[location.pathname] || PALETTES['/'];
-      materialRef.current.uniforms.uColorBase.value.lerp(targetPalette.base, 0.03);
-      materialRef.current.uniforms.uColorAccent.value.lerp(targetPalette.accent, 0.03);
-      materialRef.current.uniforms.uColorHighlight.value.lerp(targetPalette.highlight, 0.03);
+      // Smoothly interpolate shader colors towards the target palette (with optional Landing hover preview blend)
+      const basePalette = PALETTES[location.pathname] || PALETTES['/'];
+      const previewPalette = location.pathname === '/' && previewRouteRef.current
+        ? PALETTES[previewRouteRef.current]
+        : null;
+
+      if (previewPalette) {
+        blendBaseRef.current.copy(basePalette.base).lerp(previewPalette.base, 0.72);
+        blendAccentRef.current.copy(basePalette.accent).lerp(previewPalette.accent, 0.72);
+        blendHighlightRef.current.copy(basePalette.highlight).lerp(previewPalette.highlight, 0.72);
+        materialRef.current.uniforms.uColorBase.value.lerp(blendBaseRef.current, 0.055);
+        materialRef.current.uniforms.uColorAccent.value.lerp(blendAccentRef.current, 0.055);
+        materialRef.current.uniforms.uColorHighlight.value.lerp(blendHighlightRef.current, 0.055);
+      } else {
+        materialRef.current.uniforms.uColorBase.value.lerp(basePalette.base, 0.035);
+        materialRef.current.uniforms.uColorAccent.value.lerp(basePalette.accent, 0.035);
+        materialRef.current.uniforms.uColorHighlight.value.lerp(basePalette.highlight, 0.035);
+      }
 
       // Throttle CSS variable sync (~8Hz) and skip redundant writes to avoid 60fps :root style invalidation
       const now = state.clock.elapsedTime;

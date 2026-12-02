@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { localCmsPlugin } from './vite-local-cms.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const SITE_URL = 'https://efecto-agency.com'
@@ -91,5 +92,5 @@ function routeSeoPrerenderPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), routeSeoPrerenderPlugin()],
+  plugins: [react(), localCmsPlugin(__dirname), routeSeoPrerenderPlugin()],
 })

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Home, Image, Mail, Phone, Sparkles } from 'lucide-react';
 import { useAudio } from './AudioProvider';
 import { useLanguage } from '../context/LanguageContext';
+import { useContent } from '../context/ContentContext';
 import LanguageToggle from './LanguageToggle';
 import './Header.css';
 
@@ -12,6 +13,8 @@ const Header = () => {
   const location = useLocation();
   const { playHoverChime, playClickPulse } = useAudio();
   const { t } = useLanguage();
+  const { globalSettings } = useContent();
+  const phoneHref = globalSettings.phoneHref || `tel:${globalSettings.phone.replace(/[^\d+]/g, '')}`;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -81,7 +84,7 @@ const Header = () => {
           </nav>
           
           {!isMobile && !isWeddings && (
-            <a href="tel:+15044534617" className="nav-cta" onClick={handleLinkClick} onMouseEnter={handleLinkHover}>
+            <a href={phoneHref} className="nav-cta" onClick={handleLinkClick} onMouseEnter={handleLinkHover}>
               <span className="nav-cta-text">{t.nav.letsTalk}</span>
               <Phone className="nav-cta-icon" size={18} strokeWidth={2} />
             </a>
@@ -90,7 +93,7 @@ const Header = () => {
 
         {isMobile && !isWeddings && (
           <a
-            href="tel:+15044534617"
+            href={phoneHref}
             className="mobile-contact-orb"
             title={t.nav.callUs}
             aria-label={t.nav.callUs}

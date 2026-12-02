@@ -1,8 +1,10 @@
 import { useLanguage } from '../context/LanguageContext';
+import { useContent } from '../context/ContentContext';
 import './Footer.css';
 
 const Footer = () => {
   const { t } = useLanguage();
+  const { globalSettings } = useContent();
 
   return (
     <footer className="footer container">
@@ -21,9 +23,9 @@ const Footer = () => {
           </div>
           
           <div className="link-column">
-            <span>info@efectoagency.com</span>
-            <span>{t.footer.location}</span>
-            <span>+1 (504) 453-4617</span>
+            <span>{globalSettings.email}</span>
+            <span>{globalSettings.location || t.footer.location}</span>
+            <span>{globalSettings.phone}</span>
           </div>
         </div>
       </div>

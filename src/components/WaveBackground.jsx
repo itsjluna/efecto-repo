@@ -4,35 +4,35 @@ import { useLocation } from 'react-router-dom';
 import * as THREE from 'three';
 
 const PALETTES = {
-  '/': { // Cold PS3 Liquid Glass
-    base: new THREE.Color(0.0, 0.5, 0.9),
-    accent: new THREE.Color(0.0, 0.9, 1.0),
-    highlight: new THREE.Color(0.4, 0.1, 0.8)
+  '/': { // Luminous Ice Cyan & Periwinkle Silk
+    base: new THREE.Color(0.28, 0.72, 0.98),
+    accent: new THREE.Color(0.45, 0.92, 1.0),
+    highlight: new THREE.Color(0.64, 0.56, 0.98)
   },
-  '/photography': { // Warm Light & Darkroom
-    base: new THREE.Color(0.7, 0.2, 0.05),
-    accent: new THREE.Color(0.9, 0.5, 0.1),
-    highlight: new THREE.Color(0.5, 0.05, 0.1)
+  '/photography': { // Sunlit Coral, Golden Amber & Warm Rose
+    base: new THREE.Color(0.96, 0.54, 0.34),
+    accent: new THREE.Color(0.99, 0.74, 0.36),
+    highlight: new THREE.Color(0.94, 0.46, 0.52)
   },
-  '/marketing': { // Digital Energy
-    base: new THREE.Color(0.05, 0.7, 0.3),
-    accent: new THREE.Color(0.0, 0.9, 0.8),
-    highlight: new THREE.Color(0.4, 0.9, 0.1)
+  '/marketing': { // Radiant Mint, Digital Aqua & Citrus
+    base: new THREE.Color(0.24, 0.84, 0.58),
+    accent: new THREE.Color(0.26, 0.94, 0.88),
+    highlight: new THREE.Color(0.64, 0.95, 0.38)
   },
-  '/portfolio': { // The Archival Void
-    base: new THREE.Color(0.15, 0.05, 0.35),
-    accent: new THREE.Color(0.3, 0.1, 0.6),
-    highlight: new THREE.Color(0.6, 0.6, 0.75)
+  '/portfolio': { // Luminous Gallery Iris & Silk Lilac
+    base: new THREE.Color(0.58, 0.44, 0.94),
+    accent: new THREE.Color(0.72, 0.54, 0.98),
+    highlight: new THREE.Color(0.82, 0.82, 0.96)
   },
   '/weddings': { // Ethereal Romantic
     base: new THREE.Color(0.85, 0.65, 0.7),
     accent: new THREE.Color(0.95, 0.85, 0.65),
     highlight: new THREE.Color(1.0, 0.95, 0.95)
   },
-  '/development': { // Precision Cobalt & Cyan
-    base: new THREE.Color(0.08, 0.32, 0.88),
-    accent: new THREE.Color(0.0, 0.78, 0.95),
-    highlight: new THREE.Color(0.36, 0.16, 0.84)
+  '/development': { // Electric Sky Cobalt & Glacial Cyan
+    base: new THREE.Color(0.34, 0.62, 0.99),
+    accent: new THREE.Color(0.28, 0.88, 0.99),
+    highlight: new THREE.Color(0.62, 0.52, 0.98)
   }
 };
 
@@ -132,8 +132,7 @@ const fragmentShader = `
     // The background color of the site is light (#f0f0f0 or white)
     vec3 bgColor = vec3(0.96, 0.96, 0.96); // Soft white/grey
     
-    // We use the intensity to blend the wave color over the background.
-    // We clamp intensity to 1.0 so it doesn't blow out.
+    // Full-alpha luminous wave blend over #f5f5f5 canvas
     float alpha = clamp(intensity, 0.0, 1.0);
     
     vec3 finalColor = mix(bgColor, waveColor, alpha);

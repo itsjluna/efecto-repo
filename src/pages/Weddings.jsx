@@ -98,7 +98,7 @@ const Weddings = () => {
   return (
     <>
       <StatusModal status={status} successMsg={copy.successMsg} errorMsg={copy.errorMsg} />
-      <main id="top" style={{ position: 'relative', zIndex: 1 }}>
+      <main id="top" style={{ position: 'relative' }}>
         <Hero 
           title={heroTitle} 
           subtitle={heroSubtitle} 

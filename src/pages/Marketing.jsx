@@ -89,7 +89,7 @@ const Marketing = () => {
 
   return (
     <>
-      <main style={{ position: 'relative', zIndex: 1 }}>
+      <main style={{ position: 'relative' }}>
         <Hero
           title={heroTitle}
           subtitle={heroSubtitle}

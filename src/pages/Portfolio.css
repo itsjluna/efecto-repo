@@ -373,147 +373,170 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
 }
 
-/* Bold Compact Trusted-By Liquid Glass Carousel */
+/* Asymmetric Codex Split + Varied Swiss Partner Mosaic */
 .archive-partners {
   padding-top: 2rem;
   padding-bottom: 4.5rem;
 }
 
+.archive-partners-codex {
+  display: grid;
+  grid-template-columns: minmax(220px, 275px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.archive-partners-monolith {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  padding: 1.75rem 1.65rem;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.78);
+  -webkit-backdrop-filter: blur(var(--glass-blur-subtle)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur-subtle)) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+  color: var(--bg-color);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.archive-partners-monolith::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(45deg, #111, #333);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.archive-partners-monolith:hover::before {
+  opacity: 0.75;
+}
+
 .archive-partners-heading {
-  font-size: clamp(2rem, 4.5vw, 3.25rem);
-  line-height: 1.05;
+  font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+  line-height: 1.02;
   letter-spacing: -0.03em;
   text-transform: uppercase;
-  color: var(--text-primary);
-  margin-bottom: 1.75rem;
+  color: #ffffff;
+  margin: 0;
 }
 
-.archive-partners-carousel {
-  width: 100%;
+.archive-partners-note {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+}
+
+.archive-partners-mosaic {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 0.8rem;
+}
+
+.archive-partner-plaque {
+  position: relative;
   overflow: hidden;
-  padding: 0.6rem 0 1rem;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-}
-
-.archive-partners-track {
+  z-index: 1;
+  min-height: clamp(92px, 10.5vw, 122px);
+  padding: 1.25rem 1rem;
   display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: partnerCarouselScroll 34s linear infinite;
-}
-
-.archive-partners-carousel:hover .archive-partners-track {
-  animation-play-state: paused;
-}
-
-@keyframes partnerCarouselScroll {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-
-.archive-partners-group {
-  display: flex;
-  align-items: stretch;
-  gap: 1.1rem;
-  padding-right: 1.1rem;
-}
-
-.archive-partner-card {
-  flex: 0 0 auto;
-  min-width: clamp(220px, 24vw, 300px);
-  padding: 1.25rem 1.55rem 1.35rem;
-  border-radius: 20px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.36);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   border: 1px solid rgba(255, 255, 255, 0.62);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    0 8px 24px rgba(0, 0, 0, 0.05);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.9rem;
+    0 6px 20px rgba(0, 0, 0, 0.04);
+  font-family: var(--font-primary);
   color: var(--text-primary);
   text-decoration: none;
-  cursor: default;
-  transition:
-    background-color 0.28s cubic-bezier(0.165, 0.84, 0.44, 1),
-    border-color 0.25s ease,
-    color 0.25s ease,
-    transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1),
-    box-shadow 0.3s ease;
-}
-
-a.archive-partner-card {
   cursor: pointer;
+  transition:
+    opacity 0.28s ease,
+    transform 0.32s cubic-bezier(0.165, 0.84, 0.44, 1),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.26s ease,
+    box-shadow 0.32s ease;
 }
 
-.archive-partner-card:hover {
-  background: #0a0a0c;
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #fff;
-  transform: translateY(-4px);
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.16);
+.archive-partner-plaque::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(45deg, rgba(17, 17, 17, 0.55), rgba(51, 51, 51, 0.45));
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
-.archive-partner-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 18px;
+.archive-partner-plaque.is-wide {
+  grid-column: span 2;
 }
 
-.archive-partner-index {
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: rgba(0, 0, 0, 0.42);
-  transition: color 0.25s ease;
+/* Sibling Focus-Dimming */
+.archive-partners-mosaic.has-focus .archive-partner-plaque:not(.is-focused) {
+  opacity: 0.45;
+  transform: scale(0.985);
 }
 
-.archive-partner-card:hover .archive-partner-index {
-  color: rgba(255, 255, 255, 0.56);
+/* Global Dark Smoked Glass Hover / Active State */
+.archive-partner-plaque.is-focused {
+  background: rgba(0, 0, 0, 0.78);
+  -webkit-backdrop-filter: blur(var(--glass-blur-subtle)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur-subtle)) saturate(140%);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--bg-color);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+  outline: none;
 }
 
-.archive-partner-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(0, 0, 0, 0.48);
-  transition: color 0.25s ease, transform 0.25s ease;
-}
-
-.archive-partner-card:hover .archive-partner-mark {
-  color: #fff;
-  transform: translate(2px, -2px);
+.archive-partner-plaque.is-focused::before {
+  opacity: 1;
 }
 
 .archive-partner-name {
-  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  font-size: clamp(0.82rem, 1.15vw, 1.02rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
   text-transform: uppercase;
-  white-space: nowrap;
+  color: inherit;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .archive-partners-carousel {
-    overflow-x: auto;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
+.archive-partner-plaque.is-wide .archive-partner-name {
+  font-size: clamp(0.95rem, 1.45vw, 1.22rem);
+  letter-spacing: 0.1em;
+}
 
-  .archive-partners-track {
-    animation: none;
-  }
+.archive-partner-link-icon {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.42);
+  transition: color 0.22s ease, transform 0.22s ease;
+}
 
-  .archive-partners-group[aria-hidden='true'] {
-    display: none;
-  }
+.archive-partner-plaque.is-focused .archive-partner-link-icon {
+  color: #ffffff;
+  transform: translate(2px, -2px);
 }
 
 /* Expandable Case-Study Liquid Glass Drawer */
@@ -685,6 +708,31 @@ a.archive-partner-card {
   margin-top: 0.35rem;
 }
 
+@media (max-width: 1024px) {
+  .archive-partners-codex {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .archive-partners-monolith {
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 1.35rem 1.5rem;
+  }
+
+  .archive-partners-note {
+    max-width: 340px;
+    text-align: right;
+  }
+
+  .archive-partners-mosaic {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .archive-partner-plaque.is-wide:nth-child(7) {
+    grid-column: span 1;
+  }
+}
+
 @media (max-width: 960px) {
   .archive-selector-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -724,6 +772,40 @@ a.archive-partner-card {
 }
 
 @media (max-width: 600px) {
+  .archive-partners-monolith {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 1.15rem 1.2rem;
+    border-radius: 16px;
+  }
+
+  .archive-partners-note {
+    text-align: left;
+    font-size: 0.84rem;
+  }
+
+  .archive-partners-mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .archive-partner-plaque {
+    min-height: 76px;
+    padding: 0.85rem 0.65rem;
+    border-radius: 14px;
+  }
+
+  .archive-partner-plaque.is-wide {
+    grid-column: span 1;
+  }
+
+  .archive-partner-name,
+  .archive-partner-plaque.is-wide .archive-partner-name {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+  }
+
   .archive-filters-wrap {
     width: 100%;
     justify-content: space-between;

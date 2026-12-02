@@ -47,6 +47,7 @@ const Portfolio = () => {
   const [activeFilter, setActiveFilter] = useState('all');
   const [selectedId, setSelectedId] = useState(null);
   const [drawerWorkId, setDrawerWorkId] = useState(null);
+  const [focusedPartnerKey, setFocusedPartnerKey] = useState(null);
 
   const filteredWorks = useMemo(() => {
     if (activeFilter === 'all') return archiveWorks;
@@ -93,7 +94,7 @@ const Portfolio = () => {
 
   return (
     <>
-      <main style={{ position: 'relative', zIndex: 1 }}>
+      <main style={{ position: 'relative' }}>
         <Hero
           title={heroTitle}
           subtitle={heroSubtitle}
@@ -258,60 +259,82 @@ const Portfolio = () => {
           </div>
         </section>
 
-        {/* Bold Compact Trusted-By Liquid Glass Carousel */}
+        {/* Asymmetric Codex Split + Varied Partner Mosaic */}
         <section id="partners" className="archive-partners section-padding">
           <div className="container">
-            <h2 className="archive-partners-heading">{copy.partnersTitle}</h2>
-          </div>
+            <div className="archive-partners-codex">
+              {/* Left Anchor Monolith */}
+              <div className="archive-partners-monolith">
+                <h2 className="archive-partners-heading">{copy.partnersTitle}</h2>
+                <p className="archive-partners-note">{copy.partnersNote}</p>
+              </div>
 
-          <div className="archive-partners-carousel">
-            <div className="archive-partners-track">
-              {[0, 1].map((dupIndex) => (
-                <div
-                  key={dupIndex}
-                  className="archive-partners-group"
-                  aria-hidden={dupIndex === 1 ? 'true' : undefined}
-                >
-                  {publishedPartners.map((partner, idx) => {
-                    const indexLabel = String(idx + 1).padStart(2, '0');
-                    const inner = (
-                      <>
-                        <div className="archive-partner-top">
-                          <span className="archive-partner-index">{indexLabel}</span>
-                          {partner.url && (
-                            <span className="archive-partner-mark" aria-hidden="true">
-                              <ArrowUpRight size={16} strokeWidth={2} />
-                            </span>
-                          )}
-                        </div>
-                        <span className="archive-partner-name">{partner.name}</span>
-                      </>
-                    );
+              {/* Right Varied Swiss Mosaic with 4-Corner Focus Lock + Sibling Dimming */}
+              <div
+                className={`archive-partners-mosaic ${focusedPartnerKey ? 'has-focus' : ''}`}
+                onMouseLeave={() => setFocusedPartnerKey(null)}
+              >
+                {publishedPartners.map((partner, idx) => {
+                  const key = partner.id || partner.name;
+                  const isFocused = focusedPartnerKey === key;
+                  const isWide = idx === 0 || idx === 6;
+                  const className = [
+                    'archive-partner-plaque',
+                    isWide ? 'is-wide' : '',
+                    isFocused ? 'is-focused' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
 
-                    return partner.url ? (
-                      <a
-                        key={`${dupIndex}-${partner.id || partner.name}`}
-                        href={partner.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        tabIndex={dupIndex === 1 ? -1 : undefined}
-                        className="archive-partner-card"
-                        onMouseEnter={playHoverChime}
-                      >
-                        {inner}
-                      </a>
-                    ) : (
-                      <div
-                        key={`${dupIndex}-${partner.id || partner.name}`}
-                        className="archive-partner-card"
-                        onMouseEnter={playHoverChime}
-                      >
-                        {inner}
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
+                  const inner = (
+                    <>
+                      <span className="archive-partner-name">{partner.name}</span>
+                      {partner.url && (
+                        <span className="archive-partner-link-icon" aria-hidden="true">
+                          <ArrowUpRight size={14} strokeWidth={2} />
+                        </span>
+                      )}
+                    </>
+                  );
+
+                  return partner.url ? (
+                    <a
+                      key={key}
+                      href={partner.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={className}
+                      onMouseEnter={() => {
+                        setFocusedPartnerKey(key);
+                        playHoverChime();
+                      }}
+                      onFocus={() => setFocusedPartnerKey(key)}
+                      onBlur={() => setFocusedPartnerKey(null)}
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    <button
+                      key={key}
+                      type="button"
+                      className={className}
+                      aria-pressed={isFocused}
+                      onMouseEnter={() => {
+                        setFocusedPartnerKey(key);
+                        playHoverChime();
+                      }}
+                      onFocus={() => setFocusedPartnerKey(key)}
+                      onBlur={() => setFocusedPartnerKey(null)}
+                      onClick={() => {
+                        playClickPulse();
+                        setFocusedPartnerKey((prev) => (prev === key ? null : key));
+                      }}
+                    >
+                      {inner}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>

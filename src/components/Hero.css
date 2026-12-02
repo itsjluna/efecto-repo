@@ -11,7 +11,6 @@
 
 .hero .container {
   position: relative;
-  z-index: 2;
   width: 100%;
   padding-left: 4rem;
 }
@@ -27,54 +26,57 @@
 .hero-logo-placeholder h1 {
   font-size: clamp(2rem, 8vw, 5.75rem);
   line-height: 1.02;
-  color: var(--text-primary);
+  color: #ffffff;
   font-weight: 700;
   letter-spacing: -0.04em;
   max-width: 100%;
   overflow-wrap: break-word;
-  
-  /* Hero title blend mode based on background pattern */
-  mix-blend-mode: multiply;
+  mix-blend-mode: exclusion;
 }
 
 .hero-subtitle {
   font-size: clamp(1.2rem, 3vw, 2rem);
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: #4a4a52;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  mix-blend-mode: multiply;
 }
 
 .hero-info {
   font-size: 1.15rem;
-  line-height: 1.6;
-  color: var(--text-primary);
+  font-weight: 500;
+  line-height: 1.62;
+  letter-spacing: -0.01em;
+  color: #141418;
   max-width: 600px;
   white-space: pre-line;
+  text-shadow: var(--text-halo);
 }
 
-/* Text slide up transitions */
+/* Text slide up transitions (resolve to transform: none so mix-blend-mode reaches live XMB canvas) */
 .slide-up-1, .slide-up-2, .slide-up-3 {
   opacity: 0;
   transform: translateY(30px);
-  transition: all 1s cubic-bezier(0.165, 0.84, 0.44, 1);
+  transition: opacity 1s cubic-bezier(0.165, 0.84, 0.44, 1),
+              transform 1s cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 
 .animate-in .slide-up-1 {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   transition-delay: 0.3s;
 }
 
 .animate-in .slide-up-2 {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   transition-delay: 0.5s;
 }
 
 .animate-in .slide-up-3 {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   transition-delay: 0.7s;
 }
 

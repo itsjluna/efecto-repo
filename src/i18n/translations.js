@@ -201,6 +201,7 @@ export const translations = {
       heroInfo:
         "An index of what we've created alongside our clients and partners across North America. From immersive digital experiences and daring photography to new products and unconventional ideas.\nIt's all here. Go explore.",
       partnersTitle: 'TRUSTED BY',
+      partnersNote: 'Founders, studios, and teams building across North America.',
       indexKicker: 'EXHIBITION CATALOG',
       indexHeading: 'Curated Index',
       inspectCta: 'Open Case Study',
@@ -743,6 +744,7 @@ export const translations = {
       heroInfo:
         'Un índice de lo que hemos creado junto a nuestros clientes y aliados en toda Norteamérica. Desde experiencias digitales inmersivas y fotografía audaz hasta nuevos productos e ideas fuera de lo común.\nTodo está aquí. Explora.',
       partnersTitle: 'CONFÍAN EN NOSOTROS',
+      partnersNote: 'Fundadores, estudios y equipos creando en toda Norteamérica.',
       indexKicker: 'CATÁLOGO DE EXHIBICIÓN',
       indexHeading: 'Índice Curado',
       inspectCta: 'Abrir Caso de Estudio',
@@ -1285,6 +1287,7 @@ export const translations = {
       heroInfo:
         'Un répertoire de ce que nous avons bâti aux côtés de nos clients et partenaires à travers l’Amérique du Nord. Des expériences numériques immersives et une photographie audacieuse jusqu’aux nouveaux produits et idées singulières.\nTout est ici. Explorez.',
       partnersTitle: 'ILS NOUS FONT CONFIANCE',
+      partnersNote: 'Fondateurs, studios et équipes qui bâtissent en Amérique du Nord.',
       indexKicker: 'CATALOGUE D’EXPOSITION',
       indexHeading: 'Index Choisi',
       inspectCta: 'Ouvrir l’Étude de Cas',

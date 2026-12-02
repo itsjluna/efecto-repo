@@ -22,13 +22,18 @@
   line-height: 1.1;
   margin-bottom: 1.5rem;
   overflow-wrap: break-word;
+  color: #ffffff;
+  mix-blend-mode: exclusion;
 }
 
 .contact-text p {
   font-size: 1.1rem;
-  color: var(--text-secondary);
+  font-weight: 500;
+  color: #1e1e23;
   max-width: 400px;
-  line-height: 1.6;
+  line-height: 1.62;
+  letter-spacing: -0.01em;
+  text-shadow: var(--text-halo);
 }
 
 .contact-form-wrapper {

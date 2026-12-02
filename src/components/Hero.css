@@ -50,6 +50,7 @@
   line-height: 1.6;
   color: var(--text-primary);
   max-width: 600px;
+  white-space: pre-line;
 }
 
 /* Text slide up transitions */

@@ -58,9 +58,9 @@ export const translations = {
     },
     photography: {
       heroTitle: 'EFECTO PHOTOGRAPHY',
-      heroSubtitle: 'LIGHT, FORM & PRESENCE',
+      heroSubtitle: 'LIGHT, BY US.',
       heroInfo:
-        'A visual studio working across the United States, Canada, and Mexico. We photograph weddings, campaigns, and editorial spaces with patience, contrast, and an instinct for what lasts.',
+        'Capturing the moments that matter across North America. Intimate weddings. Audacious campaigns. Unconventional editorials.\n\nThe world, as only we see it.',
       servicesTitle: 'PHOTOGRAPHY PRACTICE',
       services: [
         'WEDDINGS & ELOPEMENTS',
@@ -98,8 +98,8 @@ export const translations = {
           id: 'd1',
           src: '/gallery4.jpg',
           eyebrow: 'VISION & PERSPECTIVE',
-          heading: 'Light, stillness, and the honest second before anyone poses.',
-          body: 'A frame should feel lived in, never staged. We direct rooms lightly so gesture, light, and shadow carry the weight on their own.',
+          heading: 'Light, Motion and Reality.',
+          body: 'A frame is a living entity, never still. We let each picture speak by itself.',
           noteTitle: 'FOCUS',
           noteBody: 'Strip away the noise until only tension and mood remain.',
         },
@@ -107,8 +107,8 @@ export const translations = {
           id: 'd2',
           src: '/gallery7.jpg',
           eyebrow: 'LANGUAGE & CRAFT',
-          heading: 'Images made to outlive the feed they launch on.',
-          body: 'From editorial commissions to flagship brand campaigns, every shoot is treated as a lasting visual archive rather than disposable content.',
+          heading: 'This image will outlive us',
+          body: 'We create with one main directive in mind: "being unforgettable." Every shoot is treated as a lasting visual archive rather than disposable content.',
           noteTitle: 'PRACTICE',
           noteBody: 'Natural shadow, honest skin tones, and deliberate pacing.',
         },
@@ -132,10 +132,10 @@ export const translations = {
       },
     },
     marketing: {
-      heroTitle: 'DIGITAL & MARKETING',
-      heroSubtitle: 'CULTURE, SIGNAL & DIRECTION',
+      heroTitle: 'EFECTO DIGITAL & MARKETING',
+      heroSubtitle: 'IDENTITY 2.0',
       heroInfo:
-        'We build brand worlds that hold attention on their own terms. Operating across the United States, Canada, and Mexico, our team pairs sharp identity work with digital campaigns and web direction.',
+        "We don't build brands to fit in.\nAcross North America, we challenge conventions through sharp brand identities, unorthodox digital campaigns, and fearless creative direction.",
       servicesTitle: 'DISCIPLINES',
       services: [
         'BRAND MANAGEMENT',
@@ -155,7 +155,7 @@ export const translations = {
         {
           id: 'identity',
           label: 'Identity',
-          headline: 'Visual worlds recognized before anyone reads the name.',
+          headline: 'Unmistakable by design.',
           body: 'We strip a brand down to its clearest cultural voice, shaping typography, art direction, and graphic systems built to hold a room.',
           deliverables: ['Brand Architecture', 'Visual Systems', 'Art Direction', 'Identity Guidelines'],
           src: '/gallery5.jpg',
@@ -163,7 +163,7 @@ export const translations = {
         {
           id: 'presence',
           label: 'Presence',
-          headline: 'Campaigns and channels tuned for real gravity.',
+          headline: 'Gravity, engineered.',
           body: 'From editorial social direction to launch pages and campaign shoots, every touchpoint speaks with one deliberate aesthetic.',
           deliverables: ['Social Direction', 'Launch Campaigns', 'Editorial Content', 'Campaign Pages'],
           src: '/gallery1.jpg',
@@ -171,7 +171,7 @@ export const translations = {
         {
           id: 'momentum',
           label: 'Momentum',
-          headline: 'Positioning, search, and iteration that compound quietly.',
+          headline: 'Built to be found. Designed to be remembered.',
           body: 'Taste opens the door and evidence keeps it open. We read live audience signals across the United States, Canada, and Mexico to sharpen each release.',
           deliverables: ['Technical SEO', 'Audience Telemetry', 'Conversion UX', 'Iterative Growth'],
           src: '/gallery7.jpg',
@@ -197,9 +197,9 @@ export const translations = {
     },
     portfolio: {
       heroTitle: 'THE ARCHIVE',
-      heroSubtitle: 'WORKS IN MOTION',
+      heroSubtitle: 'WE ENVISIONED IT. WE MADE IT.',
       heroInfo:
-        'An index of collaborations built with clients across the United States, Canada, and Mexico. Digital products, identities, and photography gathered in one room.',
+        "An index of what we've created alongside our clients and partners across North America. From immersive digital experiences and daring photography to new products and unconventional ideas.\nIt's all here. Go explore.",
       partnersTitle: 'TRUSTED BY',
       indexKicker: 'EXHIBITION CATALOG',
       indexHeading: 'Curated Index',
@@ -360,9 +360,9 @@ export const translations = {
     },
     development: {
       heroTitle: 'DEV & TECH',
-      heroSubtitle: 'SOFTWARE, INTERFACES & SYSTEMS',
+      heroSubtitle: 'WE WRITE WHAT COMES NEXT',
       heroInfo:
-        'Custom software, interactive web platforms, and mobile apps engineered for teams across the United States, Canada, and Mexico. Built to move fast and hold up under pressure.',
+        'Custom software, interactive web platforms, and mobile apps engineered for teams across North America. Built to be future-proof.',
       servicesTitle: 'ENGINEERING',
       services: [
         'CUSTOM SOFTWARE DEV',
@@ -600,9 +600,9 @@ export const translations = {
     },
     photography: {
       heroTitle: 'EFECTO FOTOGRAFÍA',
-      heroSubtitle: 'LUZ, FORMA Y PRESENCIA',
+      heroSubtitle: 'LA LUZ, POR NOSOTROS.',
       heroInfo:
-        'Un estudio visual con presencia en Estados Unidos, Canadá y México. Fotografiamos bodas, campañas y editoriales con paciencia, contraste e instinto por lo que permanece.',
+        'Capturando los momentos que importan en toda Norteamérica. Bodas íntimas. Campañas audaces. Editoriales fuera de lo común.\n\nEl mundo, tal como solo nosotros lo vemos.',
       servicesTitle: 'PRÁCTICA FOTOGRÁFICA',
       services: [
         'BODAS Y ELOPEMENTS',
@@ -640,8 +640,8 @@ export const translations = {
           id: 'd1',
           src: '/gallery4.jpg',
           eyebrow: 'VISIÓN Y MIRADA',
-          heading: 'Luz, quietud y el segundo honesto antes de que alguien pose.',
-          body: 'Una imagen debe sentirse vivida, nunca forzada. Dirigimos los espacios con ligereza para que el gesto, la luz y la sombra sostengan la escena.',
+          heading: 'Luz, Movimiento y Realidad.',
+          body: 'Un encuadre es una entidad viva, nunca inmóvil. Dejamos que cada imagen hable por sí misma.',
           noteTitle: 'ENFOQUE',
           noteBody: 'Quitar el ruido hasta que solo quede tensión y carácter.',
         },
@@ -649,8 +649,8 @@ export const translations = {
           id: 'd2',
           src: '/gallery7.jpg',
           eyebrow: 'LENGUAJE Y OFICIO',
-          heading: 'Fotografías hechas para sobrevivir al feed donde nacen.',
-          body: 'Desde editoriales hasta campañas principales de marca, cada sesión se construye como un archivo duradero y nunca como contenido desechable.',
+          heading: 'Esta imagen nos sobrevivirá',
+          body: 'Creamos con una sola directriz en mente: "ser inolvidables." Cada sesión se trata como un archivo visual perdurable y nunca como contenido desechable.',
           noteTitle: 'PRÁCTICA',
           noteBody: 'Sombra natural, tonos honestos y un ritmo deliberado.',
         },
@@ -674,10 +674,10 @@ export const translations = {
       },
     },
     marketing: {
-      heroTitle: 'DIGITAL Y MARKETING',
-      heroSubtitle: 'CULTURA, SEÑAL Y DIRECCIÓN',
+      heroTitle: 'EFECTO DIGITAL Y MARKETING',
+      heroSubtitle: 'IDENTIDAD 2.0',
       heroInfo:
-        'Construimos marcas que sostienen la mirada bajo sus propias reglas. Con presencia en Estados Unidos, Canadá y México, unimos dirección creativa con campañas digitales y diseño web.',
+        'No construimos marcas para encajar.\nEn toda Norteamérica, desafiamos convenciones con identidades afiladas, campañas digitales poco ortodoxas y dirección creativa sin miedo.',
       servicesTitle: 'DISCIPLINAS',
       services: [
         'GESTIÓN DE MARCA',
@@ -697,7 +697,7 @@ export const translations = {
         {
           id: 'identity',
           label: 'Identidad',
-          headline: 'Mundos visuales que se reconocen antes de leer el nombre.',
+          headline: 'Inconfundible por diseño.',
           body: 'Destilamos cada marca hasta su voz más clara, diseñando tipografía, dirección de arte y sistemas gráficos con presencia real.',
           deliverables: ['Arquitectura de Marca', 'Sistemas Visuales', 'Dirección de Arte', 'Guías de Identidad'],
           src: '/gallery5.jpg',
@@ -705,7 +705,7 @@ export const translations = {
         {
           id: 'presence',
           label: 'Presencia',
-          headline: 'Campañas y canales afinados para tener gravedad cultural.',
+          headline: 'Gravedad, diseñada.',
           body: 'Desde dirección editorial en redes hasta lanzamientos y sitios de campaña, cada punto de contacto habla con un mismo pulso estético.',
           deliverables: ['Dirección Social', 'Campañas de Lanzamiento', 'Contenido Editorial', 'Páginas de Campaña'],
           src: '/gallery1.jpg',
@@ -713,7 +713,7 @@ export const translations = {
         {
           id: 'momentum',
           label: 'Impulso',
-          headline: 'Posicionamiento, búsqueda e iteración que acumulan valor.',
+          headline: 'Hecho para ser encontrado. Diseñado para ser recordado.',
           body: 'El criterio abre la puerta y la evidencia la mantiene abierta. Leemos señales reales de audiencia en Estados Unidos, Canadá y México en cada ciclo.',
           deliverables: ['SEO Técnico', 'Analítica de Audiencia', 'UX de Conversión', 'Optimización Continua'],
           src: '/gallery7.jpg',
@@ -739,9 +739,9 @@ export const translations = {
     },
     portfolio: {
       heroTitle: 'EL ARCHIVO',
-      heroSubtitle: 'OBRAS EN MOVIMIENTO',
+      heroSubtitle: 'LO IMAGINAMOS. LO HICIMOS.',
       heroInfo:
-        'Un índice de colaboraciones junto a clientes en Estados Unidos, Canadá y México. Software, identidad y fotografía reunidos en un mismo espacio.',
+        'Un índice de lo que hemos creado junto a nuestros clientes y aliados en toda Norteamérica. Desde experiencias digitales inmersivas y fotografía audaz hasta nuevos productos e ideas fuera de lo común.\nTodo está aquí. Explora.',
       partnersTitle: 'CONFÍAN EN NOSOTROS',
       indexKicker: 'CATÁLOGO DE EXHIBICIÓN',
       indexHeading: 'Índice Curado',
@@ -902,9 +902,9 @@ export const translations = {
     },
     development: {
       heroTitle: 'DEV & TECH',
-      heroSubtitle: 'SOFTWARE, INTERFACES Y SISTEMAS',
+      heroSubtitle: 'ESCRIBIMOS LO QUE SIGUE',
       heroInfo:
-        'Software a medida, plataformas web interactivas y aplicaciones móviles construidas para equipos en Estados Unidos, Canadá y México. Hechas para responder rápido y resistir el crecimiento.',
+        'Software a medida, plataformas web interactivas y aplicaciones móviles diseñadas para equipos en toda Norteamérica. Construidas a prueba de futuro.',
       servicesTitle: 'INGENIERÍA',
       services: [
         'SOFTWARE A MEDIDA',
@@ -1142,9 +1142,9 @@ export const translations = {
     },
     photography: {
       heroTitle: 'EFECTO PHOTOGRAPHIE',
-      heroSubtitle: 'LUMIÈRE, FORME & PRÉSENCE',
+      heroSubtitle: 'LA LUMIÈRE, PAR NOUS.',
       heroInfo:
-        'Un studio visuel présent aux États-Unis, au Canada et au Mexique. Nous photographions mariages, campagnes et scènes éditoriales avec patience, contraste et le sens de ce qui dure.',
+        'Saisir les instants qui comptent à travers l’Amérique du Nord. Mariages intimes. Campagnes audacieuses. Éditoriaux singuliers.\n\nLe monde, tel que nous seuls le voyons.',
       servicesTitle: 'PRATIQUE PHOTOGRAPHIQUE',
       services: [
         'MARIAGES & ÉLOPEMENTS',
@@ -1182,8 +1182,8 @@ export const translations = {
           id: 'd1',
           src: '/gallery4.jpg',
           eyebrow: 'VISION & REGARD',
-          heading: 'La lumière, le calme et la seconde sincère avant que quiconque ne pose.',
-          body: 'Une image doit sembler habitée, jamais fabriquée. Nous dirigeons avec légèreté pour laisser le geste, la lumière et l’ombre porter la scène.',
+          heading: 'Lumière, Mouvement et Réalité.',
+          body: 'Un cadre est une entité vivante, jamais figée. Nous laissons chaque image parler d’elle-même.',
           noteTitle: 'JUSTESSE',
           noteBody: 'Retirer le superflu jusqu’à ne garder que la tension et le ton.',
         },
@@ -1191,8 +1191,8 @@ export const translations = {
           id: 'd2',
           src: '/gallery7.jpg',
           eyebrow: 'LANGAGE & SAVOIR-FAIRE',
-          heading: 'Des images pensées pour survivre au fil où elles paraissent.',
-          body: 'Des commandes éditoriales aux campagnes majeures, chaque séance est envisagée comme une archive durable plutôt que du contenu jetable.',
+          heading: 'Cette image nous survivra',
+          body: 'Nous créons avec une seule directive en tête: «être inoubliable.» Chaque séance est pensée comme une archive visuelle durable plutôt que du contenu jetable.',
           noteTitle: 'PRATIQUE',
           noteBody: 'Ombre naturelle, carnations justes et tempo maîtrisé.',
         },
@@ -1216,10 +1216,10 @@ export const translations = {
       },
     },
     marketing: {
-      heroTitle: 'DIGITAL & MARKETING',
-      heroSubtitle: 'CULTURE, SIGNAL & DIRECTION',
+      heroTitle: 'EFECTO DIGITAL & MARKETING',
+      heroSubtitle: 'IDENTITÉ 2.0',
       heroInfo:
-        'Nous façonnons des marques qui retiennent le regard selon leurs propres codes. Présents aux États-Unis, au Canada et au Mexique, nous relions direction créative, campagnes et design web.',
+        'Nous ne bâtissons pas des marques pour rentrer dans le moule.\nÀ travers l’Amérique du Nord, nous bousculons les codes par des identités tranchantes, des campagnes digitales singulières et une direction créative audacieuse.',
       servicesTitle: 'DISCIPLINES',
       services: [
         'GESTION DE MARQUE',
@@ -1239,7 +1239,7 @@ export const translations = {
         {
           id: 'identity',
           label: 'Identité',
-          headline: 'Des univers visuels reconnus avant même de lire le nom.',
+          headline: 'Reconnaissable par conception.',
           body: 'Nous épurons chaque marque jusqu’à sa voix la plus nette, façonnant typographie, direction artistique et systèmes graphiques.',
           deliverables: ['Architecture de Marque', 'Systèmes Visuels', 'Direction Artistique', 'Charte Identitaire'],
           src: '/gallery5.jpg',
@@ -1247,7 +1247,7 @@ export const translations = {
         {
           id: 'presence',
           label: 'Présence',
-          headline: 'Des campagnes et canaux réglés pour une vraie gravité culturelle.',
+          headline: 'La gravité, orchestrée.',
           body: 'De la direction sociale éditoriale aux pages de lancement, chaque point de contact parle d’une seule voix maîtrisée.',
           deliverables: ['Direction Sociale', 'Campagnes de Lancement', 'Contenu Éditorial', 'Pages de Campagne'],
           src: '/gallery1.jpg',
@@ -1255,7 +1255,7 @@ export const translations = {
         {
           id: 'momentum',
           label: 'Élan',
-          headline: 'Positionnement, recherche et itération qui s’additionnent.',
+          headline: 'Conçu pour être trouvé. Pensé pour marquer.',
           body: 'Le goût ouvre la porte et la preuve la maintient ouverte. Nous lisons les signaux réels aux États-Unis, au Canada et au Mexique à chaque cycle.',
           deliverables: ['SEO Technique', 'Analyse d’Audience', 'UX Conversion', 'Optimisation Continue'],
           src: '/gallery7.jpg',
@@ -1281,9 +1281,9 @@ export const translations = {
     },
     portfolio: {
       heroTitle: 'LES ARCHIVES',
-      heroSubtitle: 'ŒUVRES EN MOUVEMENT',
+      heroSubtitle: 'NOUS L’AVONS IMAGINÉ. NOUS L’AVONS CRÉÉ.',
       heroInfo:
-        'Un répertoire de collaborations menées avec des clients aux États-Unis, au Canada et au Mexique. Logiciels, identités et photographies réunis dans un même lieu.',
+        'Un répertoire de ce que nous avons bâti aux côtés de nos clients et partenaires à travers l’Amérique du Nord. Des expériences numériques immersives et une photographie audacieuse jusqu’aux nouveaux produits et idées singulières.\nTout est ici. Explorez.',
       partnersTitle: 'ILS NOUS FONT CONFIANCE',
       indexKicker: 'CATALOGUE D’EXPOSITION',
       indexHeading: 'Index Choisi',
@@ -1444,9 +1444,9 @@ export const translations = {
     },
     development: {
       heroTitle: 'DEV & TECH',
-      heroSubtitle: 'LOGICIELS, INTERFACES & SYSTÈMES',
+      heroSubtitle: 'NOUS ÉCRIVONS LA SUITE',
       heroInfo:
-        'Logiciels sur mesure, plateformes web interactives et applications mobiles conçus pour des équipes aux États-Unis, au Canada et au Mexique. Pensés pour la vitesse et la tenue dans le temps.',
+        'Logiciels sur mesure, plateformes web interactives et applications mobiles conçus pour des équipes à travers l’Amérique du Nord. Bâtis pour durer.',
       servicesTitle: 'INGÉNIERIE',
       services: [
         'LOGICIELS SUR MESURE',

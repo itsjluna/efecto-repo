@@ -100,7 +100,7 @@ function App() {
             maxWidth: '100%',
           }}
         >
-          {location.pathname !== '/' && isValidRoute && <Header />}
+          {isValidRoute && <Header />}
           {!isValidRoute && !isAdminRoute && <LanguageToggle variant="floating" showAudio />}
           <div key={location.pathname} className="page-transition-wrapper">
             <Suspense fallback={<div style={{ minHeight: '100svh', width: '100%' }} />}>

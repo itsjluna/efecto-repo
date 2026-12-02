@@ -56,6 +56,7 @@ const Photography = () => {
   }, [copy.diptychs, frames]);
 
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [activeNavDir, setActiveNavDir] = useState(null);
   const activeFrame = lightboxIndex != null ? frames[lightboxIndex] : null;
 
   const openLightbox = (index) => {
@@ -102,6 +103,7 @@ const Photography = () => {
 
   const scrollFilmstrip = (direction) => {
     playClickPulse();
+    setActiveNavDir(direction < 0 ? 'prev' : 'next');
     const el = filmstripRef.current;
     if (!el) return;
     const delta = Math.max(320, el.clientWidth * 0.65) * direction;
@@ -130,7 +132,7 @@ const Photography = () => {
               <div className="photo-sheet-controls">
                 <button
                   type="button"
-                  className="photo-nav-btn"
+                  className={`photo-nav-btn ${activeNavDir === 'prev' ? 'is-active' : ''}`}
                   onClick={() => scrollFilmstrip(-1)}
                   onMouseEnter={playHoverChime}
                   aria-label={copy.prevFrame}
@@ -140,7 +142,7 @@ const Photography = () => {
                 </button>
                 <button
                   type="button"
-                  className="photo-nav-btn"
+                  className={`photo-nav-btn ${activeNavDir === 'next' ? 'is-active' : ''}`}
                   onClick={() => scrollFilmstrip(1)}
                   onMouseEnter={playHoverChime}
                   aria-label={copy.nextFrame}

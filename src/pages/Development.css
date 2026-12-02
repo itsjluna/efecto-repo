@@ -905,7 +905,44 @@
 }
 
 @media (max-width: 640px) {
-  .dev-module-list,
+  .dev-module-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .dev-module-btn {
+    aspect-ratio: 1 / 1;
+    padding: 0.6rem 0.35rem;
+    border-radius: 16px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.45rem;
+  }
+
+  .dev-module-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .dev-module-top {
+    justify-content: center;
+  }
+
+  .dev-module-tag {
+    display: none;
+  }
+
+  .dev-module-name {
+    font-size: 0.66rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
   .dev-inspector-specs {
     grid-template-columns: minmax(0, 1fr);
   }

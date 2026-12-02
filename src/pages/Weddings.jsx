@@ -147,7 +147,7 @@ const Weddings = () => {
         </div>
         
         {/* Liquid Glass View Full Portfolio Button */}
-        <div style={{ display: 'flex', justifyContent: 'center', margin: '4rem 0 8rem 0', padding: '0 1rem' }}>
+        <div id="full-portfolio" style={{ display: 'flex', justifyContent: 'center', margin: '4rem 0 8rem 0', padding: '0 1rem' }}>
           <a 
             href={globalSettings.weddingsPortfolioUrl || 'https://efectophotography.pic-time.com/portfolio'} 
             target="_blank" 

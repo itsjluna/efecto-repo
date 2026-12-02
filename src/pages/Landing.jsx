@@ -5,7 +5,6 @@ import { useAudio } from '../components/AudioProvider';
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { pickLocalized } from '../lib/cms';
-import LanguageToggle from '../components/LanguageToggle';
 import StatusModal from '../components/StatusModal';
 import './Landing.css';
 
@@ -120,21 +119,14 @@ const Landing = () => {
 
       <div className="landing-container">
         <div className="landing-shell">
-          {/* Top Bar: Language + Sound Switcher (left) | EFECTO + AGENCY Subtitle (right) */}
-          <header className="landing-topbar">
-            <div className="landing-topbar-left">
-              <LanguageToggle variant="glass" showAudio />
-            </div>
-
-            <div className="landing-brand" aria-label="Efecto Agency">
-              <span className="landing-brand-logo">{brandName}</span>
-              <span className="landing-brand-subtitle">{brandSubtitle}</span>
-            </div>
-          </header>
-
-          {/* Main Menu Space: SEE BEYOND + 4 Animated Pills */}
+          {/* Main Menu Space: Brand Eyebrow + SEE BEYOND + 4 Animated Pills */}
           <main className="landing-main">
             <section className="landing-menu-col" aria-labelledby="landing-menu-heading">
+              <div className="landing-brand-eyebrow" aria-label="Efecto Agency">
+                <span className="landing-brand-word">{brandName}</span>
+                <span className="landing-brand-sub">{brandSubtitle}</span>
+              </div>
+
               <h1 id="landing-menu-heading" className="landing-menu-title">
                 {menuTitle}
               </h1>

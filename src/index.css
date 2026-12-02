@@ -36,10 +36,10 @@ body,
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
-  background-color: var(--bg-secondary);
 }
 
 html {
+  background-color: var(--bg-secondary);
   overscroll-behavior-x: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;

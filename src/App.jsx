@@ -81,6 +81,7 @@ function App() {
         {/* Main site content fades in only after waves reveal initially */}
         <div 
           style={{ 
+            position: 'relative',
             opacity: siteVisible ? 1 : 0, 
             transition: 'opacity 1.5s cubic-bezier(0.165, 0.84, 0.44, 1)',
             pointerEvents: siteVisible ? 'auto' : 'none',
@@ -89,7 +90,7 @@ function App() {
             maxWidth: '100%',
           }}
         >
-          {isValidRoute && <Header />}
+          {location.pathname !== '/' && isValidRoute && <Header />}
           {!isValidRoute && !isAdminRoute && <LanguageToggle variant="floating" showAudio />}
           <div key={location.pathname} className="page-transition-wrapper">
             <Suspense fallback={<div style={{ minHeight: '100svh', width: '100%' }} />}>

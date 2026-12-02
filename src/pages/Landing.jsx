@@ -5,6 +5,7 @@ import { useAudio } from '../components/AudioProvider';
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { pickLocalized } from '../lib/cms';
+import LanguageToggle from '../components/LanguageToggle';
 import StatusModal from '../components/StatusModal';
 import './Landing.css';
 
@@ -119,13 +120,17 @@ const Landing = () => {
 
       <div className="landing-container">
         <div className="landing-shell">
-          {/* Top-Right Monumental EFECTO / AGENCY Wordmark */}
-          <div className="landing-topbar">
+          {/* Top Bar: Language + Sound Switcher (left) | EFECTO + AGENCY Subtitle (right) */}
+          <header className="landing-topbar">
+            <div className="landing-topbar-left">
+              <LanguageToggle variant="glass" showAudio />
+            </div>
+
             <div className="landing-brand" aria-label="Efecto Agency">
               <span className="landing-brand-logo">{brandName}</span>
               <span className="landing-brand-subtitle">{brandSubtitle}</span>
             </div>
-          </div>
+          </header>
 
           {/* Main Menu Space: SEE BEYOND + 4 Animated Pills */}
           <main className="landing-main">

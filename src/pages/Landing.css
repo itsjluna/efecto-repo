@@ -5,26 +5,35 @@
   justify-content: center;
   position: relative;
   z-index: 10;
-  padding: clamp(5.75rem, 11svh, 7.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 4svh, 3rem);
+  padding: calc(clamp(1.25rem, 2.4svh, 2.25rem) + env(safe-area-inset-top, 0px))
+           clamp(1.25rem, 4vw, 3.5rem)
+           calc(clamp(1.25rem, 2.4svh, 2.25rem) + env(safe-area-inset-bottom, 0px));
 }
 
 .landing-shell {
   width: 100%;
   max-width: 1360px;
-  min-height: calc(100svh - clamp(7.75rem, 15svh, 10.5rem));
+  min-height: calc(100svh - clamp(2.5rem, 4.8svh, 4.5rem));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(1rem, 2svh, 2rem);
+  gap: clamp(1.25rem, 2.5svh, 2.25rem);
   animation: slideUpFade 1s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
 }
 
-/* Top-Right EFECTO Logo + AGENCY Subtitle */
+/* Top Bar */
 .landing-topbar {
   display: flex;
   align-items: flex-start;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
   width: 100%;
+}
+
+.landing-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
 }
 
 .landing-brand {
@@ -480,18 +489,9 @@
 }
 
 @media (max-width: 768px) {
-  .landing-container {
-    padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(9.75rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .landing-main {
-    padding-bottom: 0;
-  }
-
   .landing-contact-trigger {
-    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-    right: calc(1rem + env(safe-area-inset-right, 0px));
+    bottom: calc(1.4rem + env(safe-area-inset-bottom, 0px));
+    right: calc(1.1rem + env(safe-area-inset-right, 0px));
     transform: translate3d(0, 0, 0);
   }
 
@@ -502,6 +502,10 @@
 }
 
 @media (max-width: 600px) {
+  .landing-topbar {
+    align-items: center;
+  }
+
   .landing-menu-pill {
     padding: 0.95rem 1.35rem;
   }

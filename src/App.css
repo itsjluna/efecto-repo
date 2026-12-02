@@ -14,7 +14,7 @@
   width: 100%;
   height: 100vh;
   height: calc(100lvh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   transform: translate3d(0, 0, 0);
   -webkit-backface-visibility: hidden;

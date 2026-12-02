@@ -319,7 +319,7 @@ const ViewportPlane = ({ isAppLoading, onRevealComplete }) => {
 
 const WaveBackground = ({ isAppLoading, onRevealComplete }) => {
   return (
-    <div style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: -1 }}>
+    <div style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 0 }}>
       <Canvas 
         camera={{ position: [0, 0, 1] }} 
         dpr={[1, 1.25]}

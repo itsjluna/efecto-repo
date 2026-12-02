@@ -100,7 +100,7 @@ const Marketing = () => {
         <ServicesList services={copy.services} title={copy.servicesTitle} />
 
         {/* Interactive 3-Pillar Strategy Stage */}
-        <section className="marketing-strategy section-padding">
+        <section id="strategy" className="marketing-strategy section-padding">
           <div className="container">
             <div className="marketing-strategy-header">
               <div>

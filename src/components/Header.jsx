@@ -1,6 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Image, Mail, Phone, Sparkles } from 'lucide-react';
+import {
+  Aperture,
+  Camera,
+  Cpu,
+  Fingerprint,
+  Home,
+  Image,
+  LayoutGrid,
+  Mail,
+  Phone,
+  Radio,
+  Sparkles,
+  Users,
+} from 'lucide-react';
 import { useAudio } from './AudioProvider';
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
@@ -20,7 +33,7 @@ const Header = () => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
-    
+
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 768);
     };
@@ -33,8 +46,43 @@ const Header = () => {
     };
   }, []);
 
-  const isPortfolio = location.pathname === '/portfolio';
   const isWeddings = location.pathname === '/weddings';
+
+  // Route-aware section links & icons matching each page's unique structure
+  const navItems = useMemo(() => {
+    switch (location.pathname) {
+      case '/portfolio':
+        return [
+          { href: '#gallery', label: t.nav.archive, Icon: LayoutGrid },
+          { href: '#partners', label: t.nav.partners, Icon: Users },
+          { href: '#contact', label: t.nav.contact, Icon: Mail },
+        ];
+      case '/photography':
+        return [
+          { href: '#gallery', label: t.nav.frames, Icon: Camera },
+          { href: '#services', label: t.nav.disciplines, Icon: Aperture },
+          { href: '#contact', label: t.nav.contact, Icon: Mail },
+        ];
+      case '/marketing':
+        return [
+          { href: '#strategy', label: t.nav.signal, Icon: Radio },
+          { href: '#gallery', label: t.nav.campaigns, Icon: LayoutGrid },
+          { href: '#contact', label: t.nav.contact, Icon: Mail },
+        ];
+      case '/development':
+        return [
+          { href: '#services', label: t.nav.blueprints, Icon: Cpu },
+          { href: '#philosophy', label: t.nav.aiHuman, Icon: Fingerprint },
+          { href: '#contact', label: t.nav.contact, Icon: Mail },
+        ];
+      default:
+        return [
+          { href: '#services', label: t.nav.services, Icon: Sparkles },
+          { href: '#gallery', label: t.nav.gallery, Icon: Image },
+          { href: '#contact', label: t.nav.contact, Icon: Mail },
+        ];
+    }
+  }, [location.pathname, t.nav]);
 
   const handleLinkClick = () => {
     playClickPulse();
@@ -56,33 +104,40 @@ const Header = () => {
               <Link to="/" className="logo" onClick={handleLinkClick} onMouseEnter={handleLinkHover}>EFECTO</Link>
             )
           )}
-          
+
           <nav className="nav-links" aria-label="Main navigation">
             {!isWeddings && (
               <>
                 {isMobile && (
-                  <Link to="/" title={t.nav.mainMenu} aria-label={t.nav.mainMenu} onClick={handleLinkClick} onMouseEnter={handleLinkHover}>
-                    <Home size={22} strokeWidth={1.5} />
+                  <Link
+                    to="/"
+                    title={t.nav.mainMenu}
+                    aria-label={t.nav.mainMenu}
+                    onClick={handleLinkClick}
+                    onMouseEnter={handleLinkHover}
+                  >
+                    <Home size={22} strokeWidth={1.6} />
                   </Link>
                 )}
-                
-                <a href={isPortfolio ? "#partners" : "#services"} title={isPortfolio ? t.nav.partners : t.nav.services} onClick={handleLinkClick} onMouseEnter={handleLinkHover}>
-                  {isMobile ? <Sparkles size={22} strokeWidth={1.5} /> : (isPortfolio ? t.nav.partners : t.nav.services)}
-                </a>
-                
-                <a href="#gallery" title={isPortfolio ? t.nav.archive : t.nav.gallery} onClick={handleLinkClick} onMouseEnter={handleLinkHover}>
-                  {isMobile ? <Image size={22} strokeWidth={1.5} /> : (isPortfolio ? t.nav.archive : t.nav.gallery)}
-                </a>
-                
-                <a href="#contact" title={t.nav.contact} aria-label={t.nav.contact} onClick={handleLinkClick} onMouseEnter={handleLinkHover}>
-                  {isMobile ? <Mail size={21} strokeWidth={1.5} /> : t.nav.contact}
-                </a>
+
+                {navItems.map(({ href, label, Icon }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    title={label}
+                    aria-label={label}
+                    onClick={handleLinkClick}
+                    onMouseEnter={handleLinkHover}
+                  >
+                    {isMobile ? <Icon size={21} strokeWidth={1.6} /> : label}
+                  </a>
+                ))}
               </>
             )}
-            
+
             {!isMobile && <LanguageToggle variant="header" showAudio />}
           </nav>
-          
+
           {!isMobile && !isWeddings && (
             <a href={phoneHref} className="nav-cta" onClick={handleLinkClick} onMouseEnter={handleLinkHover}>
               <span className="nav-cta-text">{t.nav.letsTalk}</span>

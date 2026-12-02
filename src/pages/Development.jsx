@@ -222,7 +222,7 @@ const Development = () => {
         </section>
 
         {/* Connected Architectural Node Matrix: AI Meets Human Workflow */}
-        <section className="dev-principles section-padding">
+        <section id="philosophy" className="dev-principles section-padding">
           <div className="container">
             <div className="dev-section-header">
               <span className="dev-kicker">{copy.principlesKicker}</span>

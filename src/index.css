@@ -36,12 +36,20 @@ body,
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
+  background-color: var(--bg-secondary);
+}
+
+html {
+  overscroll-behavior-x: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   font-family: var(--font-primary);
-  background-color: var(--bg-color);
+  background-color: var(--bg-secondary);
   color: var(--text-primary);
+  overscroll-behavior-x: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

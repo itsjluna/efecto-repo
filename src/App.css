@@ -6,6 +6,21 @@
   overflow-x: clip;
 }
 
+/* Fixed WebGL wave layer sized to 100lvh + safe areas so mobile browser toolbar collapse never reveals gaps or triggers canvas resizes */
+.wave-bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: calc(100lvh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+  z-index: -1;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
 /* Loading Overlay */
 .loading-overlay {
   position: fixed;

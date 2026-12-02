@@ -5,40 +5,53 @@
   justify-content: center;
   position: relative;
   z-index: 10;
-  padding: clamp(5.75rem, 11vh, 7.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 4vh, 3rem);
+  padding: clamp(5.75rem, 11svh, 7.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 4svh, 3rem);
 }
 
 .landing-shell {
   width: 100%;
   max-width: 1360px;
-  min-height: calc(100svh - clamp(7.75rem, 15vh, 10.5rem));
+  min-height: calc(100svh - clamp(7.75rem, 15svh, 10.5rem));
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
+  gap: clamp(1rem, 2svh, 2rem);
   animation: slideUpFade 1s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
 }
 
-/* Studio Brand Eyebrow above SEE BEYOND */
-.landing-brand-eyebrow {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.7rem;
+/* Top-Right EFECTO Logo + AGENCY Subtitle */
+.landing-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.landing-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  line-height: 1;
   user-select: none;
 }
 
-.landing-brand-word {
-  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+.landing-brand-logo {
+  font-size: clamp(2.1rem, 4vw, 3.35rem);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.05em;
   color: var(--text-primary);
+  mix-blend-mode: multiply;
 }
 
-.landing-brand-sub {
-  font-size: clamp(0.68rem, 0.95vw, 0.78rem);
+.landing-brand-subtitle {
+  margin-top: 0.35rem;
+  font-size: clamp(0.68rem, 1vw, 0.82rem);
   font-weight: 600;
-  letter-spacing: 0.42em;
+  letter-spacing: 0.46em;
   text-transform: uppercase;
   color: var(--text-secondary);
+  padding-right: 0.05em;
 }
 
 /* Main Content Area */
@@ -468,8 +481,8 @@
 
 @media (max-width: 768px) {
   .landing-container {
-    padding-top: 4.5rem;
-    padding-bottom: 10rem;
+    padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(9.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   .landing-main {
@@ -477,13 +490,14 @@
   }
 
   .landing-contact-trigger {
-    bottom: 5.75rem;
-    right: 1rem;
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    right: calc(1rem + env(safe-area-inset-right, 0px));
+    transform: translate3d(0, 0, 0);
   }
 
   .landing-contact-drawer {
     z-index: 120;
-    bottom: 1.25rem;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

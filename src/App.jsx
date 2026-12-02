@@ -71,19 +71,8 @@ function App() {
           )}
         </div>
         
-        {/* Global Fixed Wave Background */}
-        <div
-          className="wave-bg-layer"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            minHeight: '100lvh',
-            zIndex: -1,
-            pointerEvents: 'none',
-          }}
-        >
+        {/* Global Fixed Wave Background (locked to 100lvh to prevent mobile toolbar scroll gaps) */}
+        <div className="wave-bg-layer">
           <Suspense fallback={<div style={{ width: '100%', height: '100%', background: '#f5f5f5' }}></div>}>
             <WaveBackground isAppLoading={isAppLoading} onRevealComplete={() => setSiteVisible(true)} />
           </Suspense>

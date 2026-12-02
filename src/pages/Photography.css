@@ -583,11 +583,24 @@
     border-bottom: none;
   }
 
-  .photo-frame-media {
-    height: 260px;
+  .photo-filmstrip-track {
+    gap: 1rem;
+    padding: 0.5rem 1.25rem 1.5rem;
+    scroll-padding-inline: 1.25rem;
   }
 
   .photo-frame-card {
     min-width: 145px;
+    max-width: calc(100vw - 2.5rem);
+  }
+
+  .photo-frame-media {
+    height: clamp(195px, 54vw, 230px);
+    max-width: 100%;
+  }
+
+  .photo-frame-media img {
+    max-width: 100%;
+    object-fit: contain;
   }
 }

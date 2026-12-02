@@ -119,14 +119,17 @@ const Landing = () => {
 
       <div className="landing-container">
         <div className="landing-shell">
-          {/* Main Menu Space: Brand Eyebrow + SEE BEYOND + 4 Animated Pills */}
+          {/* Top-Right Monumental EFECTO / AGENCY Wordmark */}
+          <div className="landing-topbar">
+            <div className="landing-brand" aria-label="Efecto Agency">
+              <span className="landing-brand-logo">{brandName}</span>
+              <span className="landing-brand-subtitle">{brandSubtitle}</span>
+            </div>
+          </div>
+
+          {/* Main Menu Space: SEE BEYOND + 4 Animated Pills */}
           <main className="landing-main">
             <section className="landing-menu-col" aria-labelledby="landing-menu-heading">
-              <div className="landing-brand-eyebrow" aria-label="Efecto Agency">
-                <span className="landing-brand-word">{brandName}</span>
-                <span className="landing-brand-sub">{brandSubtitle}</span>
-              </div>
-
               <h1 id="landing-menu-heading" className="landing-menu-title">
                 {menuTitle}
               </h1>

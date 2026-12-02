@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useEffect } from 'react';
+import { useRef, useMemo, useEffect } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useLocation } from 'react-router-dom';
 import * as THREE from 'three';
@@ -323,7 +323,7 @@ const WaveBackground = ({ isAppLoading, onRevealComplete }) => {
       <Canvas 
         camera={{ position: [0, 0, 1] }} 
         dpr={[1, 1.25]}
-        resize={{ scroll: false, debounce: 0 }}
+        resize={{ scroll: false, debounce: { scroll: 50, resize: 120 } }}
         style={{ width: '100%', height: '100%', display: 'block' }}
         gl={{ powerPreference: 'high-performance', antialias: false, alpha: false, depth: false, stencil: false }}
       >

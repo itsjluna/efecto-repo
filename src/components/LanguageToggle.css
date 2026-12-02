@@ -94,8 +94,11 @@
 
 @media (max-width: 768px) {
   .lang-toggle--floating {
-    top: 1rem;
-    right: 1rem;
+    top: calc(0.9rem + env(safe-area-inset-top, 0px));
+    right: calc(1rem + env(safe-area-inset-right, 0px));
+    transform: translate3d(0, 0, 0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
   }
 
   .lang-toggle--header {

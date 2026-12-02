@@ -30,7 +30,9 @@ const emitWavePreview = (route) => {
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
+  );
   const location = useLocation();
   const { playHoverChime, playClickPulse } = useAudio();
   const { t } = useLanguage();
@@ -39,21 +41,27 @@ const Header = () => {
   const phoneHref = globalSettings.phoneHref || `tel:${globalSettings.phone.replace(/[^\d+]/g, '')}`;
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+    const mq = window.matchMedia('(max-width: 768px)');
+    const handleMediaChange = (event) => {
+      setIsMobile(event.matches);
+      if (event.matches) setScrolled(false);
     };
 
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleResize, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleResize);
-    };
+    mq.addEventListener('change', handleMediaChange);
+    return () => mq.removeEventListener('change', handleMediaChange);
   }, []);
+
+  useEffect(() => {
+    if (isMobile) return;
+    const handleScroll = () => {
+      const next = window.scrollY > 50;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isMobile]);
 
   const isLanding = location.pathname === '/';
 

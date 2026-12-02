@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Mail, Phone } from 'lucide-react';
+import { ArrowUpRight, Mail, Phone, Send, X } from 'lucide-react';
 import { useAudio } from '../components/AudioProvider';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
@@ -12,6 +12,7 @@ const Landing = () => {
   const { t } = useLanguage();
   const [contactValue, setContactValue] = useState('');
   const [status, setStatus] = useState('idle');
+  const [isContactOpen, setIsContactOpen] = useState(false);
 
   const menuSections = [
     { to: '/portfolio', label: t.landing.archiveBtn },
@@ -19,6 +20,28 @@ const Landing = () => {
     { to: '/marketing', label: t.landing.marketingBtn },
     { to: '/development', label: t.landing.developmentBtn },
   ];
+
+  // Close drawer with Escape key
+  useEffect(() => {
+    if (!isContactOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsContactOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isContactOpen]);
+
+  const toggleContactDrawer = () => {
+    playClickPulse();
+    setIsContactOpen((prev) => !prev);
+  };
+
+  const closeContactDrawer = () => {
+    playClickPulse();
+    setIsContactOpen(false);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -44,6 +67,7 @@ const Landing = () => {
       setStatus('success');
       playSuccessTrill();
       setContactValue('');
+      setIsContactOpen(false);
       setTimeout(() => setStatus('idle'), 5000);
     } catch (error) {
       console.error(error);
@@ -62,10 +86,10 @@ const Landing = () => {
 
       <div className="landing-container">
         <div className="landing-shell">
-          {/* Top Bar: Language Switcher (left) | EFECTO + AGENCY Subtitle (right) */}
+          {/* Top Bar: Language + Sound Switcher (left) | EFECTO + AGENCY Subtitle (right) */}
           <header className="landing-topbar">
             <div className="landing-topbar-left">
-              <LanguageToggle variant="header" showAudio />
+              <LanguageToggle variant="glass" showAudio />
             </div>
 
             <div className="landing-brand" aria-label="Efecto Agency">
@@ -74,9 +98,8 @@ const Landing = () => {
             </div>
           </header>
 
-          {/* Main Asymmetric Split: Left Menu | Right Quick Reach-Out */}
-          <main className="landing-grid">
-            {/* Left Column: SEE BEYOND Title + 4 Clean Text Glassmorphic Pills */}
+          {/* Main Menu Space: SEE BEYOND + 4 Animated Pills + Slide-In Contact Trigger */}
+          <main className="landing-main">
             <section className="landing-menu-col" aria-labelledby="landing-menu-heading">
               <h1 id="landing-menu-heading" className="landing-menu-title">
                 {t.landing.menuTitle}
@@ -101,70 +124,116 @@ const Landing = () => {
                 ))}
               </nav>
             </section>
-
-            {/* Right Column: Simplified Reach-Out Card + Direct Email/Phone Buttons */}
-            <section className="landing-contact-col" aria-labelledby="landing-contact-heading">
-              <div className="landing-contact-card">
-                <div className="landing-contact-header">
-                  <h2 id="landing-contact-heading" className="landing-contact-title">
-                    {t.landing.formTitle}
-                  </h2>
-                  <p className="landing-contact-subtitle">{t.landing.formSubtitle}</p>
-                </div>
-
-                <form className="landing-contact-form" onSubmit={handleSubmit}>
-                  <div className="landing-field">
-                    <label htmlFor="landing-contact-input">{t.landing.formContactLabel}</label>
-                    <input
-                      id="landing-contact-input"
-                      name="contact"
-                      type="text"
-                      placeholder={t.landing.formContactPlaceholder}
-                      value={contactValue}
-                      onChange={(e) => setContactValue(e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="btn btn-primary landing-contact-submit"
-                    disabled={status === 'loading'}
-                    onMouseEnter={playHoverChime}
-                  >
-                    {status === 'loading' ? t.contact.sending : t.landing.formSubmit}
-                  </button>
-                </form>
-
-                <div className="landing-direct-divider" aria-hidden="true">
-                  <span>{t.landing.directDivider}</span>
-                </div>
-
-                <div className="landing-direct-actions">
-                  <a
-                    href="mailto:info@efectoagency.com"
-                    className="landing-direct-btn"
-                    onClick={playClickPulse}
-                    onMouseEnter={playHoverChime}
-                  >
-                    <Mail size={16} strokeWidth={1.8} aria-hidden="true" />
-                    <span>info@efectoagency.com</span>
-                  </a>
-
-                  <a
-                    href="tel:+15044534617"
-                    className="landing-direct-btn"
-                    onClick={playClickPulse}
-                    onMouseEnter={playHoverChime}
-                  >
-                    <Phone size={16} strokeWidth={1.8} aria-hidden="true" />
-                    <span>+1 (504) 453-4617</span>
-                  </a>
-                </div>
-              </div>
-            </section>
           </main>
         </div>
+
+        {/* Bottom-Right Floating Contact Slide-In Trigger (zero vertical scroll impact) */}
+        <button
+          type="button"
+          className={`landing-contact-trigger ${isContactOpen ? 'is-open' : ''}`}
+          onClick={toggleContactDrawer}
+          onMouseEnter={playHoverChime}
+          aria-expanded={isContactOpen}
+          aria-controls="landing-contact-drawer"
+          tabIndex={isContactOpen ? -1 : 0}
+        >
+          <span className="landing-contact-trigger-icon" aria-hidden="true">
+            <Send size={15} strokeWidth={2.1} />
+          </span>
+          <span>{t.landing.contactTrigger}</span>
+        </button>
+
+        {/* Click-away scrim for smaller screens when drawer is open */}
+        <div
+          className={`landing-drawer-backdrop ${isContactOpen ? 'is-open' : ''}`}
+          onClick={closeContactDrawer}
+          aria-hidden="true"
+        />
+
+        {/* Slide-In Contact Drawer (hidden until triggered across all screen sizes) */}
+        <aside
+          id="landing-contact-drawer"
+          className={`landing-contact-drawer ${isContactOpen ? 'is-open' : ''}`}
+          aria-hidden={!isContactOpen}
+          aria-labelledby="landing-contact-heading"
+        >
+          <div className="landing-contact-card">
+            <div className="landing-contact-top">
+              <div className="landing-contact-header">
+                <h2 id="landing-contact-heading" className="landing-contact-title">
+                  {t.landing.formTitle}
+                </h2>
+                <p className="landing-contact-subtitle">{t.landing.formSubtitle}</p>
+              </div>
+
+              <button
+                type="button"
+                className="landing-drawer-close"
+                onClick={closeContactDrawer}
+                onMouseEnter={playHoverChime}
+                aria-label={t.landing.closeContact}
+                title={t.landing.closeContact}
+                tabIndex={isContactOpen ? 0 : -1}
+              >
+                <X size={18} strokeWidth={2} />
+              </button>
+            </div>
+
+            <form className="landing-contact-form" onSubmit={handleSubmit}>
+              <div className="landing-field">
+                <label htmlFor="landing-contact-input">{t.landing.formContactLabel}</label>
+                <input
+                  id="landing-contact-input"
+                  name="contact"
+                  type="text"
+                  placeholder={t.landing.formContactPlaceholder}
+                  value={contactValue}
+                  onChange={(e) => setContactValue(e.target.value)}
+                  tabIndex={isContactOpen ? 0 : -1}
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="btn btn-primary landing-contact-submit"
+                disabled={status === 'loading'}
+                onMouseEnter={playHoverChime}
+                tabIndex={isContactOpen ? 0 : -1}
+              >
+                {status === 'loading' ? t.contact.sending : t.landing.formSubmit}
+              </button>
+            </form>
+
+            <div className="landing-direct-divider" aria-hidden="true">
+              <span>{t.landing.directDivider}</span>
+            </div>
+
+            <div className="landing-direct-actions">
+              <a
+                href="mailto:info@efectoagency.com"
+                className="landing-direct-btn"
+                onClick={playClickPulse}
+                onMouseEnter={playHoverChime}
+                tabIndex={isContactOpen ? 0 : -1}
+              >
+                <Mail size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>info@efectoagency.com</span>
+              </a>
+
+              <a
+                href="tel:+15044534617"
+                className="landing-direct-btn"
+                onClick={playClickPulse}
+                onMouseEnter={playHoverChime}
+                tabIndex={isContactOpen ? 0 : -1}
+              >
+                <Phone size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>+1 (504) 453-4617</span>
+              </a>
+            </div>
+          </div>
+        </aside>
       </div>
     </>
   );

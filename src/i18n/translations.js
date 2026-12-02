@@ -33,13 +33,15 @@ export const translations = {
       archiveBtn: 'Our Archive',
       photographyBtn: 'Photography',
       marketingBtn: 'Digital & Marketing',
-      developmentBtn: 'Development',
+      developmentBtn: 'Dev & Tech',
       formTitle: 'We make it possible',
       formSubtitle: 'Drop an email or number. We will take it from there.',
       formContactLabel: 'Email or Phone',
       formContactPlaceholder: 'you@studio.com or +1 (555) 000-0000',
       formSubmit: 'Reach Out',
       directDivider: 'or reach us directly',
+      contactTrigger: 'We make it possible',
+      closeContact: 'Close contact panel',
     },
     gallery: {
       heading: 'Selected Works',
@@ -180,7 +182,7 @@ export const translations = {
       },
     },
     development: {
-      heroTitle: 'EFECTO DEVELOPMENT',
+      heroTitle: 'DEV & TECH',
       heroSubtitle: 'SOFTWARE, INTERFACES & SYSTEMS',
       heroInfo:
         'Custom software, interactive web platforms, and mobile apps engineered for teams across the United States, Canada, and Mexico. Built to move fast and hold up under pressure.',
@@ -283,7 +285,7 @@ export const translations = {
         image: `${SITE_URL}/og-weddings.jpg`,
       },
       '/development': {
-        title: 'Efecto Development | Custom Software, Web & Mobile Engineering',
+        title: 'Efecto Dev & Tech | Custom Software, Web & Mobile Engineering',
         description:
           'Custom software, web applications, mobile apps, and interface engineering built across the United States, Canada, and Mexico by Efecto Agency.',
         image: `${SITE_URL}/og-development.jpg`,
@@ -320,13 +322,15 @@ export const translations = {
       archiveBtn: 'Nuestro Archivo',
       photographyBtn: 'Fotografía',
       marketingBtn: 'Digital y Marketing',
-      developmentBtn: 'Desarrollo',
+      developmentBtn: 'Dev & Tech',
       formTitle: 'Lo hacemos posible',
       formSubtitle: 'Déjanos un correo o número. Nosotros seguimos desde ahí.',
       formContactLabel: 'Correo o Teléfono',
       formContactPlaceholder: 'tu@estudio.com o +52 55 0000 0000',
       formSubmit: 'Contáctenme',
       directDivider: 'o escríbenos directo',
+      contactTrigger: 'Lo hacemos posible',
+      closeContact: 'Cerrar panel de contacto',
     },
     gallery: {
       heading: 'Obras Seleccionadas',
@@ -467,7 +471,7 @@ export const translations = {
       },
     },
     development: {
-      heroTitle: 'EFECTO DESARROLLO',
+      heroTitle: 'DEV & TECH',
       heroSubtitle: 'SOFTWARE, INTERFACES Y SISTEMAS',
       heroInfo:
         'Software a medida, plataformas web interactivas y aplicaciones móviles construidas para equipos en Estados Unidos, Canadá y México. Hechas para responder rápido y resistir el crecimiento.',
@@ -570,7 +574,7 @@ export const translations = {
         image: `${SITE_URL}/og-weddings.jpg`,
       },
       '/development': {
-        title: 'Efecto Desarrollo | Software a Medida, Web y Apps Móviles',
+        title: 'Efecto Dev & Tech | Software a Medida, Web y Apps Móviles',
         description:
           'Software a medida, aplicaciones web, apps móviles e ingeniería de interfaces creadas en Estados Unidos, Canadá y México por Efecto Agency.',
         image: `${SITE_URL}/og-development.jpg`,
@@ -606,14 +610,16 @@ export const translations = {
       subtitle: 'VOIR AU-DELÀ',
       archiveBtn: 'Nos Archives',
       photographyBtn: 'Photographie',
-      marketingBtn: 'Numérique & Marketing',
-      developmentBtn: 'Développement',
+      marketingBtn: 'Digital & Marketing',
+      developmentBtn: 'Dev & Tech',
       formTitle: 'Nous rendons cela possible',
       formSubtitle: 'Laissez un courriel ou un numéro. Nous prenons le relais.',
       formContactLabel: 'Courriel ou Téléphone',
       formContactPlaceholder: 'vous@studio.com ou +1 (514) 000-0000',
       formSubmit: 'Être Contacté',
       directDivider: 'ou écrivez-nous directement',
+      contactTrigger: 'Nous rendons cela possible',
+      closeContact: 'Fermer le panneau de contact',
     },
     gallery: {
       heading: 'Œuvres Sélectionnées',
@@ -656,7 +662,7 @@ export const translations = {
       },
     },
     marketing: {
-      heroTitle: 'NUMÉRIQUE & MARKETING',
+      heroTitle: 'DIGITAL & MARKETING',
       heroSubtitle: 'CULTURE, SIGNAL & DIRECTION',
       heroInfo:
         'Nous façonnons des marques qui retiennent le regard selon leurs propres codes. Présents aux États-Unis, au Canada et au Mexique, nous relions direction créative, campagnes et design web.',
@@ -666,7 +672,7 @@ export const translations = {
         'DÉVELOPPEMENT WEB & MOBILE',
         'DESIGN GRAPHIQUE',
         'GESTION DES RÉSEAUX SOCIAUX',
-        'SEO & CAMPAGNES NUMÉRIQUES',
+        'SEO & CAMPAGNES DIGITALES',
       ],
       regTitle: 'Efecto Marketing',
       regDesc:
@@ -679,7 +685,7 @@ export const translations = {
         4: 'Applications Mobiles',
         5: 'Réseaux Sociaux',
         6: 'Gestion de Sites Web',
-        7: 'Identité Numérique',
+        7: 'Branding Digital',
         t1Title: 'APPROCHE',
         t1Content: 'Un goût sûr appuyé sur des chiffres réels. Aucun ne suffit seul.',
         t2Title: 'SIGNAL',
@@ -754,7 +760,7 @@ export const translations = {
       },
     },
     development: {
-      heroTitle: 'EFECTO DÉVELOPPEMENT',
+      heroTitle: 'DEV & TECH',
       heroSubtitle: 'LOGICIELS, INTERFACES & SYSTÈMES',
       heroInfo:
         'Logiciels sur mesure, plateformes web interactives et applications mobiles conçus pour des équipes aux États-Unis, au Canada et au Mexique. Pensés pour la vitesse et la tenue dans le temps.',
@@ -839,15 +845,15 @@ export const translations = {
         image: `${SITE_URL}/og-photography.jpg`,
       },
       '/marketing': {
-        title: 'Efecto Numérique & Marketing | Direction de Marque, Design & Campagnes',
+        title: 'Efecto Digital & Marketing | Direction de Marque, Design & Campagnes',
         description:
-          'Gestion de marque, design graphique, réseaux sociaux et campagnes numériques réalisés aux États-Unis, au Canada et au Mexique par Efecto Agency.',
+          'Gestion de marque, design graphique, réseaux sociaux et campagnes digitales réalisés aux États-Unis, au Canada et au Mexique par Efecto Agency.',
         image: `${SITE_URL}/og-marketing.jpg`,
       },
       '/portfolio': {
         title: 'Les Archives | Œuvres Sélectionnées par Efecto Agency',
         description:
-          'Archives choisies de plateformes numériques, campagnes de marque et photographies réalisées aux États-Unis, au Canada et au Mexique.',
+          'Archives choisies de plateformes digitales, campagnes de marque et photographies réalisées aux États-Unis, au Canada et au Mexique.',
         image: `${SITE_URL}/og-portfolio.jpg`,
       },
       '/weddings': {
@@ -857,7 +863,7 @@ export const translations = {
         image: `${SITE_URL}/og-weddings.jpg`,
       },
       '/development': {
-        title: 'Efecto Développement | Logiciels sur Mesure, Web & Mobile',
+        title: 'Efecto Dev & Tech | Logiciels sur Mesure, Web & Mobile',
         description:
           'Logiciels sur mesure, applications web, apps mobiles et ingénierie d’interfaces conçus aux États-Unis, au Canada et au Mexique par Efecto Agency.',
         image: `${SITE_URL}/og-development.jpg`,

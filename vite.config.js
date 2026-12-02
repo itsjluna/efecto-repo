@@ -38,10 +38,10 @@ const ROUTE_SEO = [
   },
   {
     route: 'development',
-    title: 'Efecto Development | Custom Software, Web &amp; Mobile Engineering',
+    title: 'Efecto Dev &amp; Tech | Custom Software, Web &amp; Mobile Engineering',
     description: 'Custom software, web applications, mobile apps, and interface engineering built across the United States, Canada, and Mexico by Efecto Agency.',
     image: `${SITE_URL}/og-development.jpg`,
-    imageAlt: 'Efecto Development. Software, interfaces, and systems.',
+    imageAlt: 'Efecto Dev &amp; Tech. Software, interfaces, and systems.',
   },
 ]
 

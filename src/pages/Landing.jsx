@@ -55,16 +55,21 @@ const Landing = () => {
     }
   };
 
-  // Close drawer with Escape key
+  // Close drawer with Escape key and lock body scroll while open
   useEffect(() => {
     if (!isContactOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setIsContactOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isContactOpen]);
 
   const toggleContactDrawer = () => {

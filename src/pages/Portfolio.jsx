@@ -65,11 +65,16 @@ const Portfolio = () => {
 
   useEffect(() => {
     if (!drawerWork) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') setDrawerWorkId(null);
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [drawerWork]);
 
   const openCaseStudy = (work) => {
@@ -165,12 +170,8 @@ const Portfolio = () => {
                         }}
                         onFocus={() => setSelectedId(work.id)}
                         onClick={() => {
-                          if (isSelected) {
-                            openCaseStudy(work);
-                          } else {
-                            playClickPulse();
-                            setSelectedId(work.id);
-                          }
+                          playClickPulse();
+                          setSelectedId(work.id);
                         }}
                       >
                         <img
@@ -196,19 +197,7 @@ const Portfolio = () => {
               {/* Right: Expansive Cinematic Stage + Floating Liquid Glass Detail Card */}
               {activeWork && (
                 <div className="archive-hero-stage">
-                  <div
-                    className="archive-stage-canvas"
-                    onClick={() => openCaseStudy(activeWork)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        openCaseStudy(activeWork);
-                      }
-                    }}
-                    aria-label={`${copy.inspectCta}: ${activeWork.title}`}
-                  >
+                  <div className="archive-stage-canvas">
                     <img
                       key={activeWork.id}
                       src={activeWork.src}

@@ -4,7 +4,6 @@
   display: flex;
   justify-content: center;
   position: relative;
-  z-index: 10;
   padding: calc(clamp(1.25rem, 2.4svh, 2.25rem) + env(safe-area-inset-top, 0px))
            clamp(1.25rem, 4vw, 3.5rem)
            calc(clamp(1.25rem, 2.4svh, 2.25rem) + env(safe-area-inset-bottom, 0px));
@@ -18,7 +17,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: clamp(1.25rem, 2.5svh, 2.25rem);
-  animation: slideUpFade 1s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+  animation: slideUpFade 1s cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 
 /* Top Bar */
@@ -109,11 +108,16 @@
   text-decoration: none;
   color: var(--text-primary);
   outline: none;
-  transition: opacity 0.35s ease;
 }
 
-.landing-menu-list:hover .landing-menu-item:not(:hover):not(:focus-visible):not(:active) {
-  opacity: 0.5;
+/* Dim sibling pills without setting opacity < 1 on the parent (which breaks backdrop-filter on desktop) */
+.landing-menu-list:hover .landing-menu-item:not(:hover):not(:focus-visible):not(:active) .landing-menu-pill {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.landing-menu-list:hover .landing-menu-item:not(:hover):not(:focus-visible):not(:active) .landing-menu-label {
+  opacity: 0.48;
 }
 
 .landing-menu-pill {
@@ -139,6 +143,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-primary);
+  transition: opacity 0.35s ease;
 }
 
 /* Redirection Arrow Badge beside the pill */
@@ -167,8 +172,8 @@
 .landing-menu-item:focus-visible .landing-menu-pill,
 .landing-menu-item:active .landing-menu-pill {
   transform: translateX(-14px);
-  background: rgba(255, 255, 255, 0.84);
-  border-color: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.54);
+  border-color: rgba(255, 255, 255, 0.88);
   box-shadow: 0 12px 36px var(--dynamic-glow-strong, rgba(0, 168, 255, 0.3));
 }
 

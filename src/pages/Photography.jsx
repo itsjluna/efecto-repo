@@ -5,11 +5,11 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Eye,
   Focus,
   Heart,
   LayoutGrid,
   Maximize2,
-  Plus,
   Sun,
   Users,
   X,
@@ -79,8 +79,6 @@ const Photography = () => {
   const [tierModalId, setTierModalId] = useState(null);
   const [scrollState, setScrollState] = useState({
     hasOverflow: false,
-    canScrollUp: false,
-    canScrollDown: false,
     isDragging: false,
   });
   const activeFrame = lightboxIndex != null ? frames[lightboxIndex] : null;
@@ -152,8 +150,6 @@ const Photography = () => {
     const { scrollTop, scrollHeight, clientHeight } = listEl;
     const maxScroll = Math.max(0, scrollHeight - clientHeight);
     const hasOverflow = maxScroll > 4;
-    const canScrollUp = scrollTop > 4;
-    const canScrollDown = maxScroll - scrollTop > 4;
 
     if (trackEl && thumbEl && hasOverflow) {
       const trackHeight = trackEl.clientHeight || Math.max(0, clientHeight - 8);
@@ -165,14 +161,8 @@ const Photography = () => {
     }
 
     setScrollState((prev) => {
-      if (
-        prev.hasOverflow === hasOverflow &&
-        prev.canScrollUp === canScrollUp &&
-        prev.canScrollDown === canScrollDown
-      ) {
-        return prev;
-      }
-      return { ...prev, hasOverflow, canScrollUp, canScrollDown };
+      if (prev.hasOverflow === hasOverflow) return prev;
+      return { ...prev, hasOverflow };
     });
   }, []);
 
@@ -598,20 +588,12 @@ const Photography = () => {
                   </nav>
                 </aside>
 
-                {/* Right Main Column: Stacked Horizontal 3-Cell Tier Rows */}
+                {/* Right Main Column: Minimalist Responsive Liquid Glass Service Grid */}
                 <div className="photo-pricing-board">
-                  <div className="photo-pricing-col-heads" aria-hidden="true">
-                    <span>{pricing.colService}</span>
-                    <span>{pricing.colDelivery}</span>
-                    <span>{pricing.colRate}</span>
-                  </div>
-
                   <div
                     className={[
                       'photo-pricing-viewport',
                       scrollState.hasOverflow ? 'has-overflow' : '',
-                      scrollState.canScrollUp ? 'can-scroll-up' : '',
-                      scrollState.canScrollDown ? 'can-scroll-down' : '',
                       scrollState.isDragging ? 'is-dragging' : '',
                     ]
                       .filter(Boolean)
@@ -620,71 +602,39 @@ const Photography = () => {
                     <div
                       ref={pricingRowsRef}
                       className="photo-pricing-rows"
-                      role="listbox"
                       aria-label={pricing.heading}
                     >
                       {filteredTiers.map((tier) => {
                         const isSelected = activeTier?.id === tier.id;
                         return (
-                          <div
+                          <button
                             key={tier.id}
-                            role="option"
-                            tabIndex={0}
-                            aria-selected={isSelected}
-                            className={`photo-tier-row ${isSelected ? 'is-selected' : ''}`}
+                            type="button"
+                            aria-label={`${pricing.inspectTier}: ${tier.title} (${tier.price})`}
+                            className={`photo-tier-card ${isSelected ? 'is-selected' : ''}`}
                             onMouseEnter={() => {
                               setSelectedTierId(tier.id);
                               playHoverChime();
                             }}
                             onFocus={() => setSelectedTierId(tier.id)}
-                            onClick={() => {
-                              playClickPulse();
-                              setSelectedTierId(tier.id);
-                            }}
-                            onKeyDown={(event) => {
-                              if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                playClickPulse();
-                                setSelectedTierId(tier.id);
-                              }
-                            }}
+                            onClick={() => openTierModal(tier)}
                           >
-                            <div className="photo-tier-main">
-                              <div className="photo-tier-title-line">
-                                <h3>{tier.title}</h3>
-                                <span className="photo-tier-kind-tag">
-                                  {pricing.subFilters[tier.kind]}
-                                </span>
-                              </div>
-                              <p className="photo-tier-summary">{tier.summary}</p>
-                              <div className="photo-tier-scope">{tier.scopeBar}</div>
+                            <div className="photo-tier-card-top">
+                              <span className="photo-tier-kind-tag">
+                                {pricing.subFilters[tier.kind]}
+                              </span>
+                              <span className="photo-tier-action" aria-hidden="true">
+                                <Eye size={15} strokeWidth={2} />
+                              </span>
                             </div>
 
-                            <div className="photo-tier-meta">
-                              <span className="photo-tier-coverage">{tier.coverage}</span>
-                              <span className="photo-tier-turnaround">{tier.turnaround}</span>
-                            </div>
+                            <h3 className="photo-tier-card-title">{tier.title}</h3>
 
-                            <div className="photo-tier-rate">
-                              <div className="photo-tier-price-stack">
-                                <span className="photo-tier-price">{tier.price}</span>
-                                <span className="photo-tier-unit">{tier.unit}</span>
-                              </div>
-                              <button
-                                type="button"
-                                className="photo-tier-action"
-                                aria-label={`${pricing.inspectTier}: ${tier.title}`}
-                                title={`${pricing.inspectTier}: ${tier.title}`}
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  openTierModal(tier);
-                                }}
-                                onMouseEnter={playHoverChime}
-                              >
-                                <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
-                              </button>
+                            <div className="photo-tier-card-bottom">
+                              <span className="photo-tier-price">{tier.price}</span>
+                              <span className="photo-tier-unit">{tier.unit}</span>
                             </div>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
@@ -747,6 +697,10 @@ const Photography = () => {
                 <h2 id="photo-tier-drawer-title" className="photo-tier-drawer-title">
                   {modalTier.title}
                 </h2>
+                <p className="photo-tier-drawer-summary">{modalTier.summary}</p>
+                {modalTier.scopeBar && (
+                  <div className="photo-tier-drawer-bar">{modalTier.scopeBar}</div>
+                )}
                 <p className="photo-tier-drawer-note">{modalTier.note}</p>
 
                 <div className="photo-tier-drawer-facts">

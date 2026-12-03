@@ -814,10 +814,28 @@
   color: var(--text-primary);
 }
 
-.photo-tier-drawer-note {
+.photo-tier-drawer-summary {
   font-size: 0.96rem;
-  line-height: 1.65;
-  color: #242429;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.photo-tier-drawer-bar {
+  padding: 0.52rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #1c1c21;
+}
+
+.photo-tier-drawer-note {
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: #2c2c32;
 }
 
 .photo-tier-drawer-facts {
@@ -893,28 +911,11 @@
   margin-top: auto;
 }
 
-/* Right Main Column: Bounded Scrollable Marathon Stack */
+/* Right Main Column: Bounded Responsive Liquid Glass Service Grid */
 .photo-pricing-board {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
   min-width: 0;
-}
-
-.photo-pricing-col-heads {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(112px, 142px) minmax(128px, 154px);
-  padding: 0 2.05rem 0 1rem;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-.photo-pricing-col-heads span:nth-child(2),
-.photo-pricing-col-heads span:nth-child(3) {
-  padding-left: 0.85rem;
 }
 
 /* Custom Liquid Glass Scroll Viewport (Zero Native OS Scrollbar) */
@@ -932,10 +933,11 @@
 }
 
 .photo-pricing-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.52rem;
-  max-height: clamp(360px, 54vh, 470px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 0.65rem;
+  max-height: clamp(340px, 52vh, 450px);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -946,34 +948,6 @@
 
 .photo-pricing-rows::-webkit-scrollbar {
   display: none;
-}
-
-/* Soft edge fades that activate only when more tiers exist above or below */
-.photo-pricing-viewport.can-scroll-down:not(.can-scroll-up) .photo-pricing-rows {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 28px), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 28px), transparent 100%);
-}
-
-.photo-pricing-viewport.can-scroll-up:not(.can-scroll-down) .photo-pricing-rows {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28px, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 28px, #000 100%);
-}
-
-.photo-pricing-viewport.can-scroll-up.can-scroll-down .photo-pricing-rows {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 26px,
-    #000 calc(100% - 26px),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 26px,
-    #000 calc(100% - 26px),
-    transparent 100%
-  );
 }
 
 /* Frosted Liquid Glass Vertical Scroll Rail */
@@ -1037,12 +1011,17 @@
   user-select: none;
 }
 
-.photo-tier-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(112px, 142px) minmax(128px, 154px);
-  align-items: stretch;
-  flex-shrink: 0;
-  border-radius: 14px;
+/* Minimalist Service Tile (Type + Eye Trigger, Service Title, Price Tag) */
+.photo-tier-card {
+  width: 100%;
+  font-family: var(--font-primary);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.95rem 1rem 0.9rem;
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.34);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -1050,6 +1029,7 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
   cursor: pointer;
   outline: none;
+  min-width: 0;
   transition:
     transform 0.24s cubic-bezier(0.165, 0.84, 0.44, 1),
     background-color 0.22s ease,
@@ -1057,45 +1037,26 @@
     box-shadow 0.24s ease;
 }
 
-.photo-tier-row:hover {
+.photo-tier-card:hover {
   background: rgba(255, 255, 255, 0.52);
   border-color: rgba(0, 0, 0, 0.35);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 22px var(--dynamic-glow, rgba(0, 0, 0, 0.08));
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px var(--dynamic-glow, rgba(0, 0, 0, 0.08));
 }
 
-.photo-tier-row.is-selected,
-.photo-tier-row:focus-visible {
-  background: rgba(255, 255, 255, 0.6);
+.photo-tier-card.is-selected,
+.photo-tier-card:focus-visible {
+  background: rgba(255, 255, 255, 0.62);
   border-color: #000;
-  box-shadow: 0 10px 24px var(--dynamic-glow-strong, rgba(0, 0, 0, 0.11));
+  box-shadow: 0 12px 26px var(--dynamic-glow-strong, rgba(0, 0, 0, 0.12));
 }
 
-/* Cell 1: Title, Summary & Frosted Horizontal Scope Bar */
-.photo-tier-main {
-  padding: 0.78rem 1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.32rem;
-  min-width: 0;
-}
-
-.photo-tier-title-line {
+.photo-tier-card-top {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-}
-
-.photo-tier-title-line h3 {
-  font-size: clamp(0.8rem, 1.05vw, 0.9rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--text-primary);
-  line-height: 1.18;
+  gap: 0.5rem;
 }
 
 .photo-tier-kind-tag {
@@ -1103,106 +1064,64 @@
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  padding: 0.18rem 0.5rem;
+  padding: 0.22rem 0.58rem;
   border-radius: 100px;
-  background: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.65);
   border: 1px solid rgba(0, 0, 0, 0.1);
   color: #1f1f24;
-  flex-shrink: 0;
+  white-space: nowrap;
 }
 
-.photo-tier-row.is-selected .photo-tier-kind-tag {
+.photo-tier-card.is-selected .photo-tier-kind-tag {
   background: #000;
   border-color: #000;
   color: #fff;
 }
 
-.photo-tier-summary {
-  font-size: 0.77rem;
-  line-height: 1.38;
-  color: #2c2c32;
-}
-
-.photo-tier-scope {
-  margin-top: 0.12rem;
-  padding: 0.3rem 0.6rem;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  font-size: 0.67rem;
-  font-weight: 600;
-  letter-spacing: 0.025em;
-  color: #1c1c21;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Cell 2: Coverage & Turnaround */
-.photo-tier-meta {
-  padding: 0.78rem 0.85rem;
-  border-left: 1px solid rgba(0, 0, 0, 0.08);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.2rem;
-}
-
-.photo-tier-coverage {
-  font-size: 0.7rem;
+.photo-tier-card-title {
+  font-size: clamp(0.84rem, 1.05vw, 0.95rem);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.015em;
   text-transform: uppercase;
   color: var(--text-primary);
-  line-height: 1.2;
+  line-height: 1.24;
+  margin-bottom: auto;
 }
 
-.photo-tier-turnaround {
-  font-size: 0.68rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  line-height: 1.25;
-}
-
-/* Cell 3: Compact Guide Price + Quick Action Button */
-.photo-tier-rate {
-  padding: 0.78rem 0.85rem;
-  border-left: 1px solid rgba(0, 0, 0, 0.08);
+.photo-tier-card-bottom {
+  width: 100%;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.photo-tier-price-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .photo-tier-price {
-  font-size: clamp(1.02rem, 1.45vw, 1.22rem);
+  font-size: clamp(1.12rem, 1.55vw, 1.32rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-  line-height: 1.05;
+  line-height: 1;
   color: var(--text-primary);
 }
 
 .photo-tier-unit {
   font-size: 0.56rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--text-secondary);
 }
 
 .photo-tier-action {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1px solid rgba(0, 0, 0, 0.14);
-  background: rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.72);
   color: #111;
   display: inline-flex;
   align-items: center;
@@ -1216,15 +1135,15 @@
     transform 0.25s ease;
 }
 
-.photo-tier-action:hover,
-.photo-tier-row.is-selected .photo-tier-action {
+.photo-tier-card:hover .photo-tier-action,
+.photo-tier-card.is-selected .photo-tier-action {
   background: #000;
   border-color: #000;
   color: #fff;
 }
 
-.photo-tier-action:hover {
-  transform: translateY(-1px);
+.photo-tier-card:hover .photo-tier-action {
+  transform: scale(1.06);
 }
 
 /* Full-Screen Liquid Glass Lightbox (Unified with Landing & Archive Glass) */
@@ -1370,6 +1289,12 @@
   }
 }
 
+@media (max-width: 1180px) {
+  .photo-pricing-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1024px) {
   .photo-disciplines-strip {
     display: flex;
@@ -1431,7 +1356,7 @@
   }
 
   .photo-pricing-rows {
-    max-height: clamp(340px, 50vh, 430px);
+    max-height: clamp(320px, 48vh, 410px);
   }
 }
 
@@ -1443,31 +1368,6 @@
 
   .photo-diptych.is-reversed .photo-diptych-media {
     order: 0;
-  }
-
-  .photo-pricing-col-heads {
-    display: none;
-  }
-
-  .photo-tier-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .photo-tier-main {
-    grid-column: 1 / -1;
-    padding: 0.75rem 0.95rem 0.65rem;
-  }
-
-  .photo-tier-meta {
-    border-left: none;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-    padding: 0.58rem 0.95rem;
-  }
-
-  .photo-tier-rate {
-    border-left: 1px solid rgba(0, 0, 0, 0.08);
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-    padding: 0.58rem 0.95rem;
   }
 }
 
@@ -1566,79 +1466,48 @@
   }
 
   .photo-pricing-rows {
-    max-height: clamp(310px, 50svh, 400px);
-    gap: 0.48rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: clamp(300px, 48svh, 390px);
+    gap: 0.5rem;
   }
 
   .photo-pricing-viewport.has-overflow {
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
 
   .photo-pricing-scroll-track {
     width: 6px;
   }
 
-  .photo-tier-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    border-radius: 15px;
+  .photo-tier-card {
+    padding: 0.75rem 0.78rem 0.72rem;
+    gap: 0.65rem;
+    border-radius: 14px;
   }
 
-  .photo-tier-main {
-    padding: 0.72rem 0.85rem 0.58rem;
-    gap: 0.28rem;
-  }
-
-  .photo-tier-title-line {
-    gap: 0.4rem;
-  }
-
-  .photo-tier-title-line h3 {
-    font-size: 0.84rem;
-  }
-
-  .photo-tier-summary {
+  .photo-tier-card-title {
     font-size: 0.76rem;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    line-height: 1.22;
   }
 
-  .photo-tier-scope {
-    white-space: normal;
-    line-height: 1.35;
-    padding: 0.32rem 0.58rem;
-    font-size: 0.66rem;
-  }
-
-  .photo-tier-meta {
-    padding: 0.55rem 0.85rem;
+  .photo-tier-card-bottom {
+    flex-direction: column;
+    align-items: flex-start;
     gap: 0.14rem;
-    min-width: 0;
-  }
-
-  .photo-tier-coverage {
-    font-size: 0.68rem;
-  }
-
-  .photo-tier-turnaround {
-    font-size: 0.65rem;
-  }
-
-  .photo-tier-rate {
-    padding: 0.55rem 0.85rem;
-    gap: 0.6rem;
-    flex-shrink: 0;
+    padding-top: 0.5rem;
   }
 
   .photo-tier-price {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
+  }
+
+  .photo-tier-unit {
+    font-size: 0.52rem;
   }
 
   .photo-tier-action {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
   }
 
   .photo-lightbox {
@@ -1700,22 +1569,14 @@
 }
 
 @media (max-width: 380px) {
-  .photo-tier-main {
-    padding: 0.62rem 0.72rem 0.5rem;
+  .photo-pricing-rows {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .photo-tier-meta,
-  .photo-tier-rate {
-    padding: 0.48rem 0.72rem;
-  }
-
-  .photo-tier-price {
-    font-size: 0.96rem;
-  }
-
-  .photo-tier-action {
-    width: 30px;
-    height: 30px;
+  .photo-tier-card-bottom {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
   }
 
   .photo-tier-drawer-facts {

@@ -34,6 +34,8 @@
   max-width: 100%;
   overflow-wrap: break-word;
   mix-blend-mode: exclusion;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
   transition: color 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.15s,
               top 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.15s;
 }
@@ -47,6 +49,8 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   mix-blend-mode: multiply;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
   transition: color 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.3s,
               top 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.3s;
 }

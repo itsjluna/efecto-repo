@@ -3,7 +3,8 @@
   width: 100%;
   max-width: 100%;
   min-height: 100svh;
-  overflow-x: clip;
+  isolation: isolate;
+  background-color: var(--bg-secondary);
 }
 
 /* Fixed WebGL wave layer sized to 100lvh + safe areas so mobile browser toolbar collapse never reveals gaps or triggers canvas resizes */

@@ -7,7 +7,9 @@ import {
   ArrowUpRight,
   Focus,
   Heart,
+  LayoutGrid,
   Maximize2,
+  Plus,
   Sun,
   Users,
   X,
@@ -23,6 +25,16 @@ import './Photography.css';
 
 const DISCIPLINE_ICONS = [Heart, Users, Sun, Aperture, Focus];
 
+const PRICING_FILTERS = [
+  { key: 'all', Icon: LayoutGrid },
+  { key: 'editorial', Icon: Aperture },
+  { key: 'events', Icon: Users },
+  { key: 'product', Icon: Focus },
+  { key: 'weddings', Icon: Heart },
+];
+
+const PRICING_SUBFILTERS = ['all', 'package', 'addon'];
+
 const Photography = () => {
   const { lang, t } = useLanguage();
   const { getSectionWorks, sectionSettings } = useContent();
@@ -30,6 +42,10 @@ const Photography = () => {
   const copy = t.photography;
   const overrides = sectionSettings.photography || {};
   const filmstripRef = useRef(null);
+  const pricingRowsRef = useRef(null);
+  const pricingTrackRef = useRef(null);
+  const pricingThumbRef = useRef(null);
+  const scrollDragRef = useRef({ active: false, startY: 0, startScrollTop: 0 });
 
   const heroTitle = pickLocalized(overrides.heroTitle, lang, copy.heroTitle);
   const heroSubtitle = pickLocalized(overrides.heroSubtitle, lang, copy.heroSubtitle);
@@ -57,7 +73,213 @@ const Photography = () => {
 
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [activeNavDir, setActiveNavDir] = useState(null);
+  const [pricingCategory, setPricingCategory] = useState('all');
+  const [pricingKind, setPricingKind] = useState('all');
+  const [selectedTierId, setSelectedTierId] = useState(null);
+  const [tierModalId, setTierModalId] = useState(null);
+  const [scrollState, setScrollState] = useState({
+    hasOverflow: false,
+    canScrollUp: false,
+    canScrollDown: false,
+    isDragging: false,
+  });
   const activeFrame = lightboxIndex != null ? frames[lightboxIndex] : null;
+
+  const pricing = copy.pricing;
+  const allTiers = useMemo(() => pricing?.tiers || [], [pricing]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { all: allTiers.length };
+    allTiers.forEach((tier) => {
+      counts[tier.category] = (counts[tier.category] || 0) + 1;
+    });
+    return counts;
+  }, [allTiers]);
+
+  const categoryTiers = useMemo(() => {
+    if (pricingCategory === 'all') return allTiers;
+    return allTiers.filter((tier) => tier.category === pricingCategory);
+  }, [allTiers, pricingCategory]);
+
+  const availableSubFilters = useMemo(() => {
+    return PRICING_SUBFILTERS.filter((subKey) => {
+      if (subKey === 'all') return true;
+      return categoryTiers.some((tier) => tier.kind === subKey);
+    });
+  }, [categoryTiers]);
+
+  const filteredTiers = useMemo(() => {
+    if (pricingKind === 'all') return categoryTiers;
+    return categoryTiers.filter((tier) => tier.kind === pricingKind);
+  }, [categoryTiers, pricingKind]);
+
+  const activeTier = useMemo(() => {
+    return (
+      filteredTiers.find((tier) => tier.id === selectedTierId) ||
+      filteredTiers[0] ||
+      allTiers[0] ||
+      null
+    );
+  }, [filteredTiers, selectedTierId, allTiers]);
+
+  const modalTier = useMemo(() => {
+    if (!tierModalId) return null;
+    return allTiers.find((tier) => tier.id === tierModalId) || null;
+  }, [tierModalId, allTiers]);
+
+  useEffect(() => {
+    if (!modalTier) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setTierModalId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [modalTier]);
+
+  const syncPricingScroll = useCallback(() => {
+    const listEl = pricingRowsRef.current;
+    const trackEl = pricingTrackRef.current;
+    const thumbEl = pricingThumbRef.current;
+    if (!listEl) return;
+
+    const { scrollTop, scrollHeight, clientHeight } = listEl;
+    const maxScroll = Math.max(0, scrollHeight - clientHeight);
+    const hasOverflow = maxScroll > 4;
+    const canScrollUp = scrollTop > 4;
+    const canScrollDown = maxScroll - scrollTop > 4;
+
+    if (trackEl && thumbEl && hasOverflow) {
+      const trackHeight = trackEl.clientHeight || Math.max(0, clientHeight - 8);
+      const thumbHeight = Math.max(36, Math.round((clientHeight / scrollHeight) * trackHeight));
+      const travel = Math.max(0, trackHeight - thumbHeight);
+      const progress = maxScroll > 0 ? scrollTop / maxScroll : 0;
+      thumbEl.style.height = `${thumbHeight}px`;
+      thumbEl.style.transform = `translate3d(0, ${progress * travel}px, 0)`;
+    }
+
+    setScrollState((prev) => {
+      if (
+        prev.hasOverflow === hasOverflow &&
+        prev.canScrollUp === canScrollUp &&
+        prev.canScrollDown === canScrollDown
+      ) {
+        return prev;
+      }
+      return { ...prev, hasOverflow, canScrollUp, canScrollDown };
+    });
+  }, []);
+
+  useEffect(() => {
+    const listEl = pricingRowsRef.current;
+    if (!listEl) return;
+    listEl.scrollTop = 0;
+
+    const frame = requestAnimationFrame(syncPricingScroll);
+    const handleScroll = () => syncPricingScroll();
+    listEl.addEventListener('scroll', handleScroll, { passive: true });
+
+    let resizeObserver;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(syncPricingScroll);
+      resizeObserver.observe(listEl);
+      if (pricingTrackRef.current) resizeObserver.observe(pricingTrackRef.current);
+    }
+    window.addEventListener('resize', syncPricingScroll, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      listEl.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', syncPricingScroll);
+      if (resizeObserver) resizeObserver.disconnect();
+    };
+  }, [filteredTiers.length, pricingCategory, pricingKind, syncPricingScroll]);
+
+  const handleTrackPointerDown = (event) => {
+    const listEl = pricingRowsRef.current;
+    const trackEl = pricingTrackRef.current;
+    const thumbEl = pricingThumbRef.current;
+    if (!listEl || !trackEl || !thumbEl) return;
+
+    const rect = trackEl.getBoundingClientRect();
+    const maxScroll = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
+    if (maxScroll <= 0) return;
+
+    const isThumb = event.target === thumbEl;
+    if (!isThumb) {
+      const clickY = event.clientY - rect.top;
+      const thumbHeight = thumbEl.clientHeight || 40;
+      const travel = Math.max(1, rect.height - thumbHeight);
+      const ratio = Math.min(1, Math.max(0, (clickY - thumbHeight / 2) / travel));
+      listEl.scrollTo({ top: ratio * maxScroll, behavior: 'smooth' });
+      playClickPulse();
+      return;
+    }
+
+    event.preventDefault();
+    scrollDragRef.current = {
+      active: true,
+      startY: event.clientY,
+      startScrollTop: listEl.scrollTop,
+    };
+    setScrollState((prev) => ({ ...prev, isDragging: true }));
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleTrackPointerMove = (event) => {
+    if (!scrollDragRef.current.active) return;
+    const listEl = pricingRowsRef.current;
+    const trackEl = pricingTrackRef.current;
+    const thumbEl = pricingThumbRef.current;
+    if (!listEl || !trackEl || !thumbEl) return;
+
+    const maxScroll = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
+    const travel = Math.max(1, trackEl.clientHeight - (thumbEl.clientHeight || 40));
+    const deltaY = event.clientY - scrollDragRef.current.startY;
+    const nextScrollTop = scrollDragRef.current.startScrollTop + (deltaY / travel) * maxScroll;
+    listEl.scrollTop = Math.min(maxScroll, Math.max(0, nextScrollTop));
+  };
+
+  const handleTrackPointerUp = (event) => {
+    if (!scrollDragRef.current.active) return;
+    scrollDragRef.current.active = false;
+    setScrollState((prev) => ({ ...prev, isDragging: false }));
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const handleCategoryChange = (nextCategory) => {
+    playClickPulse();
+    setPricingCategory(nextCategory);
+    setPricingKind('all');
+  };
+
+  const openTierModal = (tier) => {
+    playClickPulse();
+    setSelectedTierId(tier.id);
+    setTierModalId(tier.id);
+  };
+
+  const closeTierModal = () => {
+    playClickPulse();
+    setTierModalId(null);
+  };
+
+  const handlePricingInquire = () => {
+    playClickPulse();
+    setTierModalId(null);
+    const contactEl = document.getElementById('contact');
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   const openLightbox = (index) => {
     playClickPulse();
@@ -272,8 +494,303 @@ const Photography = () => {
           </div>
         </section>
 
+        {/* Photography Price Table (Marathon Split Layout in Liquid Glass Aesthetic) */}
+        {pricing && (
+          <section id="pricing" className="photo-pricing-section section-padding">
+            <div className="container">
+              <div className="photo-pricing-header">
+                <div className="photo-pricing-heading-block">
+                  <span className="photo-kicker">{pricing.kicker}</span>
+                  <h2 className="photo-heading">{pricing.heading}</h2>
+                  <p className="photo-subhint">{pricing.subtitle}</p>
+                </div>
+
+                {/* Circle Icon Pill Filter Toggle (Matches Archive View) */}
+                <div className="photo-pricing-filters-wrap">
+                  <span className="photo-pricing-filter-active-label" aria-live="polite">
+                    {pricing.categories[pricingCategory]}
+                  </span>
+                  <div
+                    className="photo-pricing-filters"
+                    role="tablist"
+                    aria-label={pricing.heading}
+                  >
+                    {PRICING_FILTERS.map(({ key, Icon }) => {
+                      const isActive = pricingCategory === key;
+                      const label = pricing.categories[key];
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          aria-label={label}
+                          title={label}
+                          className={`photo-pricing-filter-btn ${isActive ? 'is-active' : ''}`}
+                          onClick={() => handleCategoryChange(key)}
+                          onMouseEnter={playHoverChime}
+                        >
+                          <Icon size={17} strokeWidth={2} aria-hidden="true" />
+                          <span className="photo-pricing-filter-tooltip" aria-hidden="true">
+                            {label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className="photo-pricing-layout">
+                {/* Left Sidebar Rail: Compact Marathon Category & Sub-Filter Tree */}
+                <aside className="photo-pricing-rail" aria-label={pricing.heading}>
+                  <nav className="photo-pricing-nav" aria-label={pricing.heading}>
+                    {PRICING_FILTERS.map(({ key, Icon }) => {
+                      const isSelectedCat = pricingCategory === key;
+                      const count = categoryCounts[key] || 0;
+                      return (
+                        <div key={key} className="photo-pricing-nav-group">
+                          <button
+                            type="button"
+                            className={`photo-pricing-cat-btn ${isSelectedCat ? 'is-active' : ''}`}
+                            aria-pressed={isSelectedCat}
+                            onClick={() => handleCategoryChange(key)}
+                            onMouseEnter={playHoverChime}
+                          >
+                            <span className="photo-pricing-cat-left">
+                              <span className="photo-pricing-cat-icon" aria-hidden="true">
+                                <Icon size={14} strokeWidth={2} />
+                              </span>
+                              <span className="photo-pricing-cat-name">
+                                {pricing.categories[key]}
+                              </span>
+                            </span>
+                            <span className="photo-pricing-cat-count">
+                              {String(count).padStart(2, '0')}
+                            </span>
+                          </button>
+
+                          {isSelectedCat && availableSubFilters.length > 1 && (
+                            <div className="photo-pricing-sublist">
+                              {availableSubFilters.map((subKey) => {
+                                const isSubActive = pricingKind === subKey;
+                                return (
+                                  <button
+                                    key={subKey}
+                                    type="button"
+                                    className={`photo-pricing-sub-btn ${isSubActive ? 'is-active' : ''}`}
+                                    aria-pressed={isSubActive}
+                                    onClick={() => {
+                                      playClickPulse();
+                                      setPricingKind(subKey);
+                                    }}
+                                    onMouseEnter={playHoverChime}
+                                  >
+                                    {pricing.subFilters[subKey]}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </nav>
+                </aside>
+
+                {/* Right Main Column: Stacked Horizontal 3-Cell Tier Rows */}
+                <div className="photo-pricing-board">
+                  <div className="photo-pricing-col-heads" aria-hidden="true">
+                    <span>{pricing.colService}</span>
+                    <span>{pricing.colDelivery}</span>
+                    <span>{pricing.colRate}</span>
+                  </div>
+
+                  <div
+                    className={[
+                      'photo-pricing-viewport',
+                      scrollState.hasOverflow ? 'has-overflow' : '',
+                      scrollState.canScrollUp ? 'can-scroll-up' : '',
+                      scrollState.canScrollDown ? 'can-scroll-down' : '',
+                      scrollState.isDragging ? 'is-dragging' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    <div
+                      ref={pricingRowsRef}
+                      className="photo-pricing-rows"
+                      role="listbox"
+                      aria-label={pricing.heading}
+                    >
+                      {filteredTiers.map((tier) => {
+                        const isSelected = activeTier?.id === tier.id;
+                        return (
+                          <div
+                            key={tier.id}
+                            role="option"
+                            tabIndex={0}
+                            aria-selected={isSelected}
+                            className={`photo-tier-row ${isSelected ? 'is-selected' : ''}`}
+                            onMouseEnter={() => {
+                              setSelectedTierId(tier.id);
+                              playHoverChime();
+                            }}
+                            onFocus={() => setSelectedTierId(tier.id)}
+                            onClick={() => {
+                              playClickPulse();
+                              setSelectedTierId(tier.id);
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                playClickPulse();
+                                setSelectedTierId(tier.id);
+                              }
+                            }}
+                          >
+                            <div className="photo-tier-main">
+                              <div className="photo-tier-title-line">
+                                <h3>{tier.title}</h3>
+                                <span className="photo-tier-kind-tag">
+                                  {pricing.subFilters[tier.kind]}
+                                </span>
+                              </div>
+                              <p className="photo-tier-summary">{tier.summary}</p>
+                              <div className="photo-tier-scope">{tier.scopeBar}</div>
+                            </div>
+
+                            <div className="photo-tier-meta">
+                              <span className="photo-tier-coverage">{tier.coverage}</span>
+                              <span className="photo-tier-turnaround">{tier.turnaround}</span>
+                            </div>
+
+                            <div className="photo-tier-rate">
+                              <div className="photo-tier-price-stack">
+                                <span className="photo-tier-price">{tier.price}</span>
+                                <span className="photo-tier-unit">{tier.unit}</span>
+                              </div>
+                              <button
+                                type="button"
+                                className="photo-tier-action"
+                                aria-label={`${pricing.inspectTier}: ${tier.title}`}
+                                title={`${pricing.inspectTier}: ${tier.title}`}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  openTierModal(tier);
+                                }}
+                                onMouseEnter={playHoverChime}
+                              >
+                                <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Custom Liquid Glass Scroll Rail (replaces native OS scrollbar) */}
+                    <div
+                      ref={pricingTrackRef}
+                      className="photo-pricing-scroll-track"
+                      aria-hidden="true"
+                      onPointerDown={handleTrackPointerDown}
+                      onPointerMove={handleTrackPointerMove}
+                      onPointerUp={handleTrackPointerUp}
+                      onPointerCancel={handleTrackPointerUp}
+                    >
+                      <div ref={pricingThumbRef} className="photo-pricing-scroll-thumb" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         <Contact />
       </main>
+
+      {/* Tier Detail Liquid Glass Drawer (Unified Global Modal System) */}
+      {pricing && (
+        <>
+          <div
+            className={`photo-tier-drawer-backdrop ${modalTier ? 'is-open' : ''}`}
+            onClick={closeTierModal}
+            aria-hidden="true"
+          />
+          <aside
+            className={`photo-tier-drawer ${modalTier ? 'is-open' : ''}`}
+            role="dialog"
+            aria-modal="true"
+            aria-hidden={!modalTier}
+            aria-labelledby="photo-tier-drawer-title"
+          >
+            {modalTier && (
+              <div className="photo-tier-drawer-inner">
+                <div className="photo-tier-drawer-top">
+                  <span className="photo-tier-drawer-badge">
+                    {pricing.categories[modalTier.category]} · {pricing.subFilters[modalTier.kind]}
+                  </span>
+                  <button
+                    type="button"
+                    className="photo-tier-drawer-close"
+                    onClick={closeTierModal}
+                    onMouseEnter={playHoverChime}
+                    aria-label={pricing.closeModal}
+                    title={pricing.closeModal}
+                  >
+                    <X size={18} strokeWidth={2} />
+                  </button>
+                </div>
+
+                <h2 id="photo-tier-drawer-title" className="photo-tier-drawer-title">
+                  {modalTier.title}
+                </h2>
+                <p className="photo-tier-drawer-note">{modalTier.note}</p>
+
+                <div className="photo-tier-drawer-facts">
+                  <div>
+                    <span className="photo-tier-fact-label">{pricing.colDelivery}</span>
+                    <span className="photo-tier-fact-value">{modalTier.coverage}</span>
+                    <span className="photo-tier-fact-sub">{modalTier.turnaround}</span>
+                  </div>
+                  <div>
+                    <span className="photo-tier-fact-label">{pricing.colRate}</span>
+                    <span className="photo-tier-fact-value photo-tier-fact-price">
+                      {modalTier.price}
+                    </span>
+                    <span className="photo-tier-fact-sub">{modalTier.unit}</span>
+                  </div>
+                </div>
+
+                {Array.isArray(modalTier.deliverables) && modalTier.deliverables.length > 0 && (
+                  <div className="photo-tier-drawer-scope">
+                    <span className="photo-tier-fact-label">{pricing.includedLabel}</span>
+                    <div className="photo-tier-drawer-chips">
+                      {modalTier.deliverables.map((item) => (
+                        <span key={item} className="photo-tier-chip">
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="btn btn-primary photo-tier-drawer-cta"
+                  onClick={handlePricingInquire}
+                  onMouseEnter={playHoverChime}
+                >
+                  <span>{pricing.inquireCta}</span>
+                  <ArrowUpRight size={17} strokeWidth={2.1} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </aside>
+        </>
+      )}
 
       {/* Full-Screen Liquid Glass Lightbox */}
       {activeFrame && (

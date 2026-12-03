@@ -429,6 +429,804 @@
   font-size: 0.98rem;
 }
 
+/* ==========================================================================
+   Photography Price Table (Compact Marathon Split Layout in Liquid Glass)
+   ========================================================================== */
+.photo-pricing-section {
+  padding-top: 1rem;
+  padding-bottom: 3.25rem;
+}
+
+.photo-pricing-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.photo-pricing-heading-block {
+  max-width: 540px;
+}
+
+.photo-pricing-heading-block .photo-kicker {
+  font-size: 0.66rem;
+  margin-bottom: 0.3rem;
+}
+
+.photo-pricing-heading-block .photo-heading {
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+}
+
+.photo-pricing-heading-block .photo-subhint {
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* Circle Icon Pill Filter Toggle (Matches Archive View, Compact Scale) */
+.photo-pricing-filters-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.photo-pricing-filter-active-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.photo-pricing-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.photo-pricing-filter-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.photo-pricing-filter-btn:hover {
+  color: #000;
+  background: rgba(255, 255, 255, 0.65);
+  transform: translateY(-1px);
+}
+
+.photo-pricing-filter-btn.is-active {
+  background: #000;
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+}
+
+.photo-pricing-filter-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 0.3rem 0.64rem;
+  border-radius: 100px;
+  background: rgba(15, 15, 18, 0.92);
+  color: #fff;
+  font-family: var(--font-primary);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 20;
+}
+
+.photo-pricing-filter-btn:hover .photo-pricing-filter-tooltip,
+.photo-pricing-filter-btn:focus-visible .photo-pricing-filter-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Marathon Two-Column Split Layout (Locked to Single-Viewport Proportions) */
+.photo-pricing-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  gap: clamp(0.95rem, 1.8vw, 1.45rem);
+  align-items: start;
+}
+
+/* Left Sidebar Rail: Compact Category & Sub-Filter Tree */
+.photo-pricing-rail {
+  display: flex;
+  flex-direction: column;
+}
+
+.photo-pricing-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.05);
+}
+
+.photo-pricing-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.photo-pricing-cat-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.44rem 0.58rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease;
+}
+
+.photo-pricing-cat-btn:hover {
+  background: rgba(255, 255, 255, 0.56);
+  color: var(--text-primary);
+}
+
+.photo-pricing-cat-btn.is-active {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.85);
+  color: var(--text-primary);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.photo-pricing-cat-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  min-width: 0;
+}
+
+.photo-pricing-cat-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.photo-pricing-cat-btn.is-active .photo-pricing-cat-icon {
+  background: #000;
+  color: #fff;
+}
+
+.photo-pricing-cat-name {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.photo-pricing-cat-count {
+  font-size: 0.66rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.photo-pricing-cat-btn.is-active .photo-pricing-cat-count {
+  color: #000;
+}
+
+/* Nested Sub-Filter Branch (All Tiers / Packages / Add-Ons) */
+.photo-pricing-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding: 0.12rem 0 0.3rem 1.75rem;
+}
+
+.photo-pricing-sub-btn {
+  width: 100%;
+  padding: 0.34rem 0.66rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-primary);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.photo-pricing-sub-btn:hover {
+  background: rgba(255, 255, 255, 0.55);
+  color: #000;
+}
+
+.photo-pricing-sub-btn.is-active {
+  background: #000;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+/* Unified Global Liquid Glass Tier Detail Drawer (Matches Archive & Landing Modals) */
+.photo-tier-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(0, 0, 0, 0.24);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+.photo-tier-drawer-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.35s ease, visibility 0s linear 0s;
+}
+
+.photo-tier-drawer {
+  position: fixed;
+  top: 1.25rem;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 160;
+  width: min(460px, calc(100% - 2.5rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.36);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.14);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(calc(100% + 2.5rem), 0, 0);
+  transition:
+    transform 0.5s cubic-bezier(0.165, 0.84, 0.44, 1),
+    opacity 0.35s ease,
+    visibility 0s linear 0.5s;
+}
+
+.photo-tier-drawer.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    transform 0.5s cubic-bezier(0.165, 0.84, 0.44, 1),
+    opacity 0.3s ease,
+    visibility 0s linear 0s;
+}
+
+.photo-tier-drawer-inner {
+  padding: 1.75rem;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.photo-tier-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.photo-tier-drawer-badge {
+  padding: 0.4rem 0.9rem;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  color: #09090b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.photo-tier-drawer-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.6);
+  color: #111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.photo-tier-drawer-close:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: rotate(90deg);
+}
+
+.photo-tier-drawer-title {
+  font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.photo-tier-drawer-note {
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: #242429;
+}
+
+.photo-tier-drawer-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.photo-tier-drawer-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.photo-tier-fact-label {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4a4a52;
+  margin-bottom: 0.1rem;
+}
+
+.photo-tier-fact-value {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.photo-tier-fact-price {
+  font-size: 1.4rem;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.photo-tier-fact-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.photo-tier-drawer-scope {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.photo-tier-drawer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.photo-tier-chip {
+  padding: 0.42rem 0.85rem;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.photo-tier-drawer-cta {
+  width: 100%;
+  margin-top: auto;
+}
+
+/* Right Main Column: Bounded Scrollable Marathon Stack */
+.photo-pricing-board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.photo-pricing-col-heads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 142px) minmax(128px, 154px);
+  padding: 0 2.05rem 0 1rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.photo-pricing-col-heads span:nth-child(2),
+.photo-pricing-col-heads span:nth-child(3) {
+  padding-left: 0.85rem;
+}
+
+/* Custom Liquid Glass Scroll Viewport (Zero Native OS Scrollbar) */
+.photo-pricing-viewport {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+.photo-pricing-viewport.has-overflow {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+}
+
+.photo-pricing-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+  max-height: clamp(360px, 54vh, 470px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.15rem 0.1rem 0.3rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.photo-pricing-rows::-webkit-scrollbar {
+  display: none;
+}
+
+/* Soft edge fades that activate only when more tiers exist above or below */
+.photo-pricing-viewport.can-scroll-down:not(.can-scroll-up) .photo-pricing-rows {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 28px), transparent 100%);
+}
+
+.photo-pricing-viewport.can-scroll-up:not(.can-scroll-down) .photo-pricing-rows {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28px, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 28px, #000 100%);
+}
+
+.photo-pricing-viewport.can-scroll-up.can-scroll-down .photo-pricing-rows {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 26px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 26px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+}
+
+/* Frosted Liquid Glass Vertical Scroll Rail */
+.photo-pricing-scroll-track {
+  display: none;
+  position: relative;
+  width: 8px;
+  margin: 0.2rem 0;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.36);
+  -webkit-backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  touch-action: none;
+  transition: background-color 0.25s ease;
+}
+
+/* Invisible expanded touch/pointer hit zone around the thin glass rail */
+.photo-pricing-scroll-track::before {
+  content: '';
+  position: absolute;
+  inset: 0 -8px;
+}
+
+.photo-pricing-viewport.has-overflow .photo-pricing-scroll-track {
+  display: block;
+}
+
+.photo-pricing-scroll-track:hover,
+.photo-pricing-viewport.is-dragging .photo-pricing-scroll-track {
+  background: rgba(255, 255, 255, 0.56);
+}
+
+.photo-pricing-scroll-thumb {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  right: -1px;
+  height: 44px;
+  border-radius: 100px;
+  background: rgba(0, 0, 0, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  cursor: grab;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.photo-pricing-scroll-thumb:hover,
+.photo-pricing-viewport.is-dragging .photo-pricing-scroll-thumb {
+  background: #000;
+  box-shadow: 0 4px 16px var(--dynamic-glow-strong, rgba(0, 0, 0, 0.28));
+}
+
+.photo-pricing-viewport.is-dragging .photo-pricing-scroll-thumb {
+  cursor: grabbing;
+}
+
+.photo-pricing-viewport.is-dragging {
+  user-select: none;
+}
+
+.photo-tier-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 142px) minmax(128px, 154px);
+  align-items: stretch;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1.5px solid rgba(255, 255, 255, 0.58);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 0.24s cubic-bezier(0.165, 0.84, 0.44, 1),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.24s ease;
+}
+
+.photo-tier-row:hover {
+  background: rgba(255, 255, 255, 0.52);
+  border-color: rgba(0, 0, 0, 0.35);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px var(--dynamic-glow, rgba(0, 0, 0, 0.08));
+}
+
+.photo-tier-row.is-selected,
+.photo-tier-row:focus-visible {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: #000;
+  box-shadow: 0 10px 24px var(--dynamic-glow-strong, rgba(0, 0, 0, 0.11));
+}
+
+/* Cell 1: Title, Summary & Frosted Horizontal Scope Bar */
+.photo-tier-main {
+  padding: 0.78rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.32rem;
+  min-width: 0;
+}
+
+.photo-tier-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.photo-tier-title-line h3 {
+  font-size: clamp(0.8rem, 1.05vw, 0.9rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  line-height: 1.18;
+}
+
+.photo-tier-kind-tag {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.5rem;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: #1f1f24;
+  flex-shrink: 0;
+}
+
+.photo-tier-row.is-selected .photo-tier-kind-tag {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+
+.photo-tier-summary {
+  font-size: 0.77rem;
+  line-height: 1.38;
+  color: #2c2c32;
+}
+
+.photo-tier-scope {
+  margin-top: 0.12rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  color: #1c1c21;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cell 2: Coverage & Turnaround */
+.photo-tier-meta {
+  padding: 0.78rem 0.85rem;
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.photo-tier-coverage {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.photo-tier-turnaround {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.25;
+}
+
+/* Cell 3: Compact Guide Price + Quick Action Button */
+.photo-tier-rate {
+  padding: 0.78rem 0.85rem;
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.photo-tier-price-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.photo-tier-price {
+  font-size: clamp(1.02rem, 1.45vw, 1.22rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+.photo-tier-unit {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.photo-tier-action {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: rgba(255, 255, 255, 0.68);
+  color: #111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.photo-tier-action:hover,
+.photo-tier-row.is-selected .photo-tier-action {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+
+.photo-tier-action:hover {
+  transform: translateY(-1px);
+}
+
 /* Full-Screen Liquid Glass Lightbox (Unified with Landing & Archive Glass) */
 .photo-lightbox {
   position: fixed;
@@ -566,6 +1364,12 @@
   color: #242429;
 }
 
+@media (hover: none) {
+  .photo-pricing-filter-tooltip {
+    display: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .photo-disciplines-strip {
     display: flex;
@@ -575,6 +1379,59 @@
   .photo-discipline-cell {
     flex: 1 1 33.333%;
     border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .photo-pricing-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .photo-pricing-rail {
+    display: contents;
+  }
+
+  /* On tablet/mobile the top circle pill drives categories; rail simplifies into a sleek segmented sub-filter pill */
+  .photo-pricing-nav {
+    order: 1;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.26rem;
+    border-radius: 100px;
+  }
+
+  .photo-pricing-nav:not(:has(.photo-pricing-sublist)) {
+    display: none;
+  }
+
+  .photo-pricing-nav-group {
+    display: contents;
+  }
+
+  .photo-pricing-cat-btn {
+    display: none;
+  }
+
+  .photo-pricing-sublist {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    padding: 0;
+    gap: 0.22rem;
+  }
+
+  .photo-pricing-sub-btn {
+    width: auto;
+    padding: 0.36rem 0.85rem;
+    border-radius: 100px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .photo-pricing-board {
+    order: 2;
+  }
+
+  .photo-pricing-rows {
+    max-height: clamp(340px, 50vh, 430px);
   }
 }
 
@@ -587,9 +1444,203 @@
   .photo-diptych.is-reversed .photo-diptych-media {
     order: 0;
   }
+
+  .photo-pricing-col-heads {
+    display: none;
+  }
+
+  .photo-tier-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .photo-tier-main {
+    grid-column: 1 / -1;
+    padding: 0.75rem 0.95rem 0.65rem;
+  }
+
+  .photo-tier-meta {
+    border-left: none;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 0.58rem 0.95rem;
+  }
+
+  .photo-tier-rate {
+    border-left: 1px solid rgba(0, 0, 0, 0.08);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 0.58rem 0.95rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .photo-tier-drawer-backdrop {
+    background: rgba(0, 0, 0, 0.28);
+  }
+
+  .photo-tier-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 88svh;
+    border-radius: 26px 26px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    background: rgba(255, 255, 255, 0.44);
+    transform: translate3d(0, 105%, 0);
+  }
+
+  .photo-tier-drawer-inner {
+    min-height: 0;
+    padding: 0 1.25rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
+    gap: 1rem;
+  }
+
+  .photo-tier-drawer-top {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    margin: 0 -1.25rem;
+    padding: 0.9rem 1.25rem;
+    background: rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.52);
+  }
+
+  .photo-tier-drawer-title {
+    font-size: clamp(1.25rem, 5.5vw, 1.65rem);
+  }
+
+  .photo-tier-drawer-note {
+    font-size: 0.92rem;
+    line-height: 1.58;
+  }
 }
 
 @media (max-width: 600px) {
+  .photo-pricing-section {
+    padding-top: 0.75rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .photo-pricing-header {
+    margin-bottom: 0.9rem;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .photo-pricing-filters-wrap {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .photo-pricing-filters {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0.28rem 0.35rem;
+  }
+
+  .photo-pricing-filter-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .photo-pricing-nav {
+    width: 100%;
+    padding: 0.24rem;
+  }
+
+  .photo-pricing-sublist {
+    width: 100%;
+    gap: 0.24rem;
+  }
+
+  .photo-pricing-sub-btn {
+    flex: 1;
+    padding: 0.42rem 0.5rem;
+    font-size: 0.64rem;
+  }
+
+  .photo-pricing-rows {
+    max-height: clamp(310px, 50svh, 400px);
+    gap: 0.48rem;
+  }
+
+  .photo-pricing-viewport.has-overflow {
+    gap: 0.5rem;
+  }
+
+  .photo-pricing-scroll-track {
+    width: 6px;
+  }
+
+  .photo-tier-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    border-radius: 15px;
+  }
+
+  .photo-tier-main {
+    padding: 0.72rem 0.85rem 0.58rem;
+    gap: 0.28rem;
+  }
+
+  .photo-tier-title-line {
+    gap: 0.4rem;
+  }
+
+  .photo-tier-title-line h3 {
+    font-size: 0.84rem;
+  }
+
+  .photo-tier-summary {
+    font-size: 0.76rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .photo-tier-scope {
+    white-space: normal;
+    line-height: 1.35;
+    padding: 0.32rem 0.58rem;
+    font-size: 0.66rem;
+  }
+
+  .photo-tier-meta {
+    padding: 0.55rem 0.85rem;
+    gap: 0.14rem;
+    min-width: 0;
+  }
+
+  .photo-tier-coverage {
+    font-size: 0.68rem;
+  }
+
+  .photo-tier-turnaround {
+    font-size: 0.65rem;
+  }
+
+  .photo-tier-rate {
+    padding: 0.55rem 0.85rem;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .photo-tier-price {
+    font-size: 1.05rem;
+  }
+
+  .photo-tier-action {
+    width: 34px;
+    height: 34px;
+  }
+
   .photo-lightbox {
     align-items: flex-end;
     padding: 0;
@@ -645,5 +1696,30 @@
   .photo-frame-media img {
     max-width: 100%;
     object-fit: contain;
+  }
+}
+
+@media (max-width: 380px) {
+  .photo-tier-main {
+    padding: 0.62rem 0.72rem 0.5rem;
+  }
+
+  .photo-tier-meta,
+  .photo-tier-rate {
+    padding: 0.48rem 0.72rem;
+  }
+
+  .photo-tier-price {
+    font-size: 0.96rem;
+  }
+
+  .photo-tier-action {
+    width: 30px;
+    height: 30px;
+  }
+
+  .photo-tier-drawer-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
   }
 }

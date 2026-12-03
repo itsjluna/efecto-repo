@@ -300,7 +300,7 @@ const WaveMaterial = ({ isAppLoading, onRevealComplete }) => {
       vertexShader={vertexShader}
       fragmentShader={fragmentShader}
       uniforms={uniforms}
-      transparent={true}
+      transparent={false}
     />
   );
 };

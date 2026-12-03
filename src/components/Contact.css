@@ -19,6 +19,8 @@
   overflow-wrap: break-word;
   color: rgba(255, 255, 255, 0);
   mix-blend-mode: exclusion;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
   transition: color 0.8s cubic-bezier(0.165, 0.84, 0.44, 1),
               top 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
 }

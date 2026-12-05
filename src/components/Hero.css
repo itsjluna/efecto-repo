@@ -34,8 +34,6 @@
   max-width: 100%;
   overflow-wrap: break-word;
   mix-blend-mode: exclusion;
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
   transition: color 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.15s,
               top 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.15s;
 }
@@ -49,8 +47,6 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   mix-blend-mode: multiply;
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
   transition: color 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.3s,
               top 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.3s;
 }
@@ -101,5 +97,17 @@
   .hero .container {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
+  }
+}
+
+/* Mobile & touch GPUs can drop exclusion against fixed WebGL canvases, leaving #fff text white; use multiply with deep ink so it still blends cleanly and can never flash white */
+@media (max-width: 768px), (hover: none), (pointer: coarse) {
+  .hero-logo-placeholder h1 {
+    color: rgba(36, 36, 44, 0);
+    mix-blend-mode: multiply;
+  }
+
+  .animate-in .hero-logo-placeholder h1 {
+    color: #24242c;
   }
 }

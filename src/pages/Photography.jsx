@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Aperture,
   ArrowLeft,
@@ -8,7 +8,9 @@ import {
   Eye,
   Focus,
   Heart,
+  Image as ImageIcon,
   LayoutGrid,
+  Mail,
   Maximize2,
   Sun,
   Users,
@@ -37,9 +39,11 @@ const PRICING_SUBFILTERS = ['all', 'package', 'addon'];
 
 const Photography = () => {
   const { lang, t } = useLanguage();
+  const location = useLocation();
   const { getSectionWorks, sectionSettings } = useContent();
   const { playHoverChime, playClickPulse } = useAudio();
   const copy = t.photography;
+  const quickBar = copy.quickBar;
   const overrides = sectionSettings.photography || {};
   const filmstripRef = useRef(null);
   const pricingRowsRef = useRef(null);
@@ -77,11 +81,38 @@ const Photography = () => {
   const [pricingKind, setPricingKind] = useState('all');
   const [selectedTierId, setSelectedTierId] = useState(null);
   const [tierModalId, setTierModalId] = useState(null);
+  const [contactPrefill, setContactPrefill] = useState(null);
   const [scrollState, setScrollState] = useState({
     hasOverflow: false,
     isDragging: false,
   });
   const activeFrame = lightboxIndex != null ? frames[lightboxIndex] : null;
+  const previewStack = useMemo(() => frames.slice(0, 3), [frames]);
+
+  const effectivePrefill = useMemo(() => {
+    if (contactPrefill) return contactPrefill;
+    if (location.state?.prefillMessage) {
+      return { text: location.state.prefillMessage, token: `nav-${location.key}` };
+    }
+    return null;
+  }, [contactPrefill, location.key, location.state]);
+
+  useEffect(() => {
+    const targetId = location.hash
+      ? location.hash.slice(1)
+      : location.state?.prefillMessage
+        ? 'contact'
+        : null;
+    if (targetId) {
+      const timer = setTimeout(() => {
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+  }, [location.hash, location.state]);
 
   const pricing = copy.pricing;
   const allTiers = useMemo(() => pricing?.tiers || [], [pricing]);
@@ -262,8 +293,23 @@ const Photography = () => {
     setTierModalId(null);
   };
 
+  const scrollToContact = () => {
+    playClickPulse();
+    const contactEl = document.getElementById('contact');
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   const handlePricingInquire = () => {
     playClickPulse();
+    if (modalTier) {
+      const prefix = quickBar?.inquirePrefix || 'Interested in photography package:';
+      setContactPrefill({
+        text: `${prefix} ${modalTier.title} (${modalTier.price})`,
+        token: Date.now(),
+      });
+    }
     setTierModalId(null);
     const contactEl = document.getElementById('contact');
     if (contactEl) {
@@ -336,7 +382,62 @@ const Photography = () => {
           info={heroInfo}
         />
 
-        {/* Horizontal Contact Sheet Filmstrip */}
+        {/* Quick Action Strip: Immediate Contact + Full Gallery Preview Pill */}
+        <section className="photo-quickbar-section" aria-label={quickBar?.contactCta || 'Quick Actions'}>
+          <div className="container">
+            <div className="photo-quickbar-dock">
+              <button
+                type="button"
+                className="photo-quickbar-pill photo-quickbar-pill--primary"
+                onClick={scrollToContact}
+                onMouseEnter={playHoverChime}
+              >
+                <span className="photo-quickbar-icon" aria-hidden="true">
+                  <Mail size={16} strokeWidth={2.1} />
+                </span>
+                <span className="photo-quickbar-copy">
+                  <span className="photo-quickbar-label">
+                    {quickBar?.contactCta || 'Contact Us'}
+                  </span>
+                  <span className="photo-quickbar-sub">
+                    {quickBar?.contactHint || 'Book a shoot or request a quote'}
+                  </span>
+                </span>
+                <ArrowUpRight size={17} strokeWidth={2.2} className="photo-quickbar-arrow" aria-hidden="true" />
+              </button>
+
+              <Link
+                to="/photography/gallery"
+                className="photo-quickbar-pill photo-quickbar-pill--gallery"
+                onClick={playClickPulse}
+                onMouseEnter={playHoverChime}
+              >
+                <span className="photo-quickbar-thumbs" aria-hidden="true">
+                  {previewStack.map((thumb, idx) => (
+                    <span
+                      key={thumb.id || idx}
+                      className="photo-quickbar-thumb"
+                      style={{ zIndex: previewStack.length - idx }}
+                    >
+                      <img src={thumb.src} alt="" loading="lazy" decoding="async" />
+                    </span>
+                  ))}
+                </span>
+                <span className="photo-quickbar-copy">
+                  <span className="photo-quickbar-label">
+                    {quickBar?.galleryCta || 'View Full Gallery'}
+                  </span>
+                  <span className="photo-quickbar-sub">
+                    {String(frames.length).padStart(2, '0')} {quickBar?.framesUnit || 'frames'} · Glass Exhibition
+                  </span>
+                </span>
+                <ArrowUpRight size={17} strokeWidth={2.2} className="photo-quickbar-arrow" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Horizontal Contact Sheet Filmstrip (Selected Works before Pricing) */}
         <section id="gallery" className="photo-sheet-section section-padding">
           <div className="container">
             <div className="photo-sheet-header">
@@ -347,6 +448,17 @@ const Photography = () => {
               </div>
 
               <div className="photo-sheet-controls">
+                <Link
+                  to="/photography/gallery"
+                  className="photo-sheet-gallery-cta"
+                  onClick={playClickPulse}
+                  onMouseEnter={playHoverChime}
+                >
+                  <ImageIcon size={15} strokeWidth={2.1} aria-hidden="true" />
+                  <span>{quickBar?.seeFullGallery || 'See Full Gallery'}</span>
+                  <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                </Link>
+
                 <button
                   type="button"
                   className={`photo-nav-btn ${activeNavDir === 'prev' ? 'is-active' : ''}`}
@@ -407,79 +519,37 @@ const Photography = () => {
                   </button>
                 </article>
               ))}
-            </div>
-          </div>
-        </section>
 
-        {/* Staggered Editorial Diptychs & Disciplines */}
-        <section id="services" className="photo-editorial section-padding">
-          <div className="container">
-            <div className="photo-disciplines-bar">
-              <h2 className="photo-disciplines-title">{copy.disciplinesLabel}</h2>
-              <div className="photo-disciplines-strip">
-                {copy.services.map((service, idx) => {
-                  const Icon = DISCIPLINE_ICONS[idx % DISCIPLINE_ICONS.length];
-                  return (
-                    <div
-                      key={service}
-                      className="photo-discipline-cell"
-                      onMouseEnter={playHoverChime}
-                    >
-                      <span className="photo-discipline-icon-badge" aria-hidden="true">
-                        <Icon size={15} strokeWidth={2} />
-                      </span>
-                      <span className="photo-discipline-label">{service}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="photo-diptychs">
-              {diptychs.map((spread, idx) => (
-                <div
-                  key={spread.id}
-                  className={`photo-diptych ${idx % 2 === 1 ? 'is-reversed' : ''}`}
+              {/* Finale Liquid Glass Portal Card into Full Avant-Garde Gallery */}
+              <article className="photo-frame-card photo-frame-card--finale">
+                <Link
+                  to="/photography/gallery"
+                  className="photo-finale-trigger"
+                  onClick={playClickPulse}
+                  onMouseEnter={playHoverChime}
                 >
-                  <button
-                    type="button"
-                    className="photo-diptych-media"
-                    onClick={() => openLightboxBySrc(spread.src)}
-                    onMouseEnter={playHoverChime}
-                    aria-label={spread.heading}
-                  >
-                    <img src={spread.src} alt={spread.heading} loading="lazy" decoding="async" />
-                  </button>
-
-                  <div className="photo-diptych-copy">
-                    <span className="photo-kicker">{spread.eyebrow}</span>
-                    <h3>{spread.heading}</h3>
-                    <p>{spread.body}</p>
-                    <div className="photo-diptych-note">
-                      <span className="photo-note-title">{spread.noteTitle}</span>
-                      <span className="photo-note-body">{spread.noteBody}</span>
+                  <div className="photo-finale-mosaic" aria-hidden="true">
+                    {previewStack.map((thumb, idx) => (
+                      <div key={thumb.id || idx} className="photo-finale-tile">
+                        <img src={thumb.src} alt="" loading="lazy" decoding="async" />
+                      </div>
+                    ))}
+                    <div className="photo-finale-badge">
+                      <ImageIcon size={14} strokeWidth={2.2} />
+                      <span>{String(frames.length).padStart(2, '0')}+</span>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Dedicated Weddings Division Bridge */}
-            <div className="photo-weddings-bridge">
-              <div className="photo-weddings-text">
-                <span className="photo-kicker">{copy.weddingsBridgeKicker}</span>
-                <h3>{copy.weddingsBridgeTitle}</h3>
-                <p>{copy.weddingsBridgeDesc}</p>
-              </div>
-              <Link
-                to="/weddings"
-                className="btn btn-primary photo-weddings-cta"
-                onClick={playClickPulse}
-                onMouseEnter={playHoverChime}
-              >
-                <span>{copy.weddingsBridgeCta}</span>
-                <ArrowUpRight size={18} strokeWidth={2} aria-hidden="true" />
-              </Link>
+                  <div className="photo-finale-body">
+                    <span className="photo-kicker">{quickBar?.cardKicker || 'FULL EXHIBITION'}</span>
+                    <h3>{quickBar?.cardTitle || 'See Full Gallery'}</h3>
+                    <p>{quickBar?.cardSub || 'Explore dynamic masonry, editorial spreads, and interactive proofing.'}</p>
+                    <span className="photo-finale-cta">
+                      <span>{quickBar?.seeFullGallery || 'See Full Gallery'}</span>
+                      <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              </article>
             </div>
           </div>
         </section>
@@ -658,7 +728,83 @@ const Photography = () => {
           </section>
         )}
 
-        <Contact />
+        {/* Staggered Editorial Diptychs & Disciplines */}
+        <section id="services" className="photo-editorial section-padding">
+          <div className="container">
+            <div className="photo-disciplines-bar">
+              <h2 className="photo-disciplines-title">{copy.disciplinesLabel}</h2>
+              <div className="photo-disciplines-strip">
+                {copy.services.map((service, idx) => {
+                  const Icon = DISCIPLINE_ICONS[idx % DISCIPLINE_ICONS.length];
+                  return (
+                    <div
+                      key={service}
+                      className="photo-discipline-cell"
+                      onMouseEnter={playHoverChime}
+                    >
+                      <span className="photo-discipline-icon-badge" aria-hidden="true">
+                        <Icon size={15} strokeWidth={2} />
+                      </span>
+                      <span className="photo-discipline-label">{service}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="photo-diptychs">
+              {diptychs.map((spread, idx) => (
+                <div
+                  key={spread.id}
+                  className={`photo-diptych ${idx % 2 === 1 ? 'is-reversed' : ''}`}
+                >
+                  <button
+                    type="button"
+                    className="photo-diptych-media"
+                    onClick={() => openLightboxBySrc(spread.src)}
+                    onMouseEnter={playHoverChime}
+                    aria-label={spread.heading}
+                  >
+                    <img src={spread.src} alt={spread.heading} loading="lazy" decoding="async" />
+                  </button>
+
+                  <div className="photo-diptych-copy">
+                    <span className="photo-kicker">{spread.eyebrow}</span>
+                    <h3>{spread.heading}</h3>
+                    <p>{spread.body}</p>
+                    <div className="photo-diptych-note">
+                      <span className="photo-note-title">{spread.noteTitle}</span>
+                      <span className="photo-note-body">{spread.noteBody}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Dedicated Weddings Division Bridge */}
+            <div className="photo-weddings-bridge">
+              <div className="photo-weddings-text">
+                <span className="photo-kicker">{copy.weddingsBridgeKicker}</span>
+                <h3>{copy.weddingsBridgeTitle}</h3>
+                <p>{copy.weddingsBridgeDesc}</p>
+              </div>
+              <Link
+                to="/weddings"
+                className="btn btn-primary photo-weddings-cta"
+                onClick={playClickPulse}
+                onMouseEnter={playHoverChime}
+              >
+                <span>{copy.weddingsBridgeCta}</span>
+                <ArrowUpRight size={18} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <Contact
+          key={effectivePrefill?.token || 'photo-contact'}
+          initialMessage={effectivePrefill?.text || ''}
+        />
       </main>
 
       {/* Tier Detail Liquid Glass Drawer (Unified Global Modal System) */}

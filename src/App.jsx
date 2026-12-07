@@ -11,6 +11,7 @@ import { usePageSEO } from './hooks/usePageSEO';
 
 // Lazy load routes for optimal bundle splitting
 const Photography = React.lazy(() => import('./pages/Photography'));
+const PhotographyGallery = React.lazy(() => import('./pages/PhotographyGallery'));
 const Marketing = React.lazy(() => import('./pages/Marketing'));
 const Portfolio = React.lazy(() => import('./pages/Portfolio'));
 const Weddings = React.lazy(() => import('./pages/Weddings'));
@@ -31,7 +32,7 @@ function App() {
   usePageSEO();
   const { t } = useLanguage();
   const location = useLocation();
-  const validPaths = ['/', '/photography', '/marketing', '/portfolio', '/weddings', '/development'];
+  const validPaths = ['/', '/photography', '/photography/gallery', '/marketing', '/portfolio', '/weddings', '/development'];
   const isAdminRoute = location.pathname === '/admin';
   const isValidRoute = validPaths.includes(location.pathname);
   
@@ -97,6 +98,7 @@ function App() {
                   <Routes location={location}>
                     <Route path="/" element={<Landing />} />
                     <Route path="/photography" element={<Photography />} />
+                    <Route path="/photography/gallery" element={<PhotographyGallery />} />
                     <Route path="/marketing" element={<Marketing />} />
                     <Route path="/portfolio" element={<Portfolio />} />
                     <Route path="/weddings" element={<Weddings />} />

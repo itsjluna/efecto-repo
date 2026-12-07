@@ -84,8 +84,15 @@ const Header = () => {
       case '/photography':
         return [
           { href: '#gallery', label: t.nav.frames, Icon: Camera },
+          { href: '#pricing', label: t.nav.packages, Icon: Sparkles },
           { href: '#services', label: t.nav.disciplines, Icon: Aperture },
           { href: '#contact', label: t.nav.contact, Icon: Mail },
+        ];
+      case '/photography/gallery':
+        return [
+          { to: '/photography', label: t.landing.photographyBtn, Icon: Camera },
+          { to: '/photography#pricing', label: t.nav.packages, Icon: Sparkles },
+          { to: '/photography#contact', label: t.nav.contact, Icon: Mail },
         ];
       case '/marketing':
         return [

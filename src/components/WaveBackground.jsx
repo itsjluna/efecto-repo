@@ -14,6 +14,11 @@ const PALETTES = {
     accent: new THREE.Color(0.99, 0.74, 0.36),
     highlight: new THREE.Color(0.94, 0.46, 0.52)
   },
+  '/photography/gallery': { // Exhibition Warm Amber, Peach Quartz & Rose Silk
+    base: new THREE.Color(0.95, 0.56, 0.38),
+    accent: new THREE.Color(0.99, 0.76, 0.44),
+    highlight: new THREE.Color(0.92, 0.48, 0.62)
+  },
   '/marketing': { // Radiant Mint, Digital Aqua & Citrus
     base: new THREE.Color(0.24, 0.84, 0.58),
     accent: new THREE.Color(0.26, 0.94, 0.88),

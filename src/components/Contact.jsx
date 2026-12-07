@@ -4,9 +4,13 @@ import { useLanguage } from '../context/LanguageContext';
 import StatusModal from './StatusModal';
 import './Contact.css';
 
-const Contact = () => {
+const Contact = ({ initialMessage = '' }) => {
   const formRef = useRef(null);
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [formData, setFormData] = useState(() => ({
+    name: '',
+    email: '',
+    message: initialMessage,
+  }));
   const [status, setStatus] = useState('idle');
   const { playSuccessTrill, playClickPulse } = useAudio();
   const { t } = useLanguage();

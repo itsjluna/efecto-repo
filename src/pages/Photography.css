@@ -1,6 +1,8 @@
 /* ============================================================================
-   Efecto Photography — Compact Fine-Art White Monograph Layout
-   Tight vertical pacing, crisp responsive spreads, zero animations
+   Efecto Photography — Reference-Aligned Fine-Art Editorial Layout
+   Modeled on Corbin Gurkin, Benj Haisch, Jose Villa & Erich McVey:
+   Image-first hero -> Centered poetic statement -> Borderless folio ->
+   Single 50/50 Book spread -> Open hairline investment index -> Quiet inquiry
    ============================================================================ */
 
 .ed-photo-page {
@@ -8,211 +10,406 @@
   color: #191817;
 }
 
-.ed-roman {
-  font-family: var(--ed-font-wordmark);
-  font-size: 1.55rem;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  color: var(--ed-ink-muted);
-  flex-shrink: 0;
-}
-
-.ed-inline-link {
+.ref-underlined-link {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   font-family: var(--ed-font-sans);
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   font-weight: 400;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: #191817;
   text-decoration: none;
-  padding-bottom: 0.24rem;
+  padding-bottom: 0.25rem;
   border-bottom: 1px solid #191817;
   white-space: nowrap;
 }
 
-.ed-inline-link:hover {
+.ref-underlined-link--btn {
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: 0;
+  cursor: pointer;
+}
+
+.ref-underlined-link:hover {
   color: var(--ed-ink-soft);
   border-bottom-color: var(--ed-ink-soft);
 }
 
 /* ----------------------------------------------------------------------------
-   Editorial Split Cover (Opening + Flagship Plate in One Viewport)
+   1. Image-First Hero Showcase (No overlaid text, clean manual plate pager)
    ---------------------------------------------------------------------------- */
 
-.ed-opening {
-  padding: clamp(2rem, 4.5vh, 3.5rem) 0 clamp(2.5rem, 5vh, 4rem);
+.ref-hero {
+  padding: clamp(1rem, 2.5vh, 1.75rem) clamp(1rem, 3.5vw, 3rem) 0;
 }
 
-.ed-cover-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-  gap: clamp(2rem, 4.5vw, 4.5rem);
-  align-items: center;
+.ref-hero-frame {
+  max-width: 1360px;
+  margin: 0 auto;
 }
 
-.ed-cover-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-}
-
-.ed-display-title {
-  font-family: var(--ed-font-serif);
-  font-size: clamp(2.4rem, 4.8vw, 4.25rem);
-  font-weight: 300;
-  font-style: italic;
-  line-height: 1.03;
-  letter-spacing: -0.01em;
-  color: #191817;
-  margin-top: 0.7rem;
-  margin-bottom: 1.15rem;
-}
-
-.ed-lead-prose {
-  font-family: var(--ed-font-serif);
-  font-size: clamp(1.04rem, 1.25vw, 1.18rem);
-  font-weight: 400;
-  line-height: 1.65;
-  color: var(--ed-ink-soft);
-  white-space: pre-line;
-  max-width: 470px;
-}
-
-.ed-opening-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.75rem;
-}
-
-.ed-flagship-plate .ed-plate-trigger img {
-  aspect-ratio: 4 / 3;
-  max-height: 62vh;
+.ref-hero-img-btn img {
+  width: 100%;
+  height: clamp(320px, 66vh, 640px);
   object-fit: cover;
+  display: block;
 }
 
-.ed-plate-caption {
+.ref-hero-bar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.6rem 0;
-  text-align: left;
+  gap: 1rem;
+  padding: 0.7rem 0;
   border-bottom: 1px solid var(--ed-rule);
 }
 
-.ed-plate-num {
-  font-family: var(--ed-font-wordmark);
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-  color: var(--ed-ink-muted);
-  flex-shrink: 0;
-}
-
-.ed-plate-title {
+.ref-hero-caption {
   font-family: var(--ed-font-serif);
-  font-size: 1.02rem;
-  font-weight: 400;
-  font-style: italic;
-  color: #191817;
-  margin-right: auto;
+  font-size: 0.98rem;
+  color: var(--ed-ink-soft);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ed-plate-meta {
-  font-family: var(--ed-font-sans);
-  font-size: 0.56rem;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ed-ink-muted);
+.ref-hero-caption em {
+  color: #191817;
+  font-style: italic;
+}
+
+.ref-hero-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
   flex-shrink: 0;
 }
 
+.ref-pager-btn {
+  border: none;
+  background: transparent;
+  color: #191817;
+  padding: 0.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ref-pager-btn:hover {
+  color: var(--ed-ink-soft);
+}
+
+.ref-pager-count {
+  font-family: var(--ed-font-sans);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--ed-ink-muted);
+}
+
 /* ----------------------------------------------------------------------------
-   Shared Sections (Tightened Vertical Rhythm)
+   2. Centered Poetic Statement (Corbin Gurkin / Benj Haisch signature)
    ---------------------------------------------------------------------------- */
 
-.ed-section {
+.ref-statement {
+  padding: clamp(2.5rem, 6vh, 4.25rem) 0 clamp(2.25rem, 5vh, 3.75rem);
+  text-align: center;
+}
+
+.ref-statement-heading {
+  font-family: var(--ed-font-serif);
+  font-size: clamp(2.2rem, 4.5vw, 3.65rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.08;
+  color: #191817;
+  margin-top: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.ref-statement-body {
+  font-family: var(--ed-font-serif);
+  font-size: clamp(1.06rem, 1.35vw, 1.2rem);
+  line-height: 1.72;
+  color: var(--ed-ink-soft);
+  max-width: 560px;
+  margin: 0 auto;
+  white-space: pre-line;
+}
+
+.ref-statement-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.75rem;
+  margin-top: 1.75rem;
+}
+
+.ref-link-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.5rem;
+  border: 1px solid #c8c3ba;
+  background: transparent;
+  color: #191817;
+  font-family: var(--ed-font-sans);
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ref-link-action:hover {
+  border-color: #191817;
+  color: #191817;
+}
+
+.ref-link-action--solid {
+  background: #191817;
+  border-color: #191817;
+  color: #ffffff;
+}
+
+.ref-link-action--solid:hover {
+  background: #33302d;
+  border-color: #33302d;
+  color: #ffffff;
+}
+
+/* ----------------------------------------------------------------------------
+   3. Shared Sections & Borderless Selected Works Folio (2-Up + 3-Up)
+   ---------------------------------------------------------------------------- */
+
+.ref-section {
   padding: clamp(2.5rem, 5.5vh, 4.25rem) 0;
 }
 
-.ed-section--ruled {
+.ref-section--paper {
+  background-color: #faf9f6;
+  border-top: 1px solid var(--ed-rule);
+  border-bottom: 1px solid var(--ed-rule);
+}
+
+.ref-section--ruled {
   border-top: 1px solid var(--ed-rule);
 }
 
-.ed-section-head {
+.ref-section-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 1rem 1.5rem;
-  margin-bottom: clamp(1.5rem, 3vh, 2.25rem);
+  gap: 1rem;
+  margin-bottom: clamp(1.4rem, 3vh, 2.25rem);
 }
 
-.ed-section-head--tight {
-  margin-bottom: 1.25rem;
-}
-
-.ed-section-title-group {
-  display: flex;
-  align-items: baseline;
-  gap: 0.85rem;
-}
-
-.ed-section-title {
+.ref-section-title {
   font-family: var(--ed-font-serif);
-  font-size: clamp(1.8rem, 3.2vw, 2.65rem);
+  font-size: clamp(1.85rem, 3.2vw, 2.65rem);
   font-weight: 300;
+  font-style: italic;
   line-height: 1.08;
-  letter-spacing: -0.01em;
   color: #191817;
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
 }
 
-.ed-section-sub {
-  font-family: var(--ed-font-serif);
-  font-size: 1.06rem;
-  line-height: 1.6;
-  color: var(--ed-ink-soft);
-  max-width: 500px;
-  margin-top: 0.75rem;
+.ref-folio-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.2vw, 2rem);
+  margin-bottom: clamp(1.25rem, 2.5vw, 2.25rem);
 }
 
-/* ----------------------------------------------------------------------------
-   I. Selected Works — 3-Column Editorial Wall (2 Compact Rows)
-   ---------------------------------------------------------------------------- */
-
-.ed-lookbook-grid {
+.ref-folio-trio {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.25rem, 2.2vw, 2rem) clamp(1rem, 2vw, 1.75rem);
+  gap: clamp(1rem, 2.2vw, 2rem);
 }
 
-.ed-lookbook-item .ed-plate-trigger img {
+.ref-folio-figure {
+  display: flex;
+  flex-direction: column;
+}
+
+.ref-folio-media--pair img {
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 
+.ref-folio-media--trio img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.ref-folio-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-top: 0.65rem;
+}
+
+.ref-folio-title {
+  font-family: var(--ed-font-serif);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: #191817;
+}
+
+.ref-folio-tag {
+  font-family: var(--ed-font-sans);
+  font-size: 0.56rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ed-ink-muted);
+}
+
+.ref-folio-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(2rem, 4vh, 3rem);
+}
+
 /* ----------------------------------------------------------------------------
-   II. Fine-Art Printed Rate Card (Compact 2-Column Grid)
+   4. Jose Villa "The Book" 50/50 Editorial Spread (Compact Tabbed Chapters)
    ---------------------------------------------------------------------------- */
 
-.ed-ledger-controls {
-  padding-bottom: 0.9rem;
-  margin-bottom: 1.25rem;
+.ref-book-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: clamp(1.5rem, 3.5vh, 2.5rem);
   border-bottom: 1px solid var(--ed-rule);
 }
 
-.ed-ledger-tabs {
+.ref-book-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  padding: 0 0 0.25rem;
+  font-family: var(--ed-font-sans);
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ed-ink-muted);
+  cursor: pointer;
+}
+
+.ref-book-tab:hover,
+.ref-book-tab.is-active {
+  color: #191817;
+  border-bottom-color: #191817;
+}
+
+.ref-book-num {
+  font-family: var(--ed-font-wordmark);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+
+.ref-book-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.ref-book-media img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.ref-book-copy {
+  max-width: 480px;
+}
+
+.ref-book-heading {
+  font-family: var(--ed-font-serif);
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.12;
+  color: #191817;
+  margin-top: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.ref-book-prose {
+  font-family: var(--ed-font-serif);
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ed-ink-soft);
+}
+
+.ref-book-note {
+  margin-top: 1.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ed-rule);
+}
+
+.ref-book-note p {
+  font-family: var(--ed-font-serif);
+  font-size: 1rem;
+  font-style: italic;
+  color: #191817;
+  margin-top: 0.3rem;
+}
+
+.ref-book-actions {
+  margin-top: 1.5rem;
+}
+
+/* ----------------------------------------------------------------------------
+   5. Open Hairline Investment List (No Boxed Grid Cards)
+   ---------------------------------------------------------------------------- */
+
+.ref-rates-container {
+  max-width: 980px;
+}
+
+.ref-rates-head {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.ref-rates-sub {
+  font-family: var(--ed-font-serif);
+  font-size: 1.04rem;
+  color: var(--ed-ink-soft);
+  max-width: 540px;
+  margin: 0.55rem auto 0;
+  line-height: 1.58;
+}
+
+.ref-rates-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.5rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #191817;
+}
+
+.ref-rates-tabs {
   display: flex;
   align-items: center;
   gap: 1.35rem;
@@ -220,330 +417,205 @@
   scrollbar-width: none;
 }
 
-.ed-ledger-tabs::-webkit-scrollbar {
+.ref-rates-tabs::-webkit-scrollbar {
   display: none;
 }
 
-.ed-tab-btn {
+.ref-rate-tab {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.4rem;
-  padding: 0 0 0.28rem;
+  gap: 0.35rem;
+  white-space: nowrap;
   border: none;
   border-bottom: 1px solid transparent;
   background: transparent;
+  padding: 0 0 0.2rem;
   font-family: var(--ed-font-sans);
-  font-size: 0.65rem;
-  font-weight: 400;
+  font-size: 0.64rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ed-ink-muted);
   cursor: pointer;
-  white-space: nowrap;
 }
 
-.ed-tab-btn:hover,
-.ed-tab-btn.is-active {
+.ref-rate-tab small {
+  font-size: 0.54rem;
+  color: var(--ed-ink-muted);
+}
+
+.ref-rate-tab:hover,
+.ref-rate-tab.is-active {
   color: #191817;
   border-bottom-color: #191817;
 }
 
-.ed-tab-count {
-  font-size: 0.56rem;
-  color: var(--ed-ink-muted);
-}
-
-.ed-ledger-subtabs {
+.ref-rates-subtabs {
   display: inline-flex;
   align-items: center;
   gap: 1rem;
 }
 
-.ed-subtab-btn {
+.ref-rate-subtab {
   border: none;
   background: transparent;
-  padding: 0 0 0.16rem;
+  padding: 0;
   font-family: var(--ed-font-serif);
   font-size: 0.98rem;
   font-style: italic;
   color: var(--ed-ink-muted);
   cursor: pointer;
-  border-bottom: 1px solid transparent;
 }
 
-.ed-subtab-btn:hover,
-.ed-subtab-btn.is-active {
+.ref-rate-subtab:hover,
+.ref-rate-subtab.is-active {
   color: #191817;
-  border-bottom-color: #191817;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.ed-ledger-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--ed-rule);
-  border-left: 1px solid var(--ed-rule);
-}
-
-.ed-ledger-card {
+.ref-rates-list {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  padding: 1.2rem 1.35rem;
-  border-right: 1px solid var(--ed-rule);
-  border-bottom: 1px solid var(--ed-rule);
-  background: #ffffff;
 }
 
-.ed-ledger-card-top {
+.ref-rate-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1.5rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--ed-rule);
 }
 
-.ed-ledger-kind {
-  font-family: var(--ed-font-sans);
-  font-size: 0.58rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ed-ink-muted);
+.ref-rate-info {
+  min-width: 0;
+  max-width: 580px;
 }
 
-.ed-ledger-price-inline {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  flex-shrink: 0;
-}
-
-.ed-ledger-price-inline strong {
-  font-family: var(--ed-font-wordmark);
-  font-size: 1.38rem;
-  font-weight: 400;
-  letter-spacing: 0.03em;
-  color: #191817;
-  line-height: 1;
-}
-
-.ed-ledger-price-inline small {
-  font-family: var(--ed-font-sans);
-  font-size: 0.54rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ed-ink-muted);
-}
-
-.ed-ledger-title {
+.ref-rate-info h3 {
   font-family: var(--ed-font-serif);
-  font-size: 1.32rem;
+  font-size: 1.35rem;
   font-weight: 400;
   line-height: 1.18;
   color: #191817;
 }
 
-.ed-ledger-summary {
+.ref-rate-info p {
   font-family: var(--ed-font-serif);
-  font-size: 0.98rem;
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.52;
   color: var(--ed-ink-soft);
-}
-
-.ed-ledger-card-foot {
-  margin-top: auto;
-  padding-top: 0.7rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.ed-ledger-meta-inline {
-  font-family: var(--ed-font-sans);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ed-ink-muted);
-}
-
-.ed-ledger-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-
-/* ----------------------------------------------------------------------------
-   III. Disciplines, 3-Column Editorial Studies & Weddings Strip
-   ---------------------------------------------------------------------------- */
-
-.ed-disciplines-list {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.65rem 1.5rem;
-  padding: 0.95rem 0;
-  margin-bottom: clamp(1.75rem, 3.5vh, 2.75rem);
-  border-top: 1px solid var(--ed-rule);
-  border-bottom: 1px solid var(--ed-rule);
-}
-
-.ed-disciplines-list li {
-  font-family: var(--ed-font-serif);
-  font-size: clamp(1.02rem, 1.35vw, 1.2rem);
-  font-weight: 400;
-  font-style: italic;
-  color: #191817;
-}
-
-.ed-studies-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.25rem, 2.5vw, 2.25rem);
-  align-items: start;
-}
-
-.ed-study-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.ed-study-media img {
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-}
-
-.ed-study-body {
-  padding-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.ed-study-title {
-  font-family: var(--ed-font-serif);
-  font-size: clamp(1.32rem, 1.9vw, 1.65rem);
-  font-weight: 400;
-  line-height: 1.15;
-  color: #191817;
-}
-
-.ed-study-prose {
-  font-family: var(--ed-font-serif);
-  font-size: 0.98rem;
-  line-height: 1.58;
-  color: var(--ed-ink-soft);
-}
-
-.ed-study-note {
-  margin-top: 0.4rem;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--ed-rule);
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.ed-note-label {
-  font-family: var(--ed-font-sans);
-  font-size: 0.56rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--ed-ink-muted);
-}
-
-.ed-note-text {
-  font-family: var(--ed-font-serif);
-  font-size: 0.96rem;
-  font-style: italic;
-  color: #191817;
-}
-
-.ed-weddings-band {
-  margin-top: clamp(2rem, 4vh, 3rem);
-  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.25rem, 3.5vw, 2.5rem);
-  background-color: var(--ed-surface);
-  border: 1px solid var(--ed-rule);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-}
-
-.ed-weddings-copy h3 {
-  font-family: var(--ed-font-serif);
-  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
-  font-weight: 300;
-  font-style: italic;
-  color: #191817;
   margin-top: 0.25rem;
 }
 
-.ed-weddings-copy p {
-  font-family: var(--ed-font-serif);
-  font-size: 1.02rem;
-  color: var(--ed-ink-soft);
-  max-width: 520px;
-  margin-top: 0.2rem;
+.ref-rate-meta {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-family: var(--ed-font-sans);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ed-ink-muted);
+}
+
+.ref-rate-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.ref-rate-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.ref-rate-price span {
+  font-family: var(--ed-font-wordmark);
+  font-size: 1.5rem;
+  color: #191817;
+  line-height: 1;
+}
+
+.ref-rate-price small {
+  font-family: var(--ed-font-sans);
+  font-size: 0.54rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ed-ink-muted);
+}
+
+.ref-rate-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 /* ----------------------------------------------------------------------------
-   IV. Compact Editorial Inquiry Form
+   6. Quiet Centered Editorial Inquiry
    ---------------------------------------------------------------------------- */
 
-.ed-contact-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: start;
+.ref-contact-container {
+  max-width: 720px;
 }
 
-.ed-contact-direct {
-  margin-top: 1.35rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--ed-rule);
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-family: var(--ed-font-sans);
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.ref-contact-head {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.ref-contact-sub {
+  font-family: var(--ed-font-serif);
+  font-size: 1.06rem;
+  line-height: 1.62;
   color: var(--ed-ink-soft);
+  margin-top: 0.55rem;
 }
 
-.ed-contact-direct a {
+.ref-contact-direct {
+  margin-top: 0.75rem;
+  font-family: var(--ed-font-sans);
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ed-ink-muted);
+}
+
+.ref-contact-direct a {
   color: #191817;
   text-decoration: none;
 }
 
-.ed-contact-direct a:hover {
+.ref-contact-direct a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.ed-contact-form {
+.ref-contact-form {
   display: flex;
   flex-direction: column;
   gap: 1.35rem;
 }
 
-.ed-contact-row {
+.ref-contact-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
 }
 
-.ed-contact-submit-row {
+.ref-contact-foot {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
 }
 
 /* ----------------------------------------------------------------------------
-   Tier Details Modal Extras
+   Tier Details Modal Extras & Museum Lightbox
    ---------------------------------------------------------------------------- */
 
 .ed-modal-scope {
@@ -611,10 +683,6 @@
   left: 0;
   color: var(--ed-ink-muted);
 }
-
-/* ----------------------------------------------------------------------------
-   Pure White Museum Lightbox (Zero Animation)
-   ---------------------------------------------------------------------------- */
 
 .ed-lightbox {
   position: fixed;
@@ -700,59 +768,62 @@
    Responsive Breakpoints
    ---------------------------------------------------------------------------- */
 
-@media (max-width: 1024px) {
-  .ed-cover-grid {
+@media (max-width: 900px) {
+  .ref-book-spread {
     grid-template-columns: 1fr;
-    gap: 1.75rem;
+    gap: 1.5rem;
   }
 
-  .ed-cover-copy {
-    align-items: flex-start;
+  .ref-book-copy {
+    max-width: none;
   }
 
-  .ed-lookbook-grid,
-  .ed-studies-grid {
+  .ref-folio-trio {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .ed-contact-grid {
-    grid-template-columns: 1fr;
-    gap: 1.75rem;
   }
 }
 
-@media (max-width: 768px) {
-  .ed-ledger-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 680px) {
+  .ref-hero-img-btn img {
+    height: clamp(240px, 46vh, 380px);
   }
 
-  .ed-studies-grid {
+  .ref-folio-pair,
+  .ref-folio-trio {
     grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 1.5rem;
   }
 
-  .ed-contact-row {
+  .ref-folio-media--trio img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .ref-rate-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .ref-rate-right {
+    width: 100%;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .ref-contact-row {
     grid-template-columns: 1fr;
     gap: 1.15rem;
   }
-}
 
-@media (max-width: 600px) {
-  .ed-opening-actions {
+  .ref-statement-links {
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .ref-link-action {
     width: 100%;
-  }
-
-  .ed-opening-actions .ed-btn {
-    flex: 1 1 100%;
-  }
-
-  .ed-lookbook-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
-  }
-
-  .ed-plate-meta {
-    display: none;
   }
 
   .ed-lightbox-stage {
@@ -763,11 +834,5 @@
   .ed-lightbox-nav {
     width: 34px;
     height: 34px;
-  }
-}
-
-@media (max-width: 400px) {
-  .ed-lookbook-grid {
-    grid-template-columns: 1fr;
   }
 }

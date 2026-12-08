@@ -10,7 +10,7 @@ import { useContent } from '../context/ContentContext';
 import { pickLocalized } from '../lib/cms';
 import './Photography.css';
 
-const PRICING_CATEGORIES = ['all', 'editorial', 'events', 'product', 'weddings'];
+const PRICING_CATEGORIES = ['editorial', 'events', 'product', 'weddings', 'all'];
 const PRICING_SUBFILTERS = ['all', 'package', 'addon'];
 
 const Photography = () => {
@@ -48,18 +48,46 @@ const Photography = () => {
     return ids.size || frames.length;
   }, [getSectionWorks, frames.length]);
 
-  const diptychs = useMemo(() => {
-    return copy.diptychs.map((spread, idx) => ({
-      ...spread,
+  // Combine editorial diptychs + weddings house into a single Jose Villa "The Book"-style tabbed 50/50 feature
+  const chapters = useMemo(() => {
+    const editorialChapters = (copy.diptychs || []).map((spread, idx) => ({
+      id: spread.id,
+      tabLabel: spread.eyebrow,
+      eyebrow: spread.eyebrow,
+      heading: spread.heading,
+      body: spread.body,
+      noteTitle: spread.noteTitle,
+      noteBody: spread.noteBody,
       src: frames[idx]?.src || spread.src,
+      ctaTo: null,
+      ctaLabel: null,
     }));
-  }, [copy.diptychs, frames]);
 
-  const leadFrame = frames[0] || null;
-  const lookbookFrames = frames.slice(1, 7);
+    return [
+      ...editorialChapters,
+      {
+        id: 'weddings-house',
+        tabLabel: copy.weddingsBridgeTitle,
+        eyebrow: copy.weddingsBridgeKicker,
+        heading: copy.weddingsBridgeTitle,
+        body: copy.weddingsBridgeDesc,
+        noteTitle: copy.disciplinesLabel,
+        noteBody: (copy.services || []).join(' · '),
+        src: frames[frames.length - 1]?.src || '/gallery5.jpg',
+        ctaTo: '/weddings',
+        ctaLabel: copy.weddingsBridgeCta,
+      },
+    ];
+  }, [copy.diptychs, copy.weddingsBridgeTitle, copy.weddingsBridgeKicker, copy.weddingsBridgeDesc, copy.weddingsBridgeCta, copy.disciplinesLabel, copy.services, frames]);
 
+  const heroPlates = useMemo(() => frames.slice(0, 5), [frames]);
+  const featuredTopPair = useMemo(() => frames.slice(1, 3), [frames]);
+  const featuredBottomTrio = useMemo(() => frames.slice(3, 6), [frames]);
+
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [activeChapterId, setActiveChapterId] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
-  const [pricingCategory, setPricingCategory] = useState('all');
+  const [pricingCategory, setPricingCategory] = useState('editorial');
   const [pricingKind, setPricingKind] = useState('all');
   const [tierModalId, setTierModalId] = useState(null);
   const [formData, setFormData] = useState(() => ({
@@ -69,7 +97,12 @@ const Photography = () => {
   }));
   const [formStatus, setFormStatus] = useState('idle');
 
+  const safeHeroIndex = heroPlates.length ? heroIndex % heroPlates.length : 0;
+  const activeHeroPlate = heroPlates[safeHeroIndex] || null;
+  const activeChapter =
+    chapters.find((c) => c.id === activeChapterId) || chapters[0] || null;
   const activeFrame = lightboxIndex != null ? frames[lightboxIndex] : null;
+
   const pricing = copy.pricing;
   const allTiers = useMemo(() => pricing?.tiers || [], [pricing]);
 
@@ -118,6 +151,11 @@ const Photography = () => {
   }, [location.hash, location.state]);
 
   const frameCount = frames.length;
+
+  const stepHero = (delta) => {
+    if (!heroPlates.length) return;
+    setHeroIndex((prev) => (prev + delta + heroPlates.length) % heroPlates.length);
+  };
 
   const stepLightbox = (delta) => {
     setLightboxIndex((prev) => {
@@ -203,128 +241,252 @@ const Photography = () => {
       <EditorialPhotoHeader />
 
       <main className="ed-main">
-        {/* Editorial Split Cover: Opening Statement + Flagship Plate in One Viewport */}
-        <section className="ed-opening">
-          <div className="ed-container">
-            <div className="ed-cover-grid">
-              <div className="ed-cover-copy">
-                <p className="ed-kicker">{heroTitle}</p>
-                <h1 className="ed-display-title">{heroSubtitle}</h1>
-                <p className="ed-lead-prose">{heroInfo}</p>
+        {/* 1. Image-First Hero Showcase (Corbin Gurkin / Erich McVey / Benj Haisch pattern) */}
+        {activeHeroPlate && (
+          <section className="ref-hero" aria-label={heroTitle}>
+            <div className="ref-hero-frame">
+              <button
+                type="button"
+                className="ed-plate-trigger ref-hero-img-btn"
+                onClick={() => openLightboxBySrc(activeHeroPlate.src)}
+                aria-label={activeHeroPlate.title}
+              >
+                <img
+                  src={activeHeroPlate.src}
+                  alt={activeHeroPlate.title}
+                  decoding="async"
+                />
+              </button>
 
-                <div className="ed-opening-actions">
+              <div className="ref-hero-bar">
+                <span className="ref-hero-caption">
+                  <em>{activeHeroPlate.title}</em> — {activeHeroPlate.tag}
+                </span>
+                <div className="ref-hero-pager">
                   <button
                     type="button"
-                    className="ed-btn ed-btn--ink"
-                    onClick={scrollToContact}
+                    className="ref-pager-btn"
+                    onClick={() => stepHero(-1)}
+                    aria-label={copy.prevFrame}
                   >
-                    {quickBar?.contactCta || 'Contact Us'}
+                    <ArrowLeft size={14} strokeWidth={1.3} />
                   </button>
-
-                  <Link to="/photography/gallery" className="ed-btn ed-btn--line">
-                    <ImageIcon size={14} strokeWidth={1.6} aria-hidden="true" />
-                    <span>
-                      {quickBar?.galleryCta || 'View Full Gallery'} ({String(allGalleryCount).padStart(2, '0')})
-                    </span>
-                  </Link>
+                  <span className="ref-pager-count">
+                    {String(safeHeroIndex + 1).padStart(2, '0')} / {String(heroPlates.length).padStart(2, '0')}
+                  </span>
+                  <button
+                    type="button"
+                    className="ref-pager-btn"
+                    onClick={() => stepHero(1)}
+                    aria-label={copy.nextFrame}
+                  >
+                    <ArrowRight size={14} strokeWidth={1.3} />
+                  </button>
                 </div>
               </div>
-
-              {leadFrame && (
-                <figure className="ed-flagship-plate">
-                  <button
-                    type="button"
-                    className="ed-plate-trigger"
-                    onClick={() => setLightboxIndex(0)}
-                    aria-label={leadFrame.title}
-                  >
-                    <img src={leadFrame.src} alt={leadFrame.title} decoding="async" />
-                  </button>
-                  <figcaption className="ed-plate-caption">
-                    <span className="ed-plate-num">01</span>
-                    <span className="ed-plate-title">{leadFrame.title}</span>
-                    <span className="ed-plate-meta">
-                      {leadFrame.tag} · {leadFrame.meta}
-                    </span>
-                  </figcaption>
-                </figure>
-              )}
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-        {/* I. Selected Works (Compact 3-Column Editorial Contact Wall) */}
-        <section id="gallery" className="ed-section ed-section--ruled">
-          <div className="ed-container">
-            <div className="ed-section-head">
-              <div className="ed-section-title-group">
-                <span className="ed-roman">I.</span>
-                <div>
-                  <span className="ed-kicker">{copy.contactSheetLabel}</span>
-                  <h2 className="ed-section-title">{copy.contactSheetHeading}</h2>
-                </div>
-              </div>
+        {/* 2. Centered Poetic Statement + Quiet Inline Links (Directly beneath Hero Image) */}
+        <section className="ref-statement">
+          <div className="ed-container ed-container--narrow">
+            <p className="ed-kicker">{heroTitle}</p>
+            <h1 className="ref-statement-heading">{heroSubtitle}</h1>
+            <p className="ref-statement-body">{heroInfo}</p>
 
-              <Link to="/photography/gallery" className="ed-inline-link">
-                <ImageIcon size={14} strokeWidth={1.6} aria-hidden="true" />
+            <div className="ref-statement-links">
+              <button
+                type="button"
+                className="ref-link-action ref-link-action--solid"
+                onClick={scrollToContact}
+              >
+                {quickBar?.contactCta || 'Contact Us'}
+              </button>
+              <Link to="/photography/gallery" className="ref-link-action">
+                <ImageIcon size={13} strokeWidth={1.5} aria-hidden="true" />
                 <span>
                   {quickBar?.seeFullGallery || 'See Full Gallery'} ({String(allGalleryCount).padStart(2, '0')})
                 </span>
               </Link>
             </div>
+          </div>
+        </section>
 
-            <div className="ed-lookbook-grid">
-              {lookbookFrames.map((frame, idx) => {
-                const plateIndex = idx + 1;
-                return (
-                  <figure key={frame.id} className="ed-lookbook-item">
+        {/* 3. Borderless Selected Works Gallery (2-Up Diptych + 3-Up Folio, before Pricing) */}
+        <section id="gallery" className="ref-section">
+          <div className="ed-container">
+            <div className="ref-section-head">
+              <div>
+                <p className="ed-kicker">{copy.contactSheetLabel}</p>
+                <h2 className="ref-section-title">{copy.contactSheetHeading}</h2>
+              </div>
+              <Link to="/photography/gallery" className="ref-underlined-link">
+                <ImageIcon size={13} strokeWidth={1.5} aria-hidden="true" />
+                <span>{quickBar?.seeFullGallery || 'See Full Gallery'}</span>
+              </Link>
+            </div>
+
+            {featuredTopPair.length > 0 && (
+              <div className="ref-folio-pair">
+                {featuredTopPair.map((frame) => (
+                  <figure key={frame.id} className="ref-folio-figure">
                     <button
                       type="button"
-                      className="ed-plate-trigger"
-                      onClick={() => setLightboxIndex(plateIndex)}
-                      aria-label={`${frame.title}. ${copy.contactSheetHint}`}
+                      className="ed-plate-trigger ref-folio-media ref-folio-media--pair"
+                      onClick={() => openLightboxBySrc(frame.src)}
+                      aria-label={frame.title}
                     >
-                      <img
-                        src={frame.src}
-                        alt={frame.title}
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      <img src={frame.src} alt={frame.title} loading="lazy" decoding="async" />
                     </button>
-                    <figcaption className="ed-plate-caption">
-                      <span className="ed-plate-num">
-                        {String(plateIndex + 1).padStart(2, '0')}
-                      </span>
-                      <span className="ed-plate-title">{frame.title}</span>
-                      <span className="ed-plate-meta">{frame.tag}</span>
+                    <figcaption className="ref-folio-caption">
+                      <span className="ref-folio-title">{frame.title}</span>
+                      <span className="ref-folio-tag">{frame.tag}</span>
                     </figcaption>
                   </figure>
-                );
-              })}
+                ))}
+              </div>
+            )}
+
+            {featuredBottomTrio.length > 0 && (
+              <div className="ref-folio-trio">
+                {featuredBottomTrio.map((frame) => (
+                  <figure key={frame.id} className="ref-folio-figure">
+                    <button
+                      type="button"
+                      className="ed-plate-trigger ref-folio-media ref-folio-media--trio"
+                      onClick={() => openLightboxBySrc(frame.src)}
+                      aria-label={frame.title}
+                    >
+                      <img src={frame.src} alt={frame.title} loading="lazy" decoding="async" />
+                    </button>
+                    <figcaption className="ref-folio-caption">
+                      <span className="ref-folio-title">{frame.title}</span>
+                      <span className="ref-folio-tag">{frame.tag}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+
+            <div className="ref-folio-foot">
+              <Link to="/photography/gallery" className="ref-underlined-link">
+                <ImageIcon size={13} strokeWidth={1.5} aria-hidden="true" />
+                <span>
+                  {quickBar?.galleryCta || 'View Full Gallery'} — {String(allGalleryCount).padStart(2, '0')}{' '}
+                  {quickBar?.framesUnit || 'frames'}
+                </span>
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* II. Rates & Commission Index (Compact 2-Column Printed Rate Grid) */}
-        {pricing && (
-          <section id="pricing" className="ed-section ed-section--ruled">
+        {/* 4. Jose Villa "The Book"-Inspired Single 50/50 Editorial Feature Spread */}
+        {activeChapter && (
+          <section id="services" className="ref-section ref-section--paper">
             <div className="ed-container">
-              <div className="ed-section-head">
-                <div className="ed-section-title-group">
-                  <span className="ed-roman">II.</span>
-                  <div>
-                    <span className="ed-kicker">{pricing.kicker}</span>
-                    <h2 className="ed-section-title">{pricing.heading}</h2>
+              <div className="ref-book-tabs" role="tablist" aria-label={copy.disciplinesLabel}>
+                {chapters.map((chapter, idx) => {
+                  const isActive = chapter.id === activeChapter.id;
+                  return (
+                    <button
+                      key={chapter.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`ref-book-tab ${isActive ? 'is-active' : ''}`}
+                      onClick={() => setActiveChapterId(chapter.id)}
+                    >
+                      <span className="ref-book-num">{String(idx + 1).padStart(2, '0')}</span>
+                      <span>{chapter.tabLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="ref-book-spread">
+                <button
+                  type="button"
+                  className="ed-plate-trigger ref-book-media"
+                  onClick={() => openLightboxBySrc(activeChapter.src)}
+                  aria-label={activeChapter.heading}
+                >
+                  <img
+                    src={activeChapter.src}
+                    alt={activeChapter.heading}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+
+                <div className="ref-book-copy">
+                  <p className="ed-kicker">{activeChapter.eyebrow}</p>
+                  <h2 className="ref-book-heading">{activeChapter.heading}</h2>
+                  <p className="ref-book-prose">{activeChapter.body}</p>
+
+                  <div className="ref-book-note">
+                    <span className="ed-kicker">{activeChapter.noteTitle}</span>
+                    <p>{activeChapter.noteBody}</p>
                   </div>
+
+                  <div className="ref-book-actions">
+                    {activeChapter.ctaTo ? (
+                      <Link to={activeChapter.ctaTo} className="ref-underlined-link">
+                        {activeChapter.ctaLabel}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        className="ref-underlined-link ref-underlined-link--btn"
+                        onClick={scrollToContact}
+                      >
+                        {quickBar?.contactCta || 'Contact Us'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 5. Open Hairline Investment & Packages Index (No Boxy Cards) */}
+        {pricing && (
+          <section id="pricing" className="ref-section">
+            <div className="ed-container ref-rates-container">
+              <div className="ref-rates-head">
+                <p className="ed-kicker">{pricing.kicker}</p>
+                <h2 className="ref-section-title">{pricing.heading}</h2>
+                <p className="ref-rates-sub">{pricing.subtitle}</p>
+              </div>
+
+              <div className="ref-rates-nav">
+                <div className="ref-rates-tabs" role="tablist" aria-label={pricing.heading}>
+                  {PRICING_CATEGORIES.map((key) => {
+                    const isActive = pricingCategory === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        className={`ref-rate-tab ${isActive ? 'is-active' : ''}`}
+                        onClick={() => handleCategoryChange(key)}
+                      >
+                        <span>{pricing.categories[key]}</span>
+                        <small>{String(categoryCounts[key] || 0).padStart(2, '0')}</small>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {availableSubFilters.length > 1 && (
-                  <div className="ed-ledger-subtabs" role="group" aria-label={pricing.colService}>
+                  <div className="ref-rates-subtabs" role="group" aria-label={pricing.colService}>
                     {availableSubFilters.map((subKey) => (
                       <button
                         key={subKey}
                         type="button"
-                        className={`ed-subtab-btn ${pricingKind === subKey ? 'is-active' : ''}`}
+                        className={`ref-rate-subtab ${pricingKind === subKey ? 'is-active' : ''}`}
                         aria-pressed={pricingKind === subKey}
                         onClick={() => setPricingKind(subKey)}
                       >
@@ -335,50 +497,23 @@ const Photography = () => {
                 )}
               </div>
 
-              <div className="ed-ledger-controls">
-                <div className="ed-ledger-tabs" role="tablist" aria-label={pricing.heading}>
-                  {PRICING_CATEGORIES.map((key) => {
-                    const isActive = pricingCategory === key;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        className={`ed-tab-btn ${isActive ? 'is-active' : ''}`}
-                        onClick={() => handleCategoryChange(key)}
-                      >
-                        <span>{pricing.categories[key]}</span>
-                        <span className="ed-tab-count">
-                          {String(categoryCounts[key] || 0).padStart(2, '0')}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="ed-ledger-grid">
+              <div className="ref-rates-list">
                 {filteredTiers.map((tier) => (
-                  <article key={tier.id} className="ed-ledger-card">
-                    <div className="ed-ledger-card-top">
-                      <span className="ed-ledger-kind">
-                        {pricing.categories[tier.category]} · {pricing.subFilters[tier.kind]}
-                      </span>
-                      <span className="ed-ledger-price-inline">
-                        <strong>{tier.price}</strong>
-                        <small>{tier.unit}</small>
+                  <div key={tier.id} className="ref-rate-row">
+                    <div className="ref-rate-info">
+                      <h3>{tier.title}</h3>
+                      <p>{tier.summary}</p>
+                      <span className="ref-rate-meta">
+                        {tier.coverage} · {tier.turnaround}
                       </span>
                     </div>
 
-                    <h3 className="ed-ledger-title">{tier.title}</h3>
-                    <p className="ed-ledger-summary">{tier.summary}</p>
-
-                    <div className="ed-ledger-card-foot">
-                      <span className="ed-ledger-meta-inline">
-                        {tier.coverage} · {tier.turnaround}
-                      </span>
-                      <div className="ed-ledger-actions">
+                    <div className="ref-rate-right">
+                      <div className="ref-rate-price">
+                        <span>{tier.price}</span>
+                        <small>{tier.unit}</small>
+                      </div>
+                      <div className="ref-rate-links">
                         <button
                           type="button"
                           className="ed-text-action"
@@ -395,148 +530,81 @@ const Photography = () => {
                         </button>
                       </div>
                     </div>
-                  </article>
+                  </div>
                 ))}
               </div>
             </div>
           </section>
         )}
 
-        {/* III. Disciplines, 3-Column Editorial Studies & Weddings House */}
-        <section id="services" className="ed-section ed-section--ruled">
-          <div className="ed-container">
-            <div className="ed-section-head ed-section-head--tight">
-              <div className="ed-section-title-group">
-                <span className="ed-roman">III.</span>
-                <div>
-                  <span className="ed-kicker">{copy.disciplinesLabel}</span>
-                  <h2 className="ed-section-title">{copy.servicesTitle}</h2>
-                </div>
-              </div>
+        {/* 6. Quiet Centered Editorial Inquiry (Jose Villa / Corbin Gurkin Contact Pattern) */}
+        <section id="contact" className="ref-section ref-section--ruled">
+          <div className="ed-container ref-contact-container">
+            <div className="ref-contact-head">
+              <p className="ed-kicker">{t.nav.contact}</p>
+              <h2 className="ref-section-title">{t.contact.heading}</h2>
+              <p className="ref-contact-sub">{t.contact.description}</p>
+              <p className="ref-contact-direct">
+                <a href={`mailto:${globalSettings.email}`}>{globalSettings.email}</a>
+                <span> · {globalSettings.phone}</span>
+              </p>
             </div>
 
-            <ul className="ed-disciplines-list">
-              {copy.services.map((service) => (
-                <li key={service}>{service}</li>
-              ))}
-            </ul>
-
-            <div className="ed-studies-grid">
-              {diptychs.map((spread) => (
-                <article key={spread.id} className="ed-study-card">
-                  <button
-                    type="button"
-                    className="ed-plate-trigger ed-study-media"
-                    onClick={() => openLightboxBySrc(spread.src)}
-                    aria-label={spread.heading}
-                  >
-                    <img src={spread.src} alt={spread.heading} loading="lazy" decoding="async" />
-                  </button>
-
-                  <div className="ed-study-body">
-                    <span className="ed-kicker">{spread.eyebrow}</span>
-                    <h3 className="ed-study-title">{spread.heading}</h3>
-                    <p className="ed-study-prose">{spread.body}</p>
-                    <div className="ed-study-note">
-                      <span className="ed-note-label">{spread.noteTitle}</span>
-                      <span className="ed-note-text">{spread.noteBody}</span>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <div className="ed-weddings-band">
-              <div className="ed-weddings-copy">
-                <span className="ed-kicker">{copy.weddingsBridgeKicker}</span>
-                <h3>{copy.weddingsBridgeTitle}</h3>
-                <p>{copy.weddingsBridgeDesc}</p>
-              </div>
-              <Link to="/weddings" className="ed-btn ed-btn--line">
-                {copy.weddingsBridgeCta}
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* IV. Compact Editorial Inquiry Band */}
-        <section id="contact" className="ed-section ed-section--ruled">
-          <div className="ed-container">
-            <div className="ed-contact-grid">
-              <div className="ed-contact-copy">
-                <div className="ed-section-title-group">
-                  <span className="ed-roman">IV.</span>
-                  <div>
-                    <span className="ed-kicker">{t.nav.contact}</span>
-                    <h2 className="ed-section-title">{t.contact.heading}</h2>
-                  </div>
-                </div>
-                <p className="ed-section-sub">{t.contact.description}</p>
-                <div className="ed-contact-direct">
-                  <a href={`mailto:${globalSettings.email}`}>{globalSettings.email}</a>
-                  <span>
-                    {globalSettings.phone} · {globalSettings.location || t.footer.location}
-                  </span>
-                </div>
-              </div>
-
-              <form className="ed-contact-form" onSubmit={handleFormSubmit}>
-                <div className="ed-contact-row">
-                  <div className="ed-field">
-                    <label htmlFor="ed-name">{t.contact.nameLabel}</label>
-                    <input
-                      id="ed-name"
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                      placeholder={t.contact.namePlaceholder}
-                    />
-                  </div>
-
-                  <div className="ed-field">
-                    <label htmlFor="ed-email">{t.contact.emailLabel}</label>
-                    <input
-                      id="ed-email"
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                      placeholder={t.contact.emailPlaceholder}
-                    />
-                  </div>
-                </div>
-
+            <form className="ref-contact-form" onSubmit={handleFormSubmit}>
+              <div className="ref-contact-row">
                 <div className="ed-field">
-                  <label htmlFor="ed-message">{t.contact.detailsLabel}</label>
-                  <textarea
-                    id="ed-message"
-                    rows="3"
+                  <label htmlFor="ed-name">{t.contact.nameLabel}</label>
+                  <input
+                    id="ed-name"
+                    type="text"
                     required
-                    value={formData.message}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, message: e.target.value }))}
-                    placeholder={t.contact.detailsPlaceholder}
+                    value={formData.name}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                    placeholder={t.contact.namePlaceholder}
                   />
                 </div>
 
-                <div className="ed-contact-submit-row">
-                  <button
-                    type="submit"
-                    className="ed-btn ed-btn--ink"
-                    disabled={formStatus === 'loading'}
-                  >
-                    {formStatus === 'loading' ? t.contact.sending : t.contact.submit}
-                  </button>
-
-                  {formStatus === 'success' && (
-                    <p className="ed-form-msg is-ok">{t.contact.successMsg}</p>
-                  )}
-                  {formStatus === 'error' && (
-                    <p className="ed-form-msg is-err">{t.contact.errorMsg}</p>
-                  )}
+                <div className="ed-field">
+                  <label htmlFor="ed-email">{t.contact.emailLabel}</label>
+                  <input
+                    id="ed-email"
+                    type="email"
+                    required
+                    value={formData.email}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                    placeholder={t.contact.emailPlaceholder}
+                  />
                 </div>
-              </form>
-            </div>
+              </div>
+
+              <div className="ed-field">
+                <label htmlFor="ed-message">{t.contact.detailsLabel}</label>
+                <textarea
+                  id="ed-message"
+                  rows="3"
+                  required
+                  value={formData.message}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, message: e.target.value }))}
+                  placeholder={t.contact.detailsPlaceholder}
+                />
+              </div>
+
+              <div className="ref-contact-foot">
+                <button
+                  type="submit"
+                  className="ed-btn ed-btn--ink"
+                  disabled={formStatus === 'loading'}
+                >
+                  {formStatus === 'loading' ? t.contact.sending : t.contact.submit}
+                </button>
+                {formStatus === 'success' && (
+                  <p className="ed-form-msg is-ok">{t.contact.successMsg}</p>
+                )}
+                {formStatus === 'error' && (
+                  <p className="ed-form-msg is-err">{t.contact.errorMsg}</p>
+                )}
+              </div>
+            </form>
           </div>
         </section>
       </main>
@@ -607,7 +675,7 @@ const Photography = () => {
         </div>
       )}
 
-      {/* Pure White Museum Lightbox (Zero Animation) */}
+      {/* Pure White Museum Lightbox */}
       {activeFrame && (
         <div
           className="ed-lightbox"

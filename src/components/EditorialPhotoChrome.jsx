@@ -21,36 +21,42 @@ export const EditorialPhotoHeader = () => {
     };
   }, []);
 
+  const navLinks = [
+    isGallery
+      ? { to: '/photography#gallery', label: t.nav.frames }
+      : { href: '#gallery', label: t.nav.frames },
+    { to: '/photography/gallery', label: t.nav.gallery, active: isGallery },
+    isGallery
+      ? { to: '/photography#pricing', label: t.nav.packages }
+      : { href: '#pricing', label: t.nav.packages },
+    isGallery
+      ? { to: '/photography#services', label: t.nav.disciplines }
+      : { href: '#services', label: t.nav.disciplines },
+    isGallery
+      ? { to: '/photography#contact', label: t.nav.contact }
+      : { href: '#contact', label: t.nav.contact },
+  ];
+
+  const renderLink = (item) =>
+    item.to ? (
+      <Link
+        key={item.label}
+        to={item.to}
+        className={`ed-nav-link ${item.active ? 'is-active' : ''}`}
+      >
+        {item.label}
+      </Link>
+    ) : (
+      <a key={item.label} href={item.href} className="ed-nav-link">
+        {item.label}
+      </a>
+    );
+
   return (
     <header className="ed-header">
       <div className="ed-header-inner">
         <nav className="ed-nav ed-nav--left" aria-label="Primary photography navigation">
-          {isGallery ? (
-            <Link to="/photography#gallery" className="ed-nav-link">
-              {t.nav.frames}
-            </Link>
-          ) : (
-            <a href="#gallery" className="ed-nav-link">
-              {t.nav.frames}
-            </a>
-          )}
-
-          <Link
-            to="/photography/gallery"
-            className={`ed-nav-link ${isGallery ? 'is-active' : ''}`}
-          >
-            {t.nav.gallery}
-          </Link>
-
-          {isGallery ? (
-            <Link to="/photography#pricing" className="ed-nav-link">
-              {t.nav.packages}
-            </Link>
-          ) : (
-            <a href="#pricing" className="ed-nav-link">
-              {t.nav.packages}
-            </a>
-          )}
+          {navLinks.slice(0, 3).map(renderLink)}
         </nav>
 
         <Link to="/photography" className="ed-wordmark" aria-label="Efecto Photography">
@@ -58,26 +64,10 @@ export const EditorialPhotoHeader = () => {
           <span className="ed-wordmark-sub">PHOTOGRAPHY</span>
         </Link>
 
-        <nav className="ed-nav ed-nav--right" aria-label="Secondary photography navigation">
-          {isGallery ? (
-            <Link to="/photography#services" className="ed-nav-link">
-              {t.nav.disciplines}
-            </Link>
-          ) : (
-            <a href="#services" className="ed-nav-link">
-              {t.nav.disciplines}
-            </a>
-          )}
-
-          {isGallery ? (
-            <Link to="/photography#contact" className="ed-nav-link">
-              {t.nav.contact}
-            </Link>
-          ) : (
-            <a href="#contact" className="ed-nav-link">
-              {t.nav.contact}
-            </a>
-          )}
+        <div className="ed-header-right">
+          <nav className="ed-nav ed-nav--right" aria-label="Secondary photography navigation">
+            {navLinks.slice(3).map(renderLink)}
+          </nav>
 
           <span className="ed-nav-divider" aria-hidden="true" />
 
@@ -94,8 +84,13 @@ export const EditorialPhotoHeader = () => {
               </button>
             ))}
           </div>
-        </nav>
+        </div>
       </div>
+
+      {/* Single-row compact horizontal nav strip for tablet/mobile */}
+      <nav className="ed-mobile-nav" aria-label="Mobile photography navigation">
+        {navLinks.map(renderLink)}
+      </nav>
     </header>
   );
 };
@@ -116,17 +111,20 @@ export const EditorialPhotoFooter = () => {
           <a href={`mailto:${globalSettings.email}`} className="ed-footer-link">
             {globalSettings.email}
           </a>
-          <span className="ed-footer-meta">{globalSettings.phone}</span>
-          <span className="ed-footer-meta">{globalSettings.location || t.footer.location}</span>
+          <span className="ed-footer-meta">
+            {globalSettings.phone} · {globalSettings.location || t.footer.location}
+          </span>
         </div>
 
         <div className="ed-footer-col ed-footer-col--right">
-          <Link to="/" className="ed-footer-link">
-            ← Efecto Agency
-          </Link>
-          <Link to="/weddings" className="ed-footer-link">
-            {t.photography.weddingsBridgeTitle}
-          </Link>
+          <div className="ed-footer-inline-links">
+            <Link to="/" className="ed-footer-link">
+              ← Efecto Agency
+            </Link>
+            <Link to="/weddings" className="ed-footer-link">
+              {t.photography.weddingsBridgeTitle}
+            </Link>
+          </div>
           <span className="ed-footer-copy">{t.footer.copyright}</span>
         </div>
       </div>

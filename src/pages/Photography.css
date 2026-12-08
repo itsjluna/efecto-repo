@@ -476,6 +476,7 @@
 .ref-rates-list {
   display: flex;
   flex-direction: column;
+  border-top: 1px solid #191817;
 }
 
 .ref-rate-row {
@@ -483,8 +484,33 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 1.25rem 0;
+  padding: 1.35rem 0;
   border-bottom: 1px solid var(--ed-rule);
+}
+
+.ref-rate-left {
+  display: flex;
+  align-items: baseline;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.ref-rate-num {
+  font-family: var(--ed-font-wordmark);
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  color: var(--ed-ink-muted);
+  flex-shrink: 0;
+}
+
+.ref-rate-cat {
+  display: block;
+  font-family: var(--ed-font-sans);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ed-ink-muted);
+  margin-bottom: 0.2rem;
 }
 
 .ref-rate-info {

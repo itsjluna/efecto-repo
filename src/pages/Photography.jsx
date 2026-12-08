@@ -10,9 +10,6 @@ import { useContent } from '../context/ContentContext';
 import { pickLocalized } from '../lib/cms';
 import './Photography.css';
 
-const PRICING_CATEGORIES = ['editorial', 'events', 'product', 'weddings', 'all'];
-const PRICING_SUBFILTERS = ['all', 'package', 'addon'];
-
 const Photography = () => {
   const { lang, t } = useLanguage();
   const location = useLocation();
@@ -87,8 +84,6 @@ const Photography = () => {
   const [heroIndex, setHeroIndex] = useState(0);
   const [activeChapterId, setActiveChapterId] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
-  const [pricingCategory, setPricingCategory] = useState('editorial');
-  const [pricingKind, setPricingKind] = useState('all');
   const [tierModalId, setTierModalId] = useState(null);
   const [formData, setFormData] = useState(() => ({
     name: '',
@@ -104,32 +99,7 @@ const Photography = () => {
   const activeFrame = lightboxIndex != null ? frames[lightboxIndex] : null;
 
   const pricing = copy.pricing;
-  const allTiers = useMemo(() => pricing?.tiers || [], [pricing]);
-
-  const categoryCounts = useMemo(() => {
-    const counts = { all: allTiers.length };
-    allTiers.forEach((tier) => {
-      counts[tier.category] = (counts[tier.category] || 0) + 1;
-    });
-    return counts;
-  }, [allTiers]);
-
-  const categoryTiers = useMemo(() => {
-    if (pricingCategory === 'all') return allTiers;
-    return allTiers.filter((tier) => tier.category === pricingCategory);
-  }, [allTiers, pricingCategory]);
-
-  const availableSubFilters = useMemo(() => {
-    return PRICING_SUBFILTERS.filter((subKey) => {
-      if (subKey === 'all') return true;
-      return categoryTiers.some((tier) => tier.kind === subKey);
-    });
-  }, [categoryTiers]);
-
-  const filteredTiers = useMemo(() => {
-    if (pricingKind === 'all') return categoryTiers;
-    return categoryTiers.filter((tier) => tier.kind === pricingKind);
-  }, [categoryTiers, pricingKind]);
+  const allTiers = useMemo(() => (pricing?.tiers || []).slice(0, 4), [pricing]);
 
   const modalTier = useMemo(() => {
     if (!tierModalId) return null;
@@ -192,11 +162,6 @@ const Photography = () => {
   const openLightboxBySrc = (src) => {
     const idx = frames.findIndex((f) => f.src === src);
     setLightboxIndex(idx >= 0 ? idx : 0);
-  };
-
-  const handleCategoryChange = (nextCat) => {
-    setPricingCategory(nextCat);
-    setPricingKind('all');
   };
 
   const handlePricingInquire = (tier) => {
@@ -450,8 +415,8 @@ const Photography = () => {
           </section>
         )}
 
-        {/* 5. Open Hairline Investment & Packages Index (No Boxy Cards) */}
-        {pricing && (
+        {/* 5. Open Hairline Investment & Packages Index (4 Flagship Packages) */}
+        {pricing && allTiers.length > 0 && (
           <section id="pricing" className="ref-section">
             <div className="ed-container ref-rates-container">
               <div className="ref-rates-head">
@@ -460,52 +425,19 @@ const Photography = () => {
                 <p className="ref-rates-sub">{pricing.subtitle}</p>
               </div>
 
-              <div className="ref-rates-nav">
-                <div className="ref-rates-tabs" role="tablist" aria-label={pricing.heading}>
-                  {PRICING_CATEGORIES.map((key) => {
-                    const isActive = pricingCategory === key;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        className={`ref-rate-tab ${isActive ? 'is-active' : ''}`}
-                        onClick={() => handleCategoryChange(key)}
-                      >
-                        <span>{pricing.categories[key]}</span>
-                        <small>{String(categoryCounts[key] || 0).padStart(2, '0')}</small>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {availableSubFilters.length > 1 && (
-                  <div className="ref-rates-subtabs" role="group" aria-label={pricing.colService}>
-                    {availableSubFilters.map((subKey) => (
-                      <button
-                        key={subKey}
-                        type="button"
-                        className={`ref-rate-subtab ${pricingKind === subKey ? 'is-active' : ''}`}
-                        aria-pressed={pricingKind === subKey}
-                        onClick={() => setPricingKind(subKey)}
-                      >
-                        {pricing.subFilters[subKey]}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
               <div className="ref-rates-list">
-                {filteredTiers.map((tier) => (
+                {allTiers.map((tier, idx) => (
                   <div key={tier.id} className="ref-rate-row">
-                    <div className="ref-rate-info">
-                      <h3>{tier.title}</h3>
-                      <p>{tier.summary}</p>
-                      <span className="ref-rate-meta">
-                        {tier.coverage} · {tier.turnaround}
-                      </span>
+                    <div className="ref-rate-left">
+                      <span className="ref-rate-num">{String(idx + 1).padStart(2, '0')}</span>
+                      <div className="ref-rate-info">
+                        <span className="ref-rate-cat">{pricing.categories[tier.category]}</span>
+                        <h3>{tier.title}</h3>
+                        <p>{tier.summary}</p>
+                        <span className="ref-rate-meta">
+                          {tier.coverage} · {tier.turnaround}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="ref-rate-right">

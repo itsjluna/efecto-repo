@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpDown,
-  ArrowUpRight,
   BookOpen,
   Check,
   Columns3,
@@ -15,26 +14,26 @@ import {
   Image as ImageIcon,
   Info,
   Link2,
-  Maximize2,
   Pause,
   Play,
   RotateCcw,
   Search,
-  Send,
   Trash2,
   X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import Footer from '../components/Footer';
+import {
+  EditorialPhotoFooter,
+  EditorialPhotoHeader,
+} from '../components/EditorialPhotoChrome';
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { pickLocalized } from '../lib/cms';
-import { useAudio } from '../components/AudioProvider';
 import './PhotographyGallery.css';
 
 const STORAGE_KEY = 'efecto_gallery_selects_v1';
-const SLIDESHOW_MS = 4600;
+const SLIDESHOW_MS = 4800;
 
 const VIEW_MODES = [
   { key: 'masonry', Icon: Columns3, labelKey: 'layoutMasonry' },
@@ -58,34 +57,15 @@ function loadSavedSelects() {
   }
 }
 
-function ProgressiveFrameImg({ src, alt }) {
-  const [loaded, setLoaded] = useState(false);
-  return (
-    <div className={`fg-img-wrap ${loaded ? 'is-loaded' : ''}`}>
-      {!loaded && <div className="fg-img-shimmer" aria-hidden="true" />}
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        onLoad={() => setLoaded(true)}
-        onError={() => setLoaded(true)}
-      />
-    </div>
-  );
-}
-
 const PhotographyGallery = () => {
   const { lang, t } = useLanguage();
   const { getSectionWorks } = useContent();
-  const { playHoverChime, playClickPulse, playSuccessTrill } = useAudio();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const photoCopy = t.photography;
   const gCopy = photoCopy.fullGallery;
 
-  // Merge CMS photography + weddings works (deduplicated) with localized fallback
   const allFrames = useMemo(() => {
     const photoWorks = getSectionWorks('photography');
     const weddingWorks = getSectionWorks('weddings');
@@ -133,7 +113,6 @@ const PhotographyGallery = () => {
     return merged;
   }, [getSectionWorks, lang, photoCopy.frames]);
 
-  // URL-synced view, collection, scene/tag, search, sort & deep-linked frame
   const initialView = VIEW_MODES.some((m) => m.key === searchParams.get('view'))
     ? searchParams.get('view')
     : 'masonry';
@@ -147,7 +126,6 @@ const PhotographyGallery = () => {
     SORT_MODES.includes(searchParams.get('sort')) ? searchParams.get('sort') : 'curated'
   );
 
-  // Persisted proofing favorites & frame notes
   const [savedState, setSavedState] = useState(loadSavedSelects);
   const favorites = savedState.favorites;
   const frameNotes = savedState.notes;
@@ -160,7 +138,6 @@ const PhotographyGallery = () => {
     }
   }, [savedState]);
 
-  // Lightbox, zoom, slideshow, HUD, scroll-to-top, and Selection Drawer state
   const [lightboxId, setLightboxId] = useState(() => searchParams.get('frame') || null);
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
@@ -175,18 +152,14 @@ const PhotographyGallery = () => {
 
   const scrubberRef = useRef(null);
   const touchStartRef = useRef(null);
-  const stageTopRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      setShowTopBtn(window.scrollY > 420);
-    };
+    const onScroll = () => setShowTopBtn(window.scrollY > 460);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Helper to update URL query params cleanly
   const syncParams = useCallback(
     (updates) => {
       setSearchParams(
@@ -207,7 +180,6 @@ const PhotographyGallery = () => {
     [setSearchParams]
   );
 
-  // Tier 1: Primary Collection Tabs
   const collectionTabs = useMemo(() => {
     const photoCount = allFrames.filter((f) => f.collection === 'photography').length;
     const weddingCount = allFrames.filter((f) => f.collection === 'weddings').length;
@@ -233,7 +205,6 @@ const PhotographyGallery = () => {
     return tabs;
   }, [allFrames, favorites.length, gCopy.allFilter, gCopy.favoritesFilter, photoCopy.pricing?.categories]);
 
-  // Frames filtered by Collection first (so Scene chips scope cleanly like Pic-Time)
   const collectionFrames = useMemo(() => {
     if (activeCollection === 'all') return allFrames;
     if (activeCollection === 'favorites') {
@@ -243,18 +214,14 @@ const PhotographyGallery = () => {
     return allFrames.filter((f) => f.collection === activeCollection);
   }, [activeCollection, allFrames, favorites]);
 
-  // Tier 2: Contextual Scene / Tag Chips scoped to the active collection
   const sceneOptions = useMemo(() => {
     const map = new Map();
     collectionFrames.forEach((f) => {
       const label = (f.tag || '').trim();
       const key = label.toUpperCase();
       if (!key) return;
-      if (!map.has(key)) {
-        map.set(key, { key, label, count: 1 });
-      } else {
-        map.get(key).count += 1;
-      }
+      if (!map.has(key)) map.set(key, { key, label, count: 1 });
+      else map.get(key).count += 1;
     });
     return [
       { key: 'all', label: gCopy.allScenes || 'All Scenes', count: collectionFrames.length },
@@ -262,7 +229,6 @@ const PhotographyGallery = () => {
     ];
   }, [collectionFrames, gCopy.allScenes]);
 
-  // Apply Scene filter, Search query, and Sort order
   const visibleFrames = useMemo(() => {
     let list = collectionFrames;
 
@@ -299,7 +265,6 @@ const PhotographyGallery = () => {
     searchQuery.trim() !== '' ||
     sortBy !== 'curated';
 
-  // Resolve lightbox frame from visibleFrames, falling back to allFrames if deep-linked
   const lightboxList = useMemo(() => {
     if (!lightboxId) return visibleFrames;
     const inVisible = visibleFrames.some((f) => f.id === lightboxId);
@@ -314,20 +279,17 @@ const PhotographyGallery = () => {
   const activeFrame = lightboxIndex >= 0 ? lightboxList[lightboxIndex] : null;
 
   const handleViewChange = (nextView) => {
-    playClickPulse();
     setViewMode(nextView);
     syncParams({ view: nextView });
   };
 
   const handleCollectionChange = (nextCol) => {
-    playClickPulse();
     setActiveCollection(nextCol);
     setActiveScene('all');
     syncParams({ collection: nextCol, scene: 'all' });
   };
 
   const handleSceneChange = (nextScene) => {
-    playClickPulse();
     setActiveScene(nextScene);
     syncParams({ scene: nextScene });
   };
@@ -338,7 +300,6 @@ const PhotographyGallery = () => {
   };
 
   const cycleSort = () => {
-    playClickPulse();
     const nextIdx = (SORT_MODES.indexOf(sortBy) + 1) % SORT_MODES.length;
     const nextSort = SORT_MODES[nextIdx];
     setSortBy(nextSort);
@@ -346,7 +307,6 @@ const PhotographyGallery = () => {
   };
 
   const resetAllFilters = () => {
-    playClickPulse();
     setActiveCollection('all');
     setActiveScene('all');
     setSearchQuery('');
@@ -354,20 +314,16 @@ const PhotographyGallery = () => {
     syncParams({ collection: 'all', scene: 'all', q: '', sort: 'curated' });
   };
 
-  const toggleFavorite = useCallback(
-    (frameId, e) => {
-      if (e) e.stopPropagation();
-      playClickPulse();
-      setSavedState((prev) => {
-        const exists = prev.favorites.includes(frameId);
-        const nextFavs = exists
-          ? prev.favorites.filter((id) => id !== frameId)
-          : [...prev.favorites, frameId];
-        return { ...prev, favorites: nextFavs };
-      });
-    },
-    [playClickPulse]
-  );
+  const toggleFavorite = useCallback((frameId, e) => {
+    if (e) e.stopPropagation();
+    setSavedState((prev) => {
+      const exists = prev.favorites.includes(frameId);
+      const nextFavs = exists
+        ? prev.favorites.filter((id) => id !== frameId)
+        : [...prev.favorites, frameId];
+      return { ...prev, favorites: nextFavs };
+    });
+  }, []);
 
   const updateFrameNote = (frameId, value) => {
     setSavedState((prev) => {
@@ -381,12 +337,10 @@ const PhotographyGallery = () => {
   };
 
   const clearAllFavorites = () => {
-    playClickPulse();
     setSavedState({ favorites: [], notes: {} });
   };
 
   const openLightbox = (frameId, startSlideshow = false) => {
-    playClickPulse();
     setIsZoomed(false);
     setLightboxId(frameId);
     setIsSlideshow(startSlideshow);
@@ -394,12 +348,11 @@ const PhotographyGallery = () => {
   };
 
   const closeLightbox = useCallback(() => {
-    playClickPulse();
     setIsSlideshow(false);
     setIsZoomed(false);
     setLightboxId(null);
     syncParams({ frame: '' });
-  }, [playClickPulse, syncParams]);
+  }, [syncParams]);
 
   const stepLightbox = useCallback(
     (delta) => {
@@ -417,25 +370,20 @@ const PhotographyGallery = () => {
     [lightboxList, syncParams]
   );
 
-  // Slideshow auto-advance
   useEffect(() => {
     if (!isSlideshow || !activeFrame) return;
-    const timer = setInterval(() => {
-      stepLightbox(1);
-    }, SLIDESHOW_MS);
+    const timer = setInterval(() => stepLightbox(1), SLIDESHOW_MS);
     return () => clearInterval(timer);
   }, [isSlideshow, activeFrame, stepLightbox]);
 
-  // Keep active thumbnail centered in lightbox filmstrip scrubber
   useEffect(() => {
     if (!activeFrame || !scrubberRef.current) return;
     const activeThumb = scrubberRef.current.querySelector('[data-active="true"]');
     if (activeThumb) {
-      activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      activeThumb.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
     }
   }, [activeFrame]);
 
-  // Body scroll lock + keyboard shortcuts for Lightbox & Selection Drawer
   useEffect(() => {
     if (!activeFrame && !drawerOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -453,23 +401,13 @@ const PhotographyGallery = () => {
 
       if (!activeFrame || isTyping) return;
 
-      if (event.key === 'ArrowRight') {
-        playClickPulse();
-        stepLightbox(1);
-      } else if (event.key === 'ArrowLeft') {
-        playClickPulse();
-        stepLightbox(-1);
-      } else if (event.key === 'f' || event.key === 'F') {
-        toggleFavorite(activeFrame.id);
-      } else if (event.key === 'z' || event.key === 'Z') {
-        playClickPulse();
-        setIsZoomed((z) => !z);
-      } else if (event.key === 'i' || event.key === 'I') {
-        playClickPulse();
-        setShowHud((h) => !h);
-      } else if (event.key === ' ') {
+      if (event.key === 'ArrowRight') stepLightbox(1);
+      else if (event.key === 'ArrowLeft') stepLightbox(-1);
+      else if (event.key === 'f' || event.key === 'F') toggleFavorite(activeFrame.id);
+      else if (event.key === 'z' || event.key === 'Z') setIsZoomed((z) => !z);
+      else if (event.key === 'i' || event.key === 'I') setShowHud((h) => !h);
+      else if (event.key === ' ') {
         event.preventDefault();
-        playClickPulse();
         setIsSlideshow((s) => !s);
       }
     };
@@ -479,7 +417,7 @@ const PhotographyGallery = () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [activeFrame, drawerOpen, closeLightbox, stepLightbox, toggleFavorite, playClickPulse]);
+  }, [activeFrame, drawerOpen, closeLightbox, stepLightbox, toggleFavorite]);
 
   const handleStageClick = (e) => {
     if (!isZoomed) {
@@ -488,7 +426,6 @@ const PhotographyGallery = () => {
       const y = ((e.clientY - rect.top) / rect.height) * 100;
       setZoomOrigin({ x, y });
     }
-    playClickPulse();
     setIsZoomed((z) => !z);
   };
 
@@ -511,14 +448,12 @@ const PhotographyGallery = () => {
     const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
     touchStartRef.current = null;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      playClickPulse();
       stepLightbox(dx < 0 ? 1 : -1);
     }
   };
 
   const handleCopyFrameLink = async () => {
     if (!activeFrame) return;
-    playClickPulse();
     try {
       const url = new URL(window.location.href);
       url.searchParams.set('frame', activeFrame.id);
@@ -526,12 +461,11 @@ const PhotographyGallery = () => {
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
-      // Clipboard fallback ignored
+      // Ignore clipboard errors
     }
   };
 
   const handleBookSimilar = (frame) => {
-    playClickPulse();
     setIsSlideshow(false);
     setLightboxId(null);
     const note = frameNotes[frame.id]?.trim();
@@ -550,13 +484,12 @@ const PhotographyGallery = () => {
 
   const handleCopySelection = async () => {
     if (!favoriteFrames.length) return;
-    playClickPulse();
     try {
       await navigator.clipboard.writeText(formatSelectionSummary());
       setCopiedList(true);
       setTimeout(() => setCopiedList(false), 2200);
     } catch {
-      // Clipboard fallback ignored
+      // Ignore clipboard errors
     }
   };
 
@@ -564,7 +497,6 @@ const PhotographyGallery = () => {
     e.preventDefault();
     if (!favoriteFrames.length || !clientForm.contact.trim()) return;
     setSendStatus('loading');
-    playClickPulse();
 
     try {
       const response = await fetch('/api/contact', {
@@ -580,23 +512,10 @@ const PhotographyGallery = () => {
       });
       if (!response.ok) throw new Error('Failed to send selection');
       setSendStatus('success');
-      playSuccessTrill();
       setClientForm({ name: '', contact: '' });
-      setTimeout(() => setSendStatus('idle'), 5000);
     } catch {
       setSendStatus('error');
-      setTimeout(() => setSendStatus('idle'), 5000);
     }
-  };
-
-  const startExhibitionSlideshow = () => {
-    if (!visibleFrames.length) return;
-    openLightbox(visibleFrames[0].id, true);
-  };
-
-  const scrollToTop = () => {
-    playClickPulse();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const sortLabelMap = {
@@ -606,312 +525,240 @@ const PhotographyGallery = () => {
   };
 
   return (
-    <>
-      <main className="fg-page">
-        {/* Cinematic Liquid Glass Exhibition Header */}
-        <section className="fg-hero">
-          <div className="container">
-            <div className="fg-hero-top">
-              <Link
-                to="/photography"
-                className="fg-back-pill"
-                onClick={playClickPulse}
-                onMouseEnter={playHoverChime}
-              >
-                <ArrowLeft size={15} strokeWidth={2.2} aria-hidden="true" />
+    <div className="ed-shell ed-gallery-page">
+      <EditorialPhotoHeader />
+
+      <main className="ed-main">
+        {/* Quiet Archival Exhibition Header */}
+        <section className="edg-header">
+          <div className="ed-container">
+            <div className="edg-header-top">
+              <Link to="/photography" className="edg-back-link">
+                <ArrowLeft size={14} strokeWidth={1.5} aria-hidden="true" />
                 <span>{gCopy.backToPhoto}</span>
               </Link>
 
-              <div className="fg-hero-actions">
+              <div className="edg-header-actions">
                 <button
                   type="button"
-                  className="fg-action-pill"
-                  onClick={startExhibitionSlideshow}
-                  onMouseEnter={playHoverChime}
+                  className="edg-action-btn"
+                  onClick={() => visibleFrames.length && openLightbox(visibleFrames[0].id, true)}
                   disabled={!visibleFrames.length}
                 >
-                  <Play size={14} strokeWidth={2.2} aria-hidden="true" />
+                  <Play size={12} strokeWidth={1.6} aria-hidden="true" />
                   <span>{gCopy.slideshowStart}</span>
                 </button>
 
                 <button
                   type="button"
-                  className={`fg-action-pill fg-action-pill--selects ${favorites.length > 0 ? 'has-items' : ''}`}
-                  onClick={() => {
-                    playClickPulse();
-                    setDrawerOpen(true);
-                  }}
-                  onMouseEnter={playHoverChime}
+                  className={`edg-action-btn ${favorites.length > 0 ? 'is-ink' : ''}`}
+                  onClick={() => setDrawerOpen(true)}
                 >
                   <Heart
-                    size={14}
-                    strokeWidth={2.2}
+                    size={12}
+                    strokeWidth={1.6}
                     fill={favorites.length > 0 ? 'currentColor' : 'none'}
                     aria-hidden="true"
                   />
-                  <span>{gCopy.favoritesBtn}</span>
-                  <span className="fg-count-chip">{String(favorites.length).padStart(2, '0')}</span>
+                  <span>
+                    {gCopy.favoritesBtn} ({String(favorites.length).padStart(2, '0')})
+                  </span>
                 </button>
               </div>
             </div>
 
-            <div className="fg-hero-copy">
-              <div className="fg-kicker-row">
-                <span className="fg-kicker">
-                  <ImageIcon size={13} strokeWidth={2.2} aria-hidden="true" />
-                  {gCopy.kicker}
-                </span>
-                <span className="fg-total-badge">
-                  {String(visibleFrames.length).padStart(2, '0')} / {String(allFrames.length).padStart(2, '0')}{' '}
+            <div className="edg-title-block">
+              <span className="ed-kicker edg-kicker">
+                <ImageIcon size={12} strokeWidth={1.5} aria-hidden="true" />
+                <span>{gCopy.kicker}</span>
+                <span className="edg-counter">
+                  — {String(visibleFrames.length).padStart(2, '0')} / {String(allFrames.length).padStart(2, '0')}{' '}
                   {gCopy.framesUnit}
                 </span>
-              </div>
-              <h1 className="fg-title">{gCopy.title}</h1>
-              <p className="fg-subtitle">{gCopy.subtitle}</p>
+              </span>
+              <h1 className="edg-title">{gCopy.title}</h1>
+              <p className="edg-subtitle">{gCopy.subtitle}</p>
             </div>
           </div>
         </section>
 
-        {/* Sticky 2-Tier Floating Liquid Glass Navigation & Filter Dock */}
-        <div className="fg-dock-wrap" ref={stageTopRef}>
-          <div className="container">
-            <div className="fg-dock-shell" role="region" aria-label={gCopy.title}>
-              {/* Tier 1: Collections, Live Search, Sort & Layout Switcher */}
-              <div className="fg-dock-primary">
-                <div className="fg-filter-strip" role="tablist" aria-label={gCopy.title}>
-                  {collectionTabs.map((tab) => {
-                    const isActive = activeCollection === tab.key;
+        {/* Flat 2-Tier Archival Filter & Navigation Bar */}
+        <section className="edg-controls-wrap" aria-label={gCopy.title}>
+          <div className="ed-container">
+            <div className="edg-controls-primary">
+              <div className="edg-tabs" role="tablist" aria-label={gCopy.title}>
+                {collectionTabs.map((tab) => {
+                  const isActive = activeCollection === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`edg-tab ${isActive ? 'is-active' : ''}`}
+                      onClick={() => handleCollectionChange(tab.key)}
+                    >
+                      <span>{tab.label}</span>
+                      <span className="edg-tab-count">{String(tab.count).padStart(2, '0')}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="edg-tools">
+                <label className="edg-search">
+                  <Search size={13} strokeWidth={1.6} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    placeholder={gCopy.searchPlaceholder || 'Search scenes, titles, regions...'}
+                    aria-label={gCopy.searchPlaceholder || 'Search gallery'}
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      className="edg-search-clear"
+                      onClick={() => handleSearchChange('')}
+                      aria-label={gCopy.resetFilters || 'Clear search'}
+                    >
+                      <X size={12} strokeWidth={1.8} />
+                    </button>
+                  )}
+                </label>
+
+                <button
+                  type="button"
+                  className={`edg-tool-btn ${sortBy !== 'curated' ? 'is-active' : ''}`}
+                  onClick={cycleSort}
+                  title={gCopy.sortLabel || 'Sort order'}
+                >
+                  <ArrowUpDown size={13} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{sortLabelMap[sortBy]}</span>
+                </button>
+
+                <div className="edg-views" role="group" aria-label="Gallery layout mode">
+                  {VIEW_MODES.map(({ key, Icon, labelKey }) => {
+                    const isActive = viewMode === key;
                     return (
                       <button
-                        key={tab.key}
+                        key={key}
                         type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        className={`fg-filter-pill ${isActive ? 'is-active' : ''} ${tab.isFavorites ? 'is-fav' : ''}`}
-                        onClick={() => handleCollectionChange(tab.key)}
-                        onMouseEnter={playHoverChime}
+                        className={`edg-view-btn ${isActive ? 'is-active' : ''}`}
+                        aria-pressed={isActive}
+                        onClick={() => handleViewChange(key)}
+                        title={gCopy[labelKey]}
                       >
-                        {tab.isFavorites && (
-                          <Heart
-                            size={12}
-                            strokeWidth={2.3}
-                            fill={isActive || tab.count > 0 ? 'currentColor' : 'none'}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span>{tab.label}</span>
-                        <span className="fg-filter-count">{tab.count}</span>
+                        <Icon size={13} strokeWidth={1.5} aria-hidden="true" />
+                        <span>{gCopy[labelKey]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {sceneOptions.length > 2 && (
+              <div className="edg-controls-scenes">
+                <div className="edg-scenes" role="group" aria-label={gCopy.scenesLabel || 'Scenes'}>
+                  {sceneOptions.map((scene) => {
+                    const isActive = activeScene === scene.key;
+                    return (
+                      <button
+                        key={scene.key}
+                        type="button"
+                        className={`edg-scene-btn ${isActive ? 'is-active' : ''}`}
+                        aria-pressed={isActive}
+                        onClick={() => handleSceneChange(scene.key)}
+                      >
+                        <span>{scene.label}</span>
+                        <span className="edg-scene-count">{scene.count}</span>
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="fg-dock-utilities">
-                  <label className="fg-search-box">
-                    <Search size={14} strokeWidth={2.2} className="fg-search-icon" aria-hidden="true" />
-                    <input
-                      type="search"
-                      value={searchQuery}
-                      onChange={(e) => handleSearchChange(e.target.value)}
-                      placeholder={gCopy.searchPlaceholder || 'Search scenes, titles, regions...'}
-                      aria-label={gCopy.searchPlaceholder || 'Search gallery'}
-                    />
-                    {searchQuery && (
-                      <button
-                        type="button"
-                        className="fg-search-clear"
-                        onClick={() => handleSearchChange('')}
-                        aria-label={gCopy.resetFilters || 'Clear search'}
-                      >
-                        <X size={13} strokeWidth={2.3} />
-                      </button>
-                    )}
-                  </label>
-
-                  <button
-                    type="button"
-                    className={`fg-sort-btn ${sortBy !== 'curated' ? 'is-active' : ''}`}
-                    onClick={cycleSort}
-                    onMouseEnter={playHoverChime}
-                    title={gCopy.sortLabel || 'Sort order'}
-                  >
-                    <ArrowUpDown size={14} strokeWidth={2.1} aria-hidden="true" />
-                    <span>{sortLabelMap[sortBy]}</span>
+                {hasActiveFilters && (
+                  <button type="button" className="edg-reset-btn" onClick={resetAllFilters}>
+                    <RotateCcw size={11} strokeWidth={1.8} aria-hidden="true" />
+                    <span>{gCopy.resetFilters || 'Reset'}</span>
                   </button>
-
-                  <div className="fg-view-switcher" role="group" aria-label="Gallery layout mode">
-                    {VIEW_MODES.map(({ key, Icon, labelKey }) => {
-                      const isActive = viewMode === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          className={`fg-view-btn ${isActive ? 'is-active' : ''}`}
-                          aria-pressed={isActive}
-                          onClick={() => handleViewChange(key)}
-                          onMouseEnter={playHoverChime}
-                          title={gCopy[labelKey]}
-                        >
-                          <Icon size={15} strokeWidth={2} aria-hidden="true" />
-                          <span>{gCopy[labelKey]}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                )}
               </div>
-
-              {/* Tier 2: Contextual Scene / Tag Pills + Reset Indicator */}
-              {sceneOptions.length > 2 && (
-                <div className="fg-dock-scenes">
-                  <div className="fg-scene-strip" role="group" aria-label={gCopy.scenesLabel || 'Scenes'}>
-                    {sceneOptions.map((scene) => {
-                      const isActive = activeScene === scene.key;
-                      return (
-                        <button
-                          key={scene.key}
-                          type="button"
-                          className={`fg-scene-chip ${isActive ? 'is-active' : ''}`}
-                          aria-pressed={isActive}
-                          onClick={() => handleSceneChange(scene.key)}
-                          onMouseEnter={playHoverChime}
-                        >
-                          <span>{scene.label}</span>
-                          <span className="fg-scene-count">{scene.count}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      className="fg-reset-chip"
-                      onClick={resetAllFilters}
-                      onMouseEnter={playHoverChime}
-                    >
-                      <RotateCcw size={12} strokeWidth={2.3} aria-hidden="true" />
-                      <span>{gCopy.resetFilters || 'Reset'}</span>
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+            )}
           </div>
-        </div>
+        </section>
 
-        {/* Dynamic Gallery Stage */}
-        <section className="fg-stage-section">
-          <div className="container">
+        {/* Pure White Archival Exhibition Grid */}
+        <section className="edg-stage">
+          <div className="ed-container">
             {visibleFrames.length === 0 ? (
-              <div className="fg-empty-glass">
-                <ImageIcon size={28} strokeWidth={1.6} aria-hidden="true" />
+              <div className="edg-empty">
                 <p>
                   {activeCollection === 'favorites' ? gCopy.emptyFavorites : gCopy.emptyFilter}
                 </p>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={resetAllFilters}
-                >
+                <button type="button" className="ed-btn ed-btn--line" onClick={resetAllFilters}>
                   {gCopy.resetFilters || gCopy.allFilter}
                 </button>
               </div>
             ) : (
-              <div className={`fg-grid fg-grid--${viewMode}`}>
+              <div className={`edg-grid edg-grid--${viewMode}`}>
                 {visibleFrames.map((frame, index) => {
                   const isFav = favorites.includes(frame.id);
-                  const hasNote = Boolean(frameNotes[frame.id]?.trim());
-                  const editorialSpan =
-                    viewMode === 'editorial' && (index % 5 === 0 || frame.size === 'wide')
-                      ? 'is-hero-spread'
-                      : '';
+                  const isHeroSpread =
+                    viewMode === 'editorial' && (index % 4 === 0 || frame.size === 'wide');
                   return (
-                    <article
+                    <figure
                       key={frame.id}
-                      className={`fg-card fg-card--${viewMode} ${editorialSpan} ${isFav ? 'is-favorited' : ''}`}
-                      style={{ '--stagger': `${Math.min(index, 10) * 45}ms` }}
+                      className={`edg-plate edg-plate--${viewMode} ${isHeroSpread ? 'is-hero' : ''}`}
                     >
-                      <div
-                        className="fg-card-media"
-                        role="button"
-                        tabIndex={0}
+                      <button
+                        type="button"
+                        className="ed-plate-trigger edg-plate-img-btn"
                         onClick={() => openLightbox(frame.id, false)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            openLightbox(frame.id, false);
-                          }
-                        }}
-                        onMouseEnter={playHoverChime}
                         aria-label={`${frame.title} — ${frame.tag}`}
                       >
-                        <ProgressiveFrameImg src={frame.src} alt={frame.title} />
+                        <img
+                          src={frame.src}
+                          alt={frame.title}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </button>
 
-                        <div className="fg-card-glass-top">
-                          <span className="fg-frame-index">
-                            EF-{String(index + 1).padStart(2, '0')}
+                      <figcaption className="edg-plate-footer">
+                        <div className="edg-plate-info">
+                          <span className="edg-plate-num">
+                            {String(index + 1).padStart(2, '0')}
                           </span>
-                          <div className="fg-card-actions">
-                            <button
-                              type="button"
-                              className={`fg-icon-pill ${isFav ? 'is-favorited' : ''}`}
-                              onClick={(e) => toggleFavorite(frame.id, e)}
-                              aria-label={isFav ? gCopy.favoriteRemove : gCopy.favoriteAdd}
-                              title={isFav ? gCopy.favoriteRemove : gCopy.favoriteAdd}
-                            >
-                              <Heart
-                                size={14}
-                                strokeWidth={2.2}
-                                fill={isFav ? 'currentColor' : 'none'}
-                              />
-                            </button>
-                            <span className="fg-icon-pill fg-icon-pill--expand" aria-hidden="true">
-                              <Maximize2 size={13} strokeWidth={2.2} />
-                            </span>
-                          </div>
-                        </div>
-
-                        {viewMode !== 'editorial' && (
-                          <div className="fg-card-glass-bottom">
-                            <div className="fg-card-tags">
-                              <span>{frame.tag}</span>
-                              <span>{frame.meta}</span>
-                            </div>
+                          <div className="edg-plate-text">
                             <h3>{frame.title}</h3>
-                            {viewMode === 'masonry' && frame.caption && (
-                              <p>{frame.caption}</p>
-                            )}
-                            {hasNote && <span className="fg-note-dot" aria-hidden="true" />}
-                          </div>
-                        )}
-                      </div>
-
-                      {viewMode === 'editorial' && (
-                        <div className="fg-editorial-plaque">
-                          <div className="fg-editorial-meta">
-                            <span>{frame.tag}</span>
-                            <span>
-                              {frame.meta} · {frame.year}
+                            <span className="edg-plate-meta">
+                              {frame.tag} · {frame.meta}
                             </span>
-                          </div>
-                          <h3>{frame.title}</h3>
-                          <p>{frame.narrative || frame.caption}</p>
-                          <div className="fg-editorial-footer">
-                            <span className="fg-editorial-region">{frame.region}</span>
-                            <button
-                              type="button"
-                              className="fg-editorial-inspect"
-                              onClick={() => openLightbox(frame.id, false)}
-                              onMouseEnter={playHoverChime}
-                            >
-                              <span>{gCopy.infoToggle}</span>
-                              <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden="true" />
-                            </button>
+                            {viewMode === 'editorial' && (frame.narrative || frame.caption) && (
+                              <p className="edg-plate-narrative">
+                                {frame.narrative || frame.caption}
+                              </p>
+                            )}
                           </div>
                         </div>
-                      )}
-                    </article>
+
+                        <button
+                          type="button"
+                          className={`edg-heart-btn ${isFav ? 'is-favorited' : ''}`}
+                          onClick={(e) => toggleFavorite(frame.id, e)}
+                          aria-label={isFav ? gCopy.favoriteRemove : gCopy.favoriteAdd}
+                          title={isFav ? gCopy.favoriteRemove : gCopy.favoriteAdd}
+                        >
+                          <Heart
+                            size={14}
+                            strokeWidth={1.6}
+                            fill={isFav ? 'currentColor' : 'none'}
+                          />
+                        </button>
+                      </figcaption>
+                    </figure>
                   );
                 })}
               </div>
@@ -919,39 +766,21 @@ const PhotographyGallery = () => {
           </div>
         </section>
 
-        {/* Closing Liquid Glass Exhibition Navigation Band */}
-        <section className="fg-outro-section">
-          <div className="container">
-            <div className="fg-outro-glass">
-              <div className="fg-outro-copy">
-                <span className="fg-kicker">
-                  <ImageIcon size={12} strokeWidth={2.2} aria-hidden="true" />
-                  {gCopy.outroKicker || 'COMMISSION EFECTO'}
-                </span>
+        {/* Quiet Closing Inquiry Band */}
+        <section className="edg-outro">
+          <div className="ed-container">
+            <div className="edg-outro-box">
+              <div>
+                <span className="ed-kicker">{gCopy.outroKicker || 'COMMISSION EFECTO'}</span>
                 <h2>{gCopy.outroTitle || 'Ready to shoot your next chapter?'}</h2>
-                <p>
-                  {gCopy.outroSub ||
-                    'Explore packages, save your favorite frames above, or reach out directly to lock your dates.'}
-                </p>
+                <p>{gCopy.outroSub}</p>
               </div>
-              <div className="fg-outro-actions">
-                <Link
-                  to="/photography#pricing"
-                  className="fg-outro-btn fg-outro-btn--ghost"
-                  onClick={playClickPulse}
-                  onMouseEnter={playHoverChime}
-                >
-                  <span>{t.nav.packages}</span>
-                  <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+              <div className="edg-outro-actions">
+                <Link to="/photography#pricing" className="ed-btn ed-btn--line">
+                  {t.nav.packages}
                 </Link>
-                <Link
-                  to="/photography#contact"
-                  className="fg-outro-btn fg-outro-btn--primary"
-                  onClick={playClickPulse}
-                  onMouseEnter={playHoverChime}
-                >
-                  <span>{photoCopy.quickBar?.contactCta || t.nav.contact}</span>
-                  <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                <Link to="/photography#contact" className="ed-btn ed-btn--ink">
+                  {photoCopy.quickBar?.contactCta || t.nav.contact}
                 </Link>
               </div>
             </div>
@@ -959,108 +788,89 @@ const PhotographyGallery = () => {
         </section>
       </main>
 
-      {/* Floating Bottom Controls: Back to Top + Selects Tray */}
-      {!activeFrame && !drawerOpen && (
-        <div className="fg-floating-corner">
+      {/* Quiet Bottom-Right Utility Controls (No Animation) */}
+      {!activeFrame && !drawerOpen && (showTopBtn || favorites.length > 0) && (
+        <div className="edg-corner-bar">
           {showTopBtn && (
             <button
               type="button"
-              className="fg-floating-top"
-              onClick={scrollToTop}
-              onMouseEnter={playHoverChime}
+              className="edg-corner-btn"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'auto' })}
               aria-label={gCopy.backToTop || 'Back to top'}
               title={gCopy.backToTop || 'Back to top'}
             >
-              <ArrowUp size={16} strokeWidth={2.2} />
+              <ArrowUp size={15} strokeWidth={1.5} />
             </button>
           )}
           {favorites.length > 0 && (
             <button
               type="button"
-              className="fg-floating-tray"
-              onClick={() => {
-                playClickPulse();
-                setDrawerOpen(true);
-              }}
-              onMouseEnter={playHoverChime}
+              className="edg-corner-btn edg-corner-btn--selects"
+              onClick={() => setDrawerOpen(true)}
             >
-              <Heart size={15} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />
+              <Heart size={13} strokeWidth={1.6} fill="currentColor" aria-hidden="true" />
               <span>
                 {String(favorites.length).padStart(2, '0')} {gCopy.favoritesBtn}
               </span>
-              <ArrowUpRight size={15} strokeWidth={2.2} aria-hidden="true" />
             </button>
           )}
         </div>
       )}
 
-      {/* Avant-Garde Interactive Full-Screen Lightbox */}
+      {/* Pure White Museum Lightbox */}
       {activeFrame && (
         <div
-          className="fg-lightbox"
+          className="edg-lightbox"
           role="dialog"
           aria-modal="true"
           aria-label={activeFrame.title}
           onClick={closeLightbox}
         >
-          {isSlideshow && (
-            <div className="fg-slideshow-bar" aria-hidden="true">
-              <div key={activeFrame.id} className="fg-slideshow-progress" />
-            </div>
-          )}
-
-          <div className="fg-lightbox-shell" onClick={(e) => e.stopPropagation()}>
-            {/* Top Glass HUD Bar */}
-            <div className="fg-lb-topbar">
-              <div className="fg-lb-counter">
-                <span className="fg-lb-index">
+          <div className="edg-lb-inner" onClick={(e) => e.stopPropagation()}>
+            <div className="edg-lb-topbar">
+              <div className="edg-lb-meta">
+                <span>
                   {String(lightboxIndex + 1).padStart(2, '0')} /{' '}
                   {String(lightboxList.length).padStart(2, '0')}
                 </span>
-                <span className="fg-lb-tag">{activeFrame.tag}</span>
-                <span className="fg-lb-meta">{activeFrame.meta}</span>
+                <span>{activeFrame.tag}</span>
+                <span>{activeFrame.meta}</span>
               </div>
 
-              <div className="fg-lb-tools">
+              <div className="edg-lb-tools">
                 <button
                   type="button"
-                  className={`fg-lb-btn ${copiedLink ? 'is-active' : ''}`}
+                  className={`edg-lb-btn ${copiedLink ? 'is-active' : ''}`}
                   onClick={handleCopyFrameLink}
                   title={copiedLink ? gCopy.linkCopied || 'Link copied' : gCopy.copyFrameLink || 'Copy frame link'}
                   aria-label={gCopy.copyFrameLink || 'Copy frame link'}
                 >
-                  {copiedLink ? <Check size={16} strokeWidth={2.2} /> : <Link2 size={16} strokeWidth={2} />}
+                  {copiedLink ? <Check size={15} strokeWidth={1.6} /> : <Link2 size={15} strokeWidth={1.5} />}
                 </button>
 
                 <button
                   type="button"
-                  className={`fg-lb-btn ${isSlideshow ? 'is-active' : ''}`}
-                  onClick={() => {
-                    playClickPulse();
-                    setIsSlideshow((s) => !s);
-                  }}
+                  className={`edg-lb-btn ${isSlideshow ? 'is-active' : ''}`}
+                  onClick={() => setIsSlideshow((s) => !s)}
                   title={isSlideshow ? gCopy.slideshowPause : gCopy.slideshowStart}
                   aria-label={isSlideshow ? gCopy.slideshowPause : gCopy.slideshowStart}
                 >
-                  {isSlideshow ? <Pause size={16} strokeWidth={2} /> : <Play size={16} strokeWidth={2} />}
+                  {isSlideshow ? <Pause size={15} strokeWidth={1.5} /> : <Play size={15} strokeWidth={1.5} />}
                 </button>
 
                 <button
                   type="button"
-                  className={`fg-lb-btn ${isZoomed ? 'is-active' : ''}`}
-                  onClick={() => {
-                    playClickPulse();
-                    setIsZoomed((z) => !z);
-                  }}
+                  className={`edg-lb-btn ${isZoomed ? 'is-active' : ''}`}
+                  onClick={() => setIsZoomed((z) => !z)}
                   title={isZoomed ? gCopy.zoomOut : gCopy.zoomIn}
                   aria-label={isZoomed ? gCopy.zoomOut : gCopy.zoomIn}
                 >
-                  {isZoomed ? <ZoomOut size={16} strokeWidth={2} /> : <ZoomIn size={16} strokeWidth={2} />}
+                  {isZoomed ? <ZoomOut size={15} strokeWidth={1.5} /> : <ZoomIn size={15} strokeWidth={1.5} />}
                 </button>
 
                 <button
                   type="button"
-                  className={`fg-lb-btn ${favorites.includes(activeFrame.id) ? 'is-favorited' : ''}`}
+                  className={`edg-lb-btn ${favorites.includes(activeFrame.id) ? 'is-favorited' : ''}`}
                   onClick={() => toggleFavorite(activeFrame.id)}
                   title={
                     favorites.includes(activeFrame.id) ? gCopy.favoriteRemove : gCopy.favoriteAdd
@@ -1070,66 +880,58 @@ const PhotographyGallery = () => {
                   }
                 >
                   <Heart
-                    size={16}
-                    strokeWidth={2}
+                    size={15}
+                    strokeWidth={1.5}
                     fill={favorites.includes(activeFrame.id) ? 'currentColor' : 'none'}
                   />
                 </button>
 
                 <button
                   type="button"
-                  className={`fg-lb-btn ${showHud ? 'is-active' : ''}`}
-                  onClick={() => {
-                    playClickPulse();
-                    setShowHud((h) => !h);
-                  }}
+                  className={`edg-lb-btn ${showHud ? 'is-active' : ''}`}
+                  onClick={() => setShowHud((h) => !h)}
                   title={gCopy.infoToggle}
                   aria-label={gCopy.infoToggle}
                 >
-                  <Info size={16} strokeWidth={2} />
+                  <Info size={15} strokeWidth={1.5} />
                 </button>
 
                 <button
                   type="button"
-                  className="fg-lb-btn fg-lb-btn--close"
+                  className="edg-lb-btn"
                   onClick={closeLightbox}
                   title={photoCopy.closeLightbox}
                   aria-label={photoCopy.closeLightbox}
                 >
-                  <X size={18} strokeWidth={2.1} />
+                  <X size={17} strokeWidth={1.5} />
                 </button>
               </div>
             </div>
 
-            {/* Main Lightbox Stage + Optional Glass Inspector HUD */}
-            <div className={`fg-lb-body ${showHud ? 'with-hud' : ''}`}>
+            <div className={`edg-lb-body ${showHud ? 'with-hud' : ''}`}>
               <div
-                className="fg-lb-stage"
+                className="edg-lb-stage"
                 onTouchStart={handleStageTouchStart}
                 onTouchEnd={handleStageTouchEnd}
               >
                 <button
                   type="button"
-                  className="fg-lb-nav fg-lb-nav--prev"
-                  onClick={() => {
-                    playClickPulse();
-                    stepLightbox(-1);
-                  }}
+                  className="edg-lb-nav"
+                  onClick={() => stepLightbox(-1)}
                   aria-label={photoCopy.prevFrame}
                 >
-                  <ArrowLeft size={20} strokeWidth={2} />
+                  <ArrowLeft size={18} strokeWidth={1.4} />
                 </button>
 
                 <div
-                  className={`fg-lb-canvas ${isZoomed ? 'is-zoomed' : ''}`}
+                  className={`edg-lb-canvas ${isZoomed ? 'is-zoomed' : ''}`}
                   onClick={handleStageClick}
                   onMouseMove={handleStageMouseMove}
                 >
                   <img
-                    key={activeFrame.id}
                     src={activeFrame.src}
                     alt={activeFrame.title}
-                    className="fg-lb-img"
+                    className="edg-lb-img"
                     style={
                       isZoomed
                         ? {
@@ -1143,32 +945,26 @@ const PhotographyGallery = () => {
 
                 <button
                   type="button"
-                  className="fg-lb-nav fg-lb-nav--next"
-                  onClick={() => {
-                    playClickPulse();
-                    stepLightbox(1);
-                  }}
+                  className="edg-lb-nav"
+                  onClick={() => stepLightbox(1)}
                   aria-label={photoCopy.nextFrame}
                 >
-                  <ArrowRight size={20} strokeWidth={2} />
+                  <ArrowRight size={18} strokeWidth={1.4} />
                 </button>
               </div>
 
               {showHud && (
-                <aside className="fg-lb-hud">
-                  <span className="fg-hud-kicker">
+                <aside className="edg-lb-hud">
+                  <span className="ed-kicker">
                     {activeFrame.tag} · {activeFrame.year}
                   </span>
-                  <h2 className="fg-hud-title">{activeFrame.title}</h2>
-                  <p className="fg-hud-narrative">
-                    {activeFrame.narrative || activeFrame.caption}
+                  <h2 className="edg-hud-title">{activeFrame.title}</h2>
+                  <p className="edg-hud-prose">{activeFrame.narrative || activeFrame.caption}</p>
+                  <p className="edg-hud-region">
+                    {activeFrame.meta} — {activeFrame.region}
                   </p>
-                  <div className="fg-hud-chips">
-                    <span>{activeFrame.meta}</span>
-                    <span>{activeFrame.region}</span>
-                  </div>
 
-                  <div className="fg-hud-note-box">
+                  <div className="edg-hud-note">
                     <textarea
                       rows="3"
                       value={frameNotes[activeFrame.id] || ''}
@@ -1179,21 +975,18 @@ const PhotographyGallery = () => {
 
                   <button
                     type="button"
-                    className="fg-hud-cta"
+                    className="ed-btn ed-btn--ink ed-btn--full"
                     onClick={() => handleBookSimilar(activeFrame)}
-                    onMouseEnter={playHoverChime}
                   >
-                    <span>{gCopy.bookSimilar}</span>
-                    <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                    {gCopy.bookSimilar}
                   </button>
 
-                  <p className="fg-hud-shortcuts">{gCopy.keyboardHint}</p>
+                  <p className="edg-hud-keys">{gCopy.keyboardHint}</p>
                 </aside>
               )}
             </div>
 
-            {/* Bottom Filmstrip Scrubber Rail */}
-            <div className="fg-lb-scrubber" ref={scrubberRef}>
+            <div className="edg-lb-scrubber" ref={scrubberRef}>
               {lightboxList.map((f) => {
                 const isCurrent = f.id === activeFrame.id;
                 const isFav = favorites.includes(f.id);
@@ -1202,9 +995,8 @@ const PhotographyGallery = () => {
                     key={f.id}
                     type="button"
                     data-active={isCurrent ? 'true' : 'false'}
-                    className={`fg-scrubber-thumb ${isCurrent ? 'is-current' : ''}`}
+                    className={`edg-scrubber-item ${isCurrent ? 'is-current' : ''}`}
                     onClick={() => {
-                      playClickPulse();
                       setIsZoomed(false);
                       setLightboxId(f.id);
                       syncParams({ frame: f.id });
@@ -1212,7 +1004,7 @@ const PhotographyGallery = () => {
                     aria-label={f.title}
                   >
                     <img src={f.src} alt="" loading="lazy" decoding="async" />
-                    {isFav && <span className="fg-scrubber-fav" aria-hidden="true" />}
+                    {isFav && <span className="edg-scrubber-dot" aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -1221,149 +1013,140 @@ const PhotographyGallery = () => {
         </div>
       )}
 
-      {/* Curated Selects / Proofing Liquid Glass Slide-Over Drawer */}
-      <div
-        className={`fg-drawer-backdrop ${drawerOpen ? 'is-open' : ''}`}
-        onClick={() => setDrawerOpen(false)}
-        aria-hidden="true"
-      />
-      <aside
-        className={`fg-drawer ${drawerOpen ? 'is-open' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-hidden={!drawerOpen}
-        aria-labelledby="fg-drawer-title"
-      >
-        <div className="fg-drawer-inner">
-          <div className="fg-drawer-head">
-            <div>
-              <span className="fg-hud-kicker">
-                {String(favoriteFrames.length).padStart(2, '0')} {gCopy.framesUnit}
-              </span>
-              <h2 id="fg-drawer-title">{gCopy.selectionDrawerTitle}</h2>
-              <p className="fg-drawer-sub">{gCopy.selectionDrawerSub}</p>
-            </div>
-            <button
-              type="button"
-              className="fg-drawer-close"
-              onClick={() => {
-                playClickPulse();
-                setDrawerOpen(false);
-              }}
-              aria-label={photoCopy.closeLightbox}
-            >
-              <X size={18} strokeWidth={2} />
-            </button>
-          </div>
-
-          {favoriteFrames.length === 0 ? (
-            <div className="fg-drawer-empty">
-              <Heart size={26} strokeWidth={1.6} aria-hidden="true" />
-              <p>{gCopy.emptyFavorites}</p>
-            </div>
-          ) : (
-            <>
-              <div className="fg-drawer-actions-row">
-                <button type="button" className="fg-mini-btn" onClick={handleCopySelection}>
-                  {copiedList ? <Check size={13} strokeWidth={2.4} /> : <Copy size={13} strokeWidth={2.1} />}
-                  <span>{copiedList ? gCopy.copied : gCopy.copyList}</span>
-                </button>
-                <button
-                  type="button"
-                  className="fg-mini-btn fg-mini-btn--danger"
-                  onClick={clearAllFavorites}
-                >
-                  <Trash2 size={13} strokeWidth={2.1} />
-                  <span>{gCopy.clearSelection}</span>
-                </button>
+      {/* Flat Archival White Curated Selects Sheet */}
+      {drawerOpen && (
+        <div
+          className="ed-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edg-drawer-title"
+          onClick={() => setDrawerOpen(false)}
+        >
+          <aside className="ed-modal-sheet edg-selects-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="ed-modal-top">
+              <div>
+                <span className="ed-kicker">
+                  {String(favoriteFrames.length).padStart(2, '0')} {gCopy.framesUnit}
+                </span>
+                <h2 id="edg-drawer-title" className="ed-modal-title">
+                  {gCopy.selectionDrawerTitle}
+                </h2>
               </div>
+              <button
+                type="button"
+                className="ed-icon-close"
+                onClick={() => setDrawerOpen(false)}
+                aria-label={photoCopy.closeLightbox}
+              >
+                <X size={18} strokeWidth={1.5} />
+              </button>
+            </div>
 
-              <div className="fg-drawer-list">
-                {favoriteFrames.map((frame) => (
-                  <div key={frame.id} className="fg-select-item">
-                    <button
-                      type="button"
-                      className="fg-select-thumb"
-                      onClick={() => {
-                        setDrawerOpen(false);
-                        openLightbox(frame.id, false);
-                      }}
-                    >
-                      <img src={frame.src} alt={frame.title} loading="lazy" decoding="async" />
-                    </button>
-                    <div className="fg-select-body">
-                      <div className="fg-select-row">
-                        <div>
-                          <h4>{frame.title}</h4>
-                          <span>{frame.tag}</span>
+            <p className="ed-modal-summary">{gCopy.selectionDrawerSub}</p>
+
+            {favoriteFrames.length === 0 ? (
+              <div className="edg-drawer-empty">
+                <p>{gCopy.emptyFavorites}</p>
+              </div>
+            ) : (
+              <>
+                <div className="edg-drawer-bar">
+                  <button type="button" className="ed-text-action" onClick={handleCopySelection}>
+                    {copiedList ? <Check size={12} /> : <Copy size={12} />}
+                    <span>{copiedList ? gCopy.copied : gCopy.copyList}</span>
+                  </button>
+                  <button type="button" className="ed-text-action" onClick={clearAllFavorites}>
+                    <Trash2 size={12} />
+                    <span>{gCopy.clearSelection}</span>
+                  </button>
+                </div>
+
+                <div className="edg-drawer-list">
+                  {favoriteFrames.map((frame) => (
+                    <div key={frame.id} className="edg-select-row">
+                      <button
+                        type="button"
+                        className="edg-select-thumb"
+                        onClick={() => {
+                          setDrawerOpen(false);
+                          openLightbox(frame.id, false);
+                        }}
+                      >
+                        <img src={frame.src} alt={frame.title} loading="lazy" decoding="async" />
+                      </button>
+                      <div className="edg-select-meta">
+                        <div className="edg-select-head">
+                          <div>
+                            <h4>{frame.title}</h4>
+                            <span>{frame.tag}</span>
+                          </div>
+                          <button
+                            type="button"
+                            className="ed-icon-close"
+                            onClick={() => toggleFavorite(frame.id)}
+                            aria-label={gCopy.favoriteRemove}
+                          >
+                            <X size={14} strokeWidth={1.6} />
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          className="fg-select-remove"
-                          onClick={() => toggleFavorite(frame.id)}
-                          aria-label={gCopy.favoriteRemove}
-                        >
-                          <X size={14} strokeWidth={2.2} />
-                        </button>
+                        <input
+                          type="text"
+                          className="edg-select-note"
+                          value={frameNotes[frame.id] || ''}
+                          onChange={(e) => updateFrameNote(frame.id, e.target.value)}
+                          placeholder={gCopy.notePlaceholder}
+                        />
                       </div>
-                      <input
-                        type="text"
-                        className="fg-select-note-input"
-                        value={frameNotes[frame.id] || ''}
-                        onChange={(e) => updateFrameNote(frame.id, e.target.value)}
-                        placeholder={gCopy.notePlaceholder}
-                      />
                     </div>
+                  ))}
+                </div>
+
+                <form className="edg-drawer-form" onSubmit={handleSendSelection}>
+                  <div className="ed-field">
+                    <label htmlFor="edg-client-name">{gCopy.clientNameLabel}</label>
+                    <input
+                      id="edg-client-name"
+                      type="text"
+                      value={clientForm.name}
+                      onChange={(e) => setClientForm((prev) => ({ ...prev, name: e.target.value }))}
+                      placeholder={gCopy.clientNamePlaceholder}
+                    />
                   </div>
-                ))}
-              </div>
-
-              <form className="fg-drawer-form" onSubmit={handleSendSelection}>
-                <div className="fg-form-row">
-                  <label htmlFor="fg-client-name">{gCopy.clientNameLabel}</label>
-                  <input
-                    id="fg-client-name"
-                    type="text"
-                    value={clientForm.name}
-                    onChange={(e) => setClientForm((prev) => ({ ...prev, name: e.target.value }))}
-                    placeholder={gCopy.clientNamePlaceholder}
-                  />
-                </div>
-                <div className="fg-form-row">
-                  <label htmlFor="fg-client-contact">{gCopy.clientContactLabel}</label>
-                  <input
-                    id="fg-client-contact"
-                    type="text"
-                    required
-                    value={clientForm.contact}
-                    onChange={(e) => setClientForm((prev) => ({ ...prev, contact: e.target.value }))}
-                    placeholder={gCopy.clientContactPlaceholder}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="fg-hud-cta"
-                  disabled={sendStatus === 'loading'}
-                >
-                  <Send size={15} strokeWidth={2.1} aria-hidden="true" />
-                  <span>
+                  <div className="ed-field">
+                    <label htmlFor="edg-client-contact">{gCopy.clientContactLabel}</label>
+                    <input
+                      id="edg-client-contact"
+                      type="text"
+                      required
+                      value={clientForm.contact}
+                      onChange={(e) =>
+                        setClientForm((prev) => ({ ...prev, contact: e.target.value }))
+                      }
+                      placeholder={gCopy.clientContactPlaceholder}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="ed-btn ed-btn--ink ed-btn--full"
+                    disabled={sendStatus === 'loading'}
+                  >
                     {sendStatus === 'loading' ? gCopy.sendingSelection : gCopy.sendSelectionCta}
-                  </span>
-                </button>
-                {sendStatus === 'success' && (
-                  <p className="fg-form-feedback is-ok">{gCopy.selectionSent}</p>
-                )}
-                {sendStatus === 'error' && (
-                  <p className="fg-form-feedback is-err">{gCopy.selectionError}</p>
-                )}
-              </form>
-            </>
-          )}
+                  </button>
+                  {sendStatus === 'success' && (
+                    <p className="ed-form-msg is-ok">{gCopy.selectionSent}</p>
+                  )}
+                  {sendStatus === 'error' && (
+                    <p className="ed-form-msg is-err">{gCopy.selectionError}</p>
+                  )}
+                </form>
+              </>
+            )}
+          </aside>
         </div>
-      </aside>
+      )}
 
-      <Footer />
-    </>
+      <EditorialPhotoFooter />
+    </div>
   );
 };
 

@@ -34,13 +34,15 @@ function App() {
   const location = useLocation();
   const validPaths = ['/', '/photography', '/photography/gallery', '/marketing', '/portfolio', '/weddings', '/development'];
   const isAdminRoute = location.pathname === '/admin';
+  const isEditorialPhotoRoute =
+    location.pathname === '/photography' || location.pathname === '/photography/gallery';
   const isValidRoute = validPaths.includes(location.pathname);
-  
+
   const introSeen = sessionStorage.getItem('efecto_intro_seen') === 'true';
-  const shouldSkipIntro = !isValidRoute || isAdminRoute || introSeen;
-  
-  const [siteVisible, setSiteVisible] = useState(false);
-  // Skip the 'SEE BEYOND' intro if we are landing directly on a 404 page or if already seen this session
+  const shouldSkipIntro = !isValidRoute || isAdminRoute || isEditorialPhotoRoute || introSeen;
+
+  const [siteVisible, setSiteVisible] = useState(isEditorialPhotoRoute);
+  // Skip the 'SEE BEYOND' intro if we are landing directly on a 404 page, editorial photo route, or if already seen this session
   const [isAppLoading, setIsAppLoading] = useState(!shouldSkipIntro);
   const [isMorphing, setIsMorphing] = useState(shouldSkipIntro);
   const [hasStarted, setHasStarted] = useState(shouldSkipIntro);
@@ -57,29 +59,33 @@ function App() {
   return (
     <>
       <ScrollToTop />
-      <div className="app-container">
-        <Cursor />
-        
-        {/* Loading Overlay */}
-        <div className={`loading-overlay ${!isAppLoading ? 'fade-out' : ''}`}>
-          {!hasStarted && (
-            <button 
-              className={`see-beyond-start-btn ${isMorphing ? 'morphing' : ''}`} 
-              onClick={handleStart}
-            >
-              {t.intro.cta}
-            </button>
-          )}
-        </div>
-        
-        {/* Global Fixed Wave Background (locked to 100lvh to prevent mobile toolbar scroll gaps) */}
-        <div className="wave-bg-layer">
-          <Suspense fallback={<div style={{ width: '100%', height: '100%', background: '#f5f5f5' }}></div>}>
-            <WaveBackground isAppLoading={isAppLoading} onRevealComplete={() => setSiteVisible(true)} />
-          </Suspense>
-        </div>
+      <div className={`app-container ${isEditorialPhotoRoute ? 'app-container--editorial-white' : ''}`}>
+        {!isEditorialPhotoRoute && <Cursor />}
 
-        {/* Main site content mounts after waves reveal (no opacity/transform wrapper so mix-blend-mode never isolates or flashes white) */}
+        {/* Loading Overlay (omitted on pure-white editorial photography routes) */}
+        {!isEditorialPhotoRoute && (
+          <div className={`loading-overlay ${!isAppLoading ? 'fade-out' : ''}`}>
+            {!hasStarted && (
+              <button
+                className={`see-beyond-start-btn ${isMorphing ? 'morphing' : ''}`}
+                onClick={handleStart}
+              >
+                {t.intro.cta}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Global Fixed Wave Background (hidden on pure-white editorial photography routes) */}
+        {!isEditorialPhotoRoute && (
+          <div className="wave-bg-layer">
+            <Suspense fallback={<div style={{ width: '100%', height: '100%', background: '#f5f5f5' }}></div>}>
+              <WaveBackground isAppLoading={isAppLoading} onRevealComplete={() => setSiteVisible(true)} />
+            </Suspense>
+          </div>
+        )}
+
+        {/* Main site content mounts after waves reveal (immediately on editorial photography routes) */}
         <div
           className="site-content-layer"
           style={{
@@ -89,12 +95,12 @@ function App() {
             maxWidth: '100%',
           }}
         >
-          {siteVisible && (
+          {(siteVisible || isEditorialPhotoRoute) && (
             <>
-              {location.pathname !== '/' && isValidRoute && <Header />}
+              {location.pathname !== '/' && isValidRoute && !isEditorialPhotoRoute && <Header />}
               {!isValidRoute && !isAdminRoute && <LanguageToggle variant="floating" showAudio />}
               <div key={location.pathname} className="page-transition-wrapper">
-                <Suspense fallback={<div style={{ minHeight: '100svh', width: '100%' }} />}>
+                <Suspense fallback={<div style={{ minHeight: '100svh', width: '100%', background: isEditorialPhotoRoute ? '#ffffff' : 'transparent' }} />}>
                   <Routes location={location}>
                     <Route path="/" element={<Landing />} />
                     <Route path="/photography" element={<Photography />} />

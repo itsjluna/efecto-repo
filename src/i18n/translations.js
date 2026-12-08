@@ -99,7 +99,7 @@ export const translations = {
       fullGallery: {
         kicker: 'VISUAL ARCHIVE · EXHIBITION MODE',
         title: 'Full Photography Gallery',
-        subtitle: 'A dynamic glassmorphic archive across editorial, campaigns, architecture, and weddings. Switch layouts, curate favorites, or launch fullscreen playback.',
+        subtitle: 'An archival fine-art exhibition across editorial, campaigns, architecture, and weddings. Switch layouts, curate favorites, or inspect plates in full scale.',
         backToPhoto: 'Back to Photography',
         allFilter: 'All Frames',
         favoritesFilter: 'Favorites',
@@ -907,7 +907,7 @@ export const translations = {
       fullGallery: {
         kicker: 'ARCHIVO VISUAL · MODO EXHIBICIÓN',
         title: 'Galería Completa de Fotografía',
-        subtitle: 'Un archivo dinámico en cristal líquido con editorial, campañas, arquitectura y bodas. Cambia la vista, guarda favoritos o inicia la proyección.',
+        subtitle: 'Una exhibición editorial de archivo con campañas, arquitectura, moda y bodas. Cambia la vista, guarda favoritos o examina cada placa a escala completa.',
         backToPhoto: 'Volver a Fotografía',
         allFilter: 'Todos',
         favoritesFilter: 'Favoritos',
@@ -1715,7 +1715,7 @@ export const translations = {
       fullGallery: {
         kicker: 'ARCHIVES VISUELLES · MODE EXPOSITION',
         title: 'Galerie Photographie Complète',
-        subtitle: 'Une archive dynamique en verre liquide mêlant éditorial, campagnes, architecture et mariages. Changez de vue, créez vos favoris ou lancez le diaporama.',
+        subtitle: 'Une exposition d’archives réunissant éditorial, campagnes, architecture et mariages. Changez de vue, composez vos favoris ou observez chaque planche en grand format.',
         backToPhoto: 'Retour à Photographie',
         allFilter: 'Toutes',
         favoritesFilter: 'Favoris',

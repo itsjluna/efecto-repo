@@ -28,8 +28,11 @@ import {
   EditorialPhotoHeader,
 } from '../components/EditorialPhotoChrome';
 import { useLanguage } from '../context/LanguageContext';
-import { useContent } from '../context/ContentContext';
 import { pickLocalized } from '../lib/cms';
+import {
+  EDITORIAL_COLLECTION_LABELS,
+  EDITORIAL_PHOTOS,
+} from '../data/editorialPhotos';
 import './PhotographyGallery.css';
 
 const STORAGE_KEY = 'efecto_gallery_selects_v1';
@@ -59,7 +62,6 @@ function loadSavedSelects() {
 
 const PhotographyGallery = () => {
   const { lang, t } = useLanguage();
-  const { getSectionWorks } = useContent();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -67,51 +69,20 @@ const PhotographyGallery = () => {
   const gCopy = photoCopy.fullGallery;
 
   const allFrames = useMemo(() => {
-    const photoWorks = getSectionWorks('photography');
-    const weddingWorks = getSectionWorks('weddings');
-    const seen = new Set();
-    const merged = [];
-
-    const pushWork = (w, collection) => {
-      const key = w.id || w.image_url;
-      if (!key || seen.has(key)) return;
-      seen.add(key);
-      merged.push({
-        id: String(w.id),
-        collection,
-        src: w.image_url || '/gallery1.jpg',
-        tag: pickLocalized(w.tag, lang, collection === 'weddings' ? 'WEDDINGS' : 'EDITORIAL'),
-        meta: pickLocalized(w.meta, lang, w.year || '2026'),
-        year: w.year || '2026',
-        region: w.region || 'North America',
-        title: pickLocalized(w.title, lang, 'Untitled'),
-        caption: pickLocalized(w.summary, lang, ''),
-        narrative: pickLocalized(w.narrative, lang, pickLocalized(w.summary, lang, '')),
-        size: w.bento_size || 'medium',
-      });
-    };
-
-    photoWorks.forEach((w) => pushWork(w, 'photography'));
-    weddingWorks.forEach((w) => pushWork(w, 'weddings'));
-
-    if (!merged.length) {
-      return (photoCopy.frames || []).map((f, idx) => ({
-        id: String(f.id || `frame-${idx + 1}`),
-        collection: 'photography',
-        src: f.src,
-        tag: f.tag,
-        meta: f.meta,
-        year: '2026',
-        region: 'North America',
-        title: f.title,
-        caption: f.caption,
-        narrative: f.caption,
-        size: idx % 4 === 0 ? 'large' : idx % 3 === 0 ? 'wide' : 'medium',
-      }));
-    }
-
-    return merged;
-  }, [getSectionWorks, lang, photoCopy.frames]);
+    return EDITORIAL_PHOTOS.map((photo) => ({
+      id: photo.id,
+      collection: photo.collection,
+      src: photo.src,
+      tag: pickLocalized(photo.tag, lang, 'PHOTOGRAPHY'),
+      meta: pickLocalized(photo.meta, lang, photo.year),
+      year: photo.year,
+      region: photo.region,
+      title: pickLocalized(photo.title, lang, 'Untitled'),
+      caption: pickLocalized(photo.caption, lang, ''),
+      narrative: pickLocalized(photo.caption, lang, ''),
+      size: photo.size || 'medium',
+    }));
+  }, [lang]);
 
   const initialView = VIEW_MODES.some((m) => m.key === searchParams.get('view'))
     ? searchParams.get('view')
@@ -181,21 +152,17 @@ const PhotographyGallery = () => {
   );
 
   const collectionTabs = useMemo(() => {
-    const photoCount = allFrames.filter((f) => f.collection === 'photography').length;
-    const weddingCount = allFrames.filter((f) => f.collection === 'weddings').length;
     const tabs = [{ key: 'all', label: gCopy.allFilter, count: allFrames.length }];
-    if (weddingCount > 0) {
-      tabs.push({
-        key: 'photography',
-        label: photoCopy.pricing?.categories?.editorial || 'Editorial & Brand',
-        count: photoCount,
-      });
-      tabs.push({
-        key: 'weddings',
-        label: photoCopy.pricing?.categories?.weddings || 'Weddings',
-        count: weddingCount,
-      });
-    }
+    ['weddings', 'family', 'events', 'birthdays'].forEach((colKey) => {
+      const count = allFrames.filter((f) => f.collection === colKey).length;
+      if (count > 0) {
+        tabs.push({
+          key: colKey,
+          label: pickLocalized(EDITORIAL_COLLECTION_LABELS[colKey], lang, colKey),
+          count,
+        });
+      }
+    });
     tabs.push({
       key: 'favorites',
       label: gCopy.favoritesFilter,
@@ -203,7 +170,7 @@ const PhotographyGallery = () => {
       isFavorites: true,
     });
     return tabs;
-  }, [allFrames, favorites.length, gCopy.allFilter, gCopy.favoritesFilter, photoCopy.pricing?.categories]);
+  }, [allFrames, favorites.length, gCopy.allFilter, gCopy.favoritesFilter, lang]);
 
   const collectionFrames = useMemo(() => {
     if (activeCollection === 'all') return allFrames;

@@ -59,6 +59,7 @@
   width: 100%;
   height: clamp(320px, 66vh, 640px);
   object-fit: cover;
+  object-position: center 22%;
   display: block;
 }
 
@@ -246,11 +247,13 @@
 .ref-folio-media--pair img {
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: center 22%;
 }
 
 .ref-folio-media--trio img {
   aspect-ratio: 4 / 5;
   object-fit: cover;
+  object-position: center 20%;
 }
 
 .ref-folio-caption {
@@ -335,6 +338,7 @@
 .ref-book-media img {
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: center 22%;
 }
 
 .ref-book-copy {

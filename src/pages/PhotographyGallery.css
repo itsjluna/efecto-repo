@@ -389,12 +389,14 @@
 .edg-plate--editorial .edg-plate-img-btn img {
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: center 22%;
 }
 
 .edg-plate--editorial.is-hero .edg-plate-img-btn img {
   aspect-ratio: 16 / 9;
   max-height: 58vh;
   object-fit: cover;
+  object-position: center 22%;
 }
 
 /* Mode 3: Archival Contact Sheet */
@@ -407,6 +409,7 @@
 .edg-plate--contact .edg-plate-img-btn img {
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: center 22%;
 }
 
 /* Borderless Plate Footer */

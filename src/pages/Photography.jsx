@@ -8,12 +8,13 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { pickLocalized } from '../lib/cms';
+import { EDITORIAL_PHOTOS } from '../data/editorialPhotos';
 import './Photography.css';
 
 const Photography = () => {
   const { lang, t } = useLanguage();
   const location = useLocation();
-  const { getSectionWorks, sectionSettings, globalSettings } = useContent();
+  const { sectionSettings, globalSettings } = useContent();
   const copy = t.photography;
   const quickBar = copy.quickBar;
   const overrides = sectionSettings.photography || {};
@@ -23,30 +24,27 @@ const Photography = () => {
   const heroInfo = pickLocalized(overrides.heroInfo, lang, copy.heroInfo);
 
   const frames = useMemo(() => {
-    const dbWorks = getSectionWorks('photography');
-    if (!dbWorks.length) return copy.frames;
-    return dbWorks.map((w) => ({
-      id: w.id,
-      src: w.image_url || '/gallery1.jpg',
-      tag: pickLocalized(w.tag, lang, 'PHOTOGRAPHY'),
-      meta: pickLocalized(w.meta, lang, w.year || ''),
-      title: pickLocalized(w.title, lang, 'Untitled'),
-      caption: pickLocalized(w.summary, lang, ''),
+    return EDITORIAL_PHOTOS.map((photo) => ({
+      id: photo.id,
+      collection: photo.collection,
+      featuredSlot: photo.featuredSlot || null,
+      src: photo.src,
+      tag: pickLocalized(photo.tag, lang, 'PHOTOGRAPHY'),
+      meta: pickLocalized(photo.meta, lang, photo.year),
+      title: pickLocalized(photo.title, lang, 'Untitled'),
+      caption: pickLocalized(photo.caption, lang, ''),
     }));
-  }, [getSectionWorks, copy.frames, lang]);
+  }, [lang]);
 
-  const allGalleryCount = useMemo(() => {
-    const photoWorks = getSectionWorks('photography');
-    const weddingWorks = getSectionWorks('weddings');
-    const ids = new Set([
-      ...photoWorks.map((w) => w.id || w.image_url),
-      ...weddingWorks.map((w) => w.id || w.image_url),
-    ]);
-    return ids.size || frames.length;
-  }, [getSectionWorks, frames.length]);
+  const allGalleryCount = frames.length;
 
   // Combine editorial diptychs + weddings house into a single Jose Villa "The Book"-style tabbed 50/50 feature
   const chapters = useMemo(() => {
+    const chapterImages = [
+      '/editorial/family02.jpg',
+      '/editorial/event01.jpg',
+      '/editorial/birthday01.jpg',
+    ];
     const editorialChapters = (copy.diptychs || []).map((spread, idx) => ({
       id: spread.id,
       tabLabel: spread.eyebrow,
@@ -55,7 +53,7 @@ const Photography = () => {
       body: spread.body,
       noteTitle: spread.noteTitle,
       noteBody: spread.noteBody,
-      src: frames[idx]?.src || spread.src,
+      src: chapterImages[idx % chapterImages.length],
       ctaTo: null,
       ctaLabel: null,
     }));
@@ -70,16 +68,25 @@ const Photography = () => {
         body: copy.weddingsBridgeDesc,
         noteTitle: copy.disciplinesLabel,
         noteBody: (copy.services || []).join(' · '),
-        src: frames[frames.length - 1]?.src || '/gallery5.jpg',
+        src: '/editorial/wedding01.jpg',
         ctaTo: '/weddings',
         ctaLabel: copy.weddingsBridgeCta,
       },
     ];
-  }, [copy.diptychs, copy.weddingsBridgeTitle, copy.weddingsBridgeKicker, copy.weddingsBridgeDesc, copy.weddingsBridgeCta, copy.disciplinesLabel, copy.services, frames]);
+  }, [copy.diptychs, copy.weddingsBridgeTitle, copy.weddingsBridgeKicker, copy.weddingsBridgeDesc, copy.weddingsBridgeCta, copy.disciplinesLabel, copy.services]);
 
-  const heroPlates = useMemo(() => frames.slice(0, 5), [frames]);
-  const featuredTopPair = useMemo(() => frames.slice(1, 3), [frames]);
-  const featuredBottomTrio = useMemo(() => frames.slice(3, 6), [frames]);
+  const heroPlates = useMemo(
+    () => frames.filter((f) => f.featuredSlot === 'hero'),
+    [frames]
+  );
+  const featuredTopPair = useMemo(
+    () => frames.filter((f) => f.featuredSlot === 'pair'),
+    [frames]
+  );
+  const featuredBottomTrio = useMemo(
+    () => frames.filter((f) => f.featuredSlot === 'trio'),
+    [frames]
+  );
 
   const [heroIndex, setHeroIndex] = useState(0);
   const [activeChapterId, setActiveChapterId] = useState(null);

@@ -365,7 +365,7 @@ export const DEFAULT_CMS_DATA = {
   ],
   section_settings: {
     global: {
-      email: 'info@efectoagency.com',
+      email: 'dvcreativo@gmail.com',
       phone: '+1 (504) 453-4617',
       phoneHref: 'tel:+15044534617',
       location: 'Texas, US',

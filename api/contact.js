@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         from: 'Efecto Agency <info@efectoagency.com>',
-        to: 'dario@efectoagency.com',
+        to: 'dvcreativo@gmail.com',
         subject: `New ${type} Inquiry from ${name || contactInfo}`,
         html: htmlContent
       })

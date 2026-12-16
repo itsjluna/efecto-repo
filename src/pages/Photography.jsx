@@ -484,7 +484,7 @@ const Photography = () => {
               <h2 className="ref-section-title">{t.contact.heading}</h2>
               <p className="ref-contact-sub">{t.contact.description}</p>
               <p className="ref-contact-direct">
-                <a href={`mailto:${globalSettings.email}`}>{globalSettings.email}</a>
+                <a href="mailto:dvcreativo@gmail.com">dvcreativo@gmail.com</a>
                 <span> · {globalSettings.phone}</span>
               </p>
             </div>

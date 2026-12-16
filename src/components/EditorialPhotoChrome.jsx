@@ -108,8 +108,8 @@ export const EditorialPhotoFooter = () => {
         </div>
 
         <div className="ed-footer-col ed-footer-col--center">
-          <a href={`mailto:${globalSettings.email}`} className="ed-footer-link">
-            {globalSettings.email}
+          <a href="mailto:dvcreativo@gmail.com" className="ed-footer-link">
+            dvcreativo@gmail.com
           </a>
           <span className="ed-footer-meta">
             {globalSettings.phone} · {globalSettings.location || t.footer.location}

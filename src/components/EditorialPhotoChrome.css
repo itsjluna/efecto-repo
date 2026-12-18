@@ -21,6 +21,35 @@
   min-height: 100svh;
 }
 
+/* Restore crisp native OS mouse cursor (overrides global Cursor.css cursor: none !important) */
+body.editorial-photo-mode,
+body.editorial-photo-mode .ed-shell,
+body.editorial-photo-mode .ed-shell * {
+  cursor: auto !important;
+}
+
+body.editorial-photo-mode .ed-shell a,
+body.editorial-photo-mode .ed-shell a *,
+body.editorial-photo-mode .ed-shell button,
+body.editorial-photo-mode .ed-shell button * {
+  cursor: pointer !important;
+}
+
+body.editorial-photo-mode .ed-shell input,
+body.editorial-photo-mode .ed-shell textarea {
+  cursor: text !important;
+}
+
+body.editorial-photo-mode .ed-shell .edg-lb-canvas,
+body.editorial-photo-mode .ed-shell .edg-lb-canvas * {
+  cursor: zoom-in !important;
+}
+
+body.editorial-photo-mode .ed-shell .edg-lb-canvas.is-zoomed,
+body.editorial-photo-mode .ed-shell .edg-lb-canvas.is-zoomed * {
+  cursor: zoom-out !important;
+}
+
 /* Shared Editorial Primitives (used by both /photography and /photography/gallery) */
 .ed-main {
   background-color: #ffffff;

@@ -15,16 +15,15 @@ export const EditorialPhotoHeader = () => {
     const prevBodyBg = document.body.style.backgroundColor;
     document.documentElement.style.backgroundColor = '#ffffff';
     document.body.style.backgroundColor = '#ffffff';
+    document.body.classList.add('editorial-photo-mode');
     return () => {
       document.documentElement.style.backgroundColor = prevHtmlBg;
       document.body.style.backgroundColor = prevBodyBg;
+      document.body.classList.remove('editorial-photo-mode');
     };
   }, []);
 
   const navLinks = [
-    isGallery
-      ? { to: '/photography#gallery', label: t.nav.frames }
-      : { href: '#gallery', label: t.nav.frames },
     { to: '/photography/gallery', label: t.nav.gallery, active: isGallery },
     isGallery
       ? { to: '/photography#pricing', label: t.nav.packages }
@@ -56,7 +55,7 @@ export const EditorialPhotoHeader = () => {
     <header className="ed-header">
       <div className="ed-header-inner">
         <nav className="ed-nav ed-nav--left" aria-label="Primary photography navigation">
-          {navLinks.slice(0, 3).map(renderLink)}
+          {navLinks.slice(0, 2).map(renderLink)}
         </nav>
 
         <Link to="/photography" className="ed-wordmark" aria-label="Efecto Photography">
@@ -66,7 +65,7 @@ export const EditorialPhotoHeader = () => {
 
         <div className="ed-header-right">
           <nav className="ed-nav ed-nav--right" aria-label="Secondary photography navigation">
-            {navLinks.slice(3).map(renderLink)}
+            {navLinks.slice(2).map(renderLink)}
           </nav>
 
           <span className="ed-nav-divider" aria-hidden="true" />

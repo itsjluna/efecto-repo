@@ -8,8 +8,17 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { pickLocalized } from '../lib/cms';
-import { EDITORIAL_PHOTOS } from '../data/editorialPhotos';
+import {
+  EDITORIAL_GALLERIES,
+  EDITORIAL_HERO_PLATES,
+} from '../data/editorialPhotos';
 import './Photography.css';
+
+const GALLERY_SECTION_COPY = {
+  en: { title: 'Gallery', photos: 'photos', openAll: 'Open Gallery' },
+  es: { title: 'Galería', photos: 'fotos', openAll: 'Ver Galería' },
+  fr: { title: 'Galerie', photos: 'photos', openAll: 'Voir la Galerie' },
+};
 
 const Photography = () => {
   const { lang, t } = useLanguage();
@@ -18,27 +27,44 @@ const Photography = () => {
   const copy = t.photography;
   const quickBar = copy.quickBar;
   const overrides = sectionSettings.photography || {};
+  const galSectionCopy = GALLERY_SECTION_COPY[lang] || GALLERY_SECTION_COPY.en;
 
   const heroTitle = pickLocalized(overrides.heroTitle, lang, copy.heroTitle);
   const heroSubtitle = pickLocalized(overrides.heroSubtitle, lang, copy.heroSubtitle);
   const heroInfo = pickLocalized(overrides.heroInfo, lang, copy.heroInfo);
 
-  const frames = useMemo(() => {
-    return EDITORIAL_PHOTOS.map((photo) => ({
-      id: photo.id,
-      collection: photo.collection,
-      featuredSlot: photo.featuredSlot || null,
-      src: photo.src,
-      tag: pickLocalized(photo.tag, lang, 'PHOTOGRAPHY'),
-      meta: pickLocalized(photo.meta, lang, photo.year),
-      title: pickLocalized(photo.title, lang, 'Untitled'),
-      caption: pickLocalized(photo.caption, lang, ''),
+  const galleries = useMemo(() => {
+    return EDITORIAL_GALLERIES.map((gal) => ({
+      id: gal.id,
+      title: pickLocalized(gal.title, lang, gal.id),
+      subtitle: pickLocalized(gal.subtitle, lang, ''),
+      cover: gal.cover,
+      count: gal.photos.length,
     }));
   }, [lang]);
 
-  const allGalleryCount = frames.length;
+  const allPhotos = useMemo(() => {
+    return EDITORIAL_GALLERIES.flatMap((gal) => {
+      const galTitle = pickLocalized(gal.title, lang, gal.id);
+      return gal.photos.map((p, idx) => ({
+        ...p,
+        galleryId: gal.id,
+        galleryTitle: galTitle,
+        plateNumber: String(idx + 1).padStart(2, '0'),
+      }));
+    });
+  }, [lang]);
 
-  // Combine editorial diptychs + weddings house into a single Jose Villa "The Book"-style tabbed 50/50 feature
+  const heroPlates = useMemo(() => {
+    return EDITORIAL_HERO_PLATES.map((plate) => {
+      const gal = galleries.find((g) => g.id === plate.galleryId);
+      return {
+        ...plate,
+        galleryTitle: gal?.title || galSectionCopy.title,
+      };
+    });
+  }, [galleries, galSectionCopy.title]);
+
   const chapters = useMemo(() => {
     const chapterImages = [
       '/editorial/family02.jpg',
@@ -73,20 +99,15 @@ const Photography = () => {
         ctaLabel: copy.weddingsBridgeCta,
       },
     ];
-  }, [copy.diptychs, copy.weddingsBridgeTitle, copy.weddingsBridgeKicker, copy.weddingsBridgeDesc, copy.weddingsBridgeCta, copy.disciplinesLabel, copy.services]);
-
-  const heroPlates = useMemo(
-    () => frames.filter((f) => f.featuredSlot === 'hero'),
-    [frames]
-  );
-  const featuredTopPair = useMemo(
-    () => frames.filter((f) => f.featuredSlot === 'pair'),
-    [frames]
-  );
-  const featuredBottomTrio = useMemo(
-    () => frames.filter((f) => f.featuredSlot === 'trio'),
-    [frames]
-  );
+  }, [
+    copy.diptychs,
+    copy.weddingsBridgeTitle,
+    copy.weddingsBridgeKicker,
+    copy.weddingsBridgeDesc,
+    copy.weddingsBridgeCta,
+    copy.disciplinesLabel,
+    copy.services,
+  ]);
 
   const [heroIndex, setHeroIndex] = useState(0);
   const [activeChapterId, setActiveChapterId] = useState(null);
@@ -103,7 +124,7 @@ const Photography = () => {
   const activeHeroPlate = heroPlates[safeHeroIndex] || null;
   const activeChapter =
     chapters.find((c) => c.id === activeChapterId) || chapters[0] || null;
-  const activeFrame = lightboxIndex != null ? frames[lightboxIndex] : null;
+  const activeFrame = lightboxIndex != null ? allPhotos[lightboxIndex] : null;
 
   const pricing = copy.pricing;
   const allTiers = useMemo(() => (pricing?.tiers || []).slice(0, 4), [pricing]);
@@ -127,7 +148,7 @@ const Photography = () => {
     }
   }, [location.hash, location.state]);
 
-  const frameCount = frames.length;
+  const frameCount = allPhotos.length;
 
   const stepHero = (delta) => {
     if (!heroPlates.length) return;
@@ -167,7 +188,7 @@ const Photography = () => {
   }, [lightboxIndex, modalTier, frameCount]);
 
   const openLightboxBySrc = (src) => {
-    const idx = frames.findIndex((f) => f.src === src);
+    const idx = allPhotos.findIndex((f) => f.src === src);
     setLightboxIndex(idx >= 0 ? idx : 0);
   };
 
@@ -213,7 +234,7 @@ const Photography = () => {
       <EditorialPhotoHeader />
 
       <main className="ed-main">
-        {/* 1. Image-First Hero Showcase (Corbin Gurkin / Erich McVey / Benj Haisch pattern) */}
+        {/* 1. Image-First Hero Showcase */}
         {activeHeroPlate && (
           <section className="ref-hero" aria-label={heroTitle}>
             <div className="ref-hero-frame">
@@ -221,19 +242,22 @@ const Photography = () => {
                 type="button"
                 className="ed-plate-trigger ref-hero-img-btn"
                 onClick={() => openLightboxBySrc(activeHeroPlate.src)}
-                aria-label={activeHeroPlate.title}
+                aria-label={activeHeroPlate.galleryTitle}
               >
                 <img
                   src={activeHeroPlate.src}
-                  alt={activeHeroPlate.title}
+                  alt={activeHeroPlate.galleryTitle}
                   decoding="async"
                 />
               </button>
 
               <div className="ref-hero-bar">
-                <span className="ref-hero-caption">
-                  <em>{activeHeroPlate.title}</em> — {activeHeroPlate.tag}
-                </span>
+                <Link
+                  to={`/photography/gallery?gallery=${activeHeroPlate.galleryId}`}
+                  className="ref-hero-caption-link"
+                >
+                  {activeHeroPlate.galleryTitle}
+                </Link>
                 <div className="ref-hero-pager">
                   <button
                     type="button"
@@ -260,7 +284,7 @@ const Photography = () => {
           </section>
         )}
 
-        {/* 2. Centered Poetic Statement + Quiet Inline Links (Directly beneath Hero Image) */}
+        {/* 2. Centered Poetic Statement */}
         <section className="ref-statement">
           <div className="ed-container ed-container--narrow">
             <p className="ed-kicker">{heroTitle}</p>
@@ -277,83 +301,49 @@ const Photography = () => {
               </button>
               <Link to="/photography/gallery" className="ref-link-action">
                 <ImageIcon size={13} strokeWidth={1.5} aria-hidden="true" />
-                <span>
-                  {quickBar?.seeFullGallery || 'See Full Gallery'} ({String(allGalleryCount).padStart(2, '0')})
-                </span>
+                <span>{galSectionCopy.openAll}</span>
               </Link>
             </div>
           </div>
         </section>
 
-        {/* 3. Borderless Selected Works Gallery (2-Up Diptych + 3-Up Folio, before Pricing) */}
+        {/* 3. Independent Event / Category Galleries (Tight Grid) */}
         <section id="gallery" className="ref-section">
           <div className="ed-container">
             <div className="ref-section-head">
-              <div>
-                <p className="ed-kicker">{copy.contactSheetLabel}</p>
-                <h2 className="ref-section-title">{copy.contactSheetHeading}</h2>
-              </div>
+              <h2 className="ref-section-title">{galSectionCopy.title}</h2>
               <Link to="/photography/gallery" className="ref-underlined-link">
                 <ImageIcon size={13} strokeWidth={1.5} aria-hidden="true" />
-                <span>{quickBar?.seeFullGallery || 'See Full Gallery'}</span>
+                <span>{galSectionCopy.openAll}</span>
               </Link>
             </div>
 
-            {featuredTopPair.length > 0 && (
-              <div className="ref-folio-pair">
-                {featuredTopPair.map((frame) => (
-                  <figure key={frame.id} className="ref-folio-figure">
-                    <button
-                      type="button"
-                      className="ed-plate-trigger ref-folio-media ref-folio-media--pair"
-                      onClick={() => openLightboxBySrc(frame.src)}
-                      aria-label={frame.title}
-                    >
-                      <img src={frame.src} alt={frame.title} loading="lazy" decoding="async" />
-                    </button>
-                    <figcaption className="ref-folio-caption">
-                      <span className="ref-folio-title">{frame.title}</span>
-                      <span className="ref-folio-tag">{frame.tag}</span>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
-
-            {featuredBottomTrio.length > 0 && (
-              <div className="ref-folio-trio">
-                {featuredBottomTrio.map((frame) => (
-                  <figure key={frame.id} className="ref-folio-figure">
-                    <button
-                      type="button"
-                      className="ed-plate-trigger ref-folio-media ref-folio-media--trio"
-                      onClick={() => openLightboxBySrc(frame.src)}
-                      aria-label={frame.title}
-                    >
-                      <img src={frame.src} alt={frame.title} loading="lazy" decoding="async" />
-                    </button>
-                    <figcaption className="ref-folio-caption">
-                      <span className="ref-folio-title">{frame.title}</span>
-                      <span className="ref-folio-tag">{frame.tag}</span>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
-
-            <div className="ref-folio-foot">
-              <Link to="/photography/gallery" className="ref-underlined-link">
-                <ImageIcon size={13} strokeWidth={1.5} aria-hidden="true" />
-                <span>
-                  {quickBar?.galleryCta || 'View Full Gallery'} — {String(allGalleryCount).padStart(2, '0')}{' '}
-                  {quickBar?.framesUnit || 'frames'}
-                </span>
-              </Link>
+            <div className="ref-galleries-grid">
+              {galleries.map((gal) => (
+                <Link
+                  key={gal.id}
+                  to={`/photography/gallery?gallery=${gal.id}`}
+                  className="ref-gallery-card"
+                >
+                  <div className="ref-gallery-cover">
+                    <img src={gal.cover} alt={gal.title} loading="lazy" decoding="async" />
+                  </div>
+                  <div className="ref-gallery-meta">
+                    <div>
+                      <h3>{gal.title}</h3>
+                      <p>{gal.subtitle}</p>
+                    </div>
+                    <span className="ref-gallery-count">
+                      {String(gal.count).padStart(2, '0')} {galSectionCopy.photos}
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* 4. Jose Villa "The Book"-Inspired Single 50/50 Editorial Feature Spread */}
+        {/* 4. Jose Villa "The Book"-Inspired Single 50/50 Editorial Spread */}
         {activeChapter && (
           <section id="services" className="ref-section ref-section--paper">
             <div className="ed-container">
@@ -422,7 +412,7 @@ const Photography = () => {
           </section>
         )}
 
-        {/* 5. Open Hairline Investment & Packages Index (4 Flagship Packages) */}
+        {/* 5. Open Hairline Investment Index (4 Flagship Packages) */}
         {pricing && allTiers.length > 0 && (
           <section id="pricing" className="ref-section">
             <div className="ed-container ref-rates-container">
@@ -476,7 +466,7 @@ const Photography = () => {
           </section>
         )}
 
-        {/* 6. Quiet Centered Editorial Inquiry (Jose Villa / Corbin Gurkin Contact Pattern) */}
+        {/* 6. Quiet Centered Editorial Inquiry */}
         <section id="contact" className="ref-section ref-section--ruled">
           <div className="ed-container ref-contact-container">
             <div className="ref-contact-head">
@@ -620,14 +610,14 @@ const Photography = () => {
           className="ed-lightbox"
           role="dialog"
           aria-modal="true"
-          aria-label={activeFrame.title}
+          aria-label={`${activeFrame.galleryTitle} ${activeFrame.plateNumber}`}
           onClick={() => setLightboxIndex(null)}
         >
           <div className="ed-lightbox-inner" onClick={(e) => e.stopPropagation()}>
             <div className="ed-lightbox-top">
               <span className="ed-kicker">
-                {String(lightboxIndex + 1).padStart(2, '0')} / {String(frames.length).padStart(2, '0')} ·{' '}
-                {activeFrame.tag}
+                {activeFrame.galleryTitle} · {String(lightboxIndex + 1).padStart(2, '0')} /{' '}
+                {String(allPhotos.length).padStart(2, '0')}
               </span>
               <button
                 type="button"
@@ -651,7 +641,7 @@ const Photography = () => {
 
               <img
                 src={activeFrame.src}
-                alt={activeFrame.title}
+                alt={`${activeFrame.galleryTitle} ${activeFrame.plateNumber}`}
                 className="ed-lightbox-img"
               />
 
@@ -663,11 +653,6 @@ const Photography = () => {
               >
                 <ArrowRight size={20} strokeWidth={1.3} />
               </button>
-            </div>
-
-            <div className="ed-lightbox-caption">
-              <h3>{activeFrame.title}</h3>
-              {activeFrame.caption && <p>{activeFrame.caption}</p>}
             </div>
           </div>
         </div>

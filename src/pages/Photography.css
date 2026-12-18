@@ -72,19 +72,17 @@
   border-bottom: 1px solid var(--ed-rule);
 }
 
-.ref-hero-caption {
+.ref-hero-caption-link {
   font-family: var(--ed-font-serif);
-  font-size: 0.98rem;
-  color: var(--ed-ink-soft);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 1rem;
+  font-style: italic;
+  color: #191817;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
 }
 
-.ref-hero-caption em {
-  color: #191817;
-  font-style: italic;
+.ref-hero-caption-link:hover {
+  border-bottom-color: #191817;
 }
 
 .ref-hero-pager {
@@ -226,63 +224,72 @@
   margin-top: 0.25rem;
 }
 
-.ref-folio-pair {
+.ref-galleries-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 2.2vw, 2rem);
-  margin-bottom: clamp(1.25rem, 2.5vw, 2.25rem);
+  gap: 0.75rem;
 }
 
-.ref-folio-trio {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 2.2vw, 2rem);
-}
-
-.ref-folio-figure {
+.ref-gallery-card {
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--ed-rule);
+  background: #ffffff;
+  text-decoration: none;
+  color: #191817;
 }
 
-.ref-folio-media--pair img {
-  aspect-ratio: 4 / 3;
+.ref-gallery-card:hover {
+  border-color: #191817;
+  color: #191817;
+}
+
+.ref-gallery-cover {
+  width: 100%;
+  overflow: hidden;
+  background: #faf9f7;
+}
+
+.ref-gallery-cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
   object-position: center 22%;
 }
 
-.ref-folio-media--trio img {
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: center 20%;
-}
-
-.ref-folio-caption {
+.ref-gallery-meta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.6rem;
-  padding-top: 0.65rem;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
 }
 
-.ref-folio-title {
+.ref-gallery-meta h3 {
   font-family: var(--ed-font-serif);
-  font-size: 1.05rem;
+  font-size: 1.4rem;
+  font-weight: 400;
   font-style: italic;
+  line-height: 1.12;
   color: #191817;
 }
 
-.ref-folio-tag {
+.ref-gallery-meta p {
+  margin-top: 0.18rem;
+  font-family: var(--ed-font-serif);
+  font-size: 0.92rem;
+  color: var(--ed-ink-soft);
+}
+
+.ref-gallery-count {
   font-family: var(--ed-font-sans);
   font-size: 0.56rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ed-ink-muted);
-}
-
-.ref-folio-foot {
-  display: flex;
-  justify-content: center;
-  margin-top: clamp(2rem, 4vh, 3rem);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ----------------------------------------------------------------------------
@@ -818,14 +825,9 @@
     height: clamp(240px, 46vh, 380px);
   }
 
-  .ref-folio-pair,
-  .ref-folio-trio {
+  .ref-galleries-grid {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .ref-folio-media--trio img {
-    aspect-ratio: 4 / 3;
+    gap: 0.65rem;
   }
 
   .ref-rate-row {

@@ -63,6 +63,31 @@
   display: block;
 }
 
+.ref-hero-img-btn:hover img {
+  opacity: 0.95;
+}
+
+.ref-hero-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ref-hero-dot {
+  box-sizing: content-box;
+  width: 18px;
+  height: 2px;
+  padding: 6px 0;
+  border: none;
+  background-clip: content-box;
+  background-color: #d6d2c9;
+}
+
+.ref-hero-dot.is-active {
+  width: 28px;
+  background-color: #191817;
+}
+
 .ref-hero-bar {
   display: flex;
   align-items: center;
@@ -258,6 +283,10 @@
   object-position: center 22%;
 }
 
+.ref-gallery-card:hover .ref-gallery-cover img {
+  opacity: 0.92;
+}
+
 .ref-gallery-meta {
   display: flex;
   align-items: baseline;
@@ -345,7 +374,7 @@
 .ref-book-media img {
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center 18%;
 }
 
 .ref-book-copy {

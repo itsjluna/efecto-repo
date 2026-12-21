@@ -173,6 +173,10 @@
   object-position: center 22%;
 }
 
+.edg-album-card:hover .edg-album-cover img {
+  opacity: 0.92;
+}
+
 .edg-album-meta {
   display: flex;
   align-items: baseline;
@@ -207,25 +211,36 @@
   flex-shrink: 0;
 }
 
-/* LEVEL 2: Tight Photo Wall Inside an Independent Gallery */
+/* LEVEL 2: Tight Photo Wall Inside an Independent Gallery (Preserves True Aspect Ratios) */
 .edg-photos-section {
   padding: clamp(1.15rem, 2.5vh, 1.75rem) 0 clamp(2.5rem, 5vh, 3.5rem);
 }
 
 .edg-tight-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.55rem;
 }
 
 .edg-photo-tile {
   position: relative;
+  grid-column: span 3;
   background: #faf9f7;
   overflow: hidden;
 }
 
+.edg-photo-tile--lead,
 .edg-photo-tile--wide {
   grid-column: 1 / -1;
+}
+
+.edg-photo-tile--third {
+  grid-column: span 2;
+}
+
+.edg-photo-tile--portrait {
+  grid-column: span 3;
+  grid-row: span 2;
 }
 
 .edg-photo-btn {
@@ -241,13 +256,50 @@
   display: block;
 }
 
-.edg-photo-tile--wide .edg-photo-btn img {
-  aspect-ratio: 21 / 9;
+.edg-photo-btn:hover img {
+  opacity: 0.93;
 }
 
-.edg-photo-tile--portrait .edg-photo-btn img {
+/* Panoramic group photo: show full natural width so no person on either edge is cropped */
+.edg-photo-tile--wide .edg-photo-btn img {
+  aspect-ratio: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Lead horizontal plate: crisp wide framing without cutting heads */
+.edg-photo-tile--lead .edg-photo-btn img {
   aspect-ratio: 3 / 2;
-  object-position: center 18%;
+  max-height: 74vh;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+/* True vertical portrait slot: preserves full vertical frame alongside 2 stacked landscapes */
+.edg-photo-tile--portrait .edg-photo-btn img {
+  aspect-ratio: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+}
+
+/* Favorites dynamic masonry wall (any subset of photos, zero cropping) */
+.edg-tight-grid--favorites {
+  display: block;
+  column-count: 2;
+  column-gap: 0.55rem;
+}
+
+.edg-tight-grid--favorites .edg-photo-tile {
+  break-inside: avoid;
+  margin-bottom: 0.55rem;
+}
+
+.edg-tight-grid--favorites .edg-photo-btn img {
+  aspect-ratio: auto;
+  height: auto;
+  max-height: none;
+  object-fit: cover;
 }
 
 .edg-tile-heart {
@@ -256,12 +308,25 @@
   right: 0.6rem;
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(25, 24, 23, 0.2);
-  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(25, 24, 23, 0.22);
+  background: rgba(255, 255, 255, 0.9);
   color: #191817;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Hide heart until hover/focus on desktop (unless already favorited) */
+@media (hover: hover) {
+  .edg-tile-heart {
+    opacity: 0;
+  }
+
+  .edg-photo-tile:hover .edg-tile-heart,
+  .edg-photo-tile:focus-within .edg-tile-heart,
+  .edg-tile-heart.is-favorited {
+    opacity: 1;
+  }
 }
 
 .edg-tile-heart.is-favorited {
@@ -581,14 +646,37 @@
     justify-content: flex-start;
   }
 
-  .edg-directory-grid,
-  .edg-tight-grid {
+  .edg-directory-grid {
     grid-template-columns: 1fr;
     gap: 0.65rem;
   }
 
-  .edg-photo-tile--wide .edg-photo-btn img {
-    aspect-ratio: 3 / 2;
+  .edg-tight-grid {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .edg-photo-tile,
+  .edg-photo-tile--lead,
+  .edg-photo-tile--wide,
+  .edg-photo-tile--third,
+  .edg-photo-tile--portrait {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  /* On mobile, every photo shows its true natural orientation uncropped */
+  .edg-photo-btn img,
+  .edg-photo-tile--lead .edg-photo-btn img,
+  .edg-photo-tile--wide .edg-photo-btn img,
+  .edg-photo-tile--portrait .edg-photo-btn img {
+    aspect-ratio: auto;
+    height: auto;
+    max-height: none;
+  }
+
+  .edg-tight-grid--favorites {
+    column-count: 1;
   }
 
   .edg-lb-stage {

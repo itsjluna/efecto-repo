@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Image as ImageIcon, X } from 'lucide-react';
 import {
@@ -67,9 +67,8 @@ const Photography = () => {
 
   const chapters = useMemo(() => {
     const chapterImages = [
-      '/editorial/family02.jpg',
-      '/editorial/event01.jpg',
-      '/editorial/birthday01.jpg',
+      { src: '/editorial/family02.jpg', galleryId: 'family' },
+      { src: '/editorial/event01.jpg', galleryId: 'events' },
     ];
     const editorialChapters = (copy.diptychs || []).map((spread, idx) => ({
       id: spread.id,
@@ -79,9 +78,9 @@ const Photography = () => {
       body: spread.body,
       noteTitle: spread.noteTitle,
       noteBody: spread.noteBody,
-      src: chapterImages[idx % chapterImages.length],
-      ctaTo: null,
-      ctaLabel: null,
+      src: chapterImages[idx % chapterImages.length].src,
+      ctaTo: `/photography/gallery?gallery=${chapterImages[idx % chapterImages.length].galleryId}`,
+      ctaLabel: galSectionCopy.openAll,
     }));
 
     return [
@@ -95,7 +94,7 @@ const Photography = () => {
         noteTitle: copy.disciplinesLabel,
         noteBody: (copy.services || []).join(' · '),
         src: '/editorial/wedding01.jpg',
-        ctaTo: '/weddings',
+        ctaTo: '/photography/gallery?gallery=weddings',
         ctaLabel: copy.weddingsBridgeCta,
       },
     ];
@@ -107,6 +106,7 @@ const Photography = () => {
     copy.weddingsBridgeCta,
     copy.disciplinesLabel,
     copy.services,
+    galSectionCopy.openAll,
   ]);
 
   const [heroIndex, setHeroIndex] = useState(0);
@@ -119,6 +119,7 @@ const Photography = () => {
     message: location.state?.prefillMessage || '',
   }));
   const [formStatus, setFormStatus] = useState('idle');
+  const heroTouchRef = useRef(null);
 
   const safeHeroIndex = heroPlates.length ? heroIndex % heroPlates.length : 0;
   const activeHeroPlate = heroPlates[safeHeroIndex] || null;
@@ -153,6 +154,21 @@ const Photography = () => {
   const stepHero = (delta) => {
     if (!heroPlates.length) return;
     setHeroIndex((prev) => (prev + delta + heroPlates.length) % heroPlates.length);
+  };
+
+  const handleHeroTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    heroTouchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+
+  const handleHeroTouchEnd = (e) => {
+    if (!heroTouchRef.current || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - heroTouchRef.current.x;
+    const dy = e.changedTouches[0].clientY - heroTouchRef.current.y;
+    heroTouchRef.current = null;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      stepHero(dx < 0 ? 1 : -1);
+    }
   };
 
   const stepLightbox = (delta) => {
@@ -234,10 +250,14 @@ const Photography = () => {
       <EditorialPhotoHeader />
 
       <main className="ed-main">
-        {/* 1. Image-First Hero Showcase */}
+        {/* 1. Image-First Hero Showcase (with touch swipe + hairline plate jump) */}
         {activeHeroPlate && (
           <section className="ref-hero" aria-label={heroTitle}>
-            <div className="ref-hero-frame">
+            <div
+              className="ref-hero-frame"
+              onTouchStart={handleHeroTouchStart}
+              onTouchEnd={handleHeroTouchEnd}
+            >
               <button
                 type="button"
                 className="ed-plate-trigger ref-hero-img-btn"
@@ -258,6 +278,21 @@ const Photography = () => {
                 >
                   {activeHeroPlate.galleryTitle}
                 </Link>
+
+                <div className="ref-hero-dots" role="tablist" aria-label={heroTitle}>
+                  {heroPlates.map((plate, idx) => (
+                    <button
+                      key={plate.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === safeHeroIndex}
+                      aria-label={`${plate.galleryTitle} ${idx + 1}`}
+                      className={`ref-hero-dot ${idx === safeHeroIndex ? 'is-active' : ''}`}
+                      onClick={() => setHeroIndex(idx)}
+                    />
+                  ))}
+                </div>
+
                 <div className="ref-hero-pager">
                   <button
                     type="button"

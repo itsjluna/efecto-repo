@@ -9,7 +9,7 @@ export const EDITORIAL_GALLERIES = [
     },
     cover: '/editorial/wedding04.jpg',
     photos: [
-      { id: 'weddings-01', src: '/editorial/wedding04.jpg', aspect: 'landscape' },
+      { id: 'weddings-01', src: '/editorial/wedding04.jpg', aspect: 'lead' },
       { id: 'weddings-02', src: '/editorial/wedding01.jpg', aspect: 'portrait' },
       { id: 'weddings-03', src: '/editorial/wedding02.jpg', aspect: 'landscape' },
       { id: 'weddings-04', src: '/editorial/wedding03.jpg', aspect: 'landscape' },
@@ -25,7 +25,7 @@ export const EDITORIAL_GALLERIES = [
     },
     cover: '/editorial/family01.jpg',
     photos: [
-      { id: 'family-01', src: '/editorial/family01.jpg', aspect: 'landscape' },
+      { id: 'family-01', src: '/editorial/family01.jpg', aspect: 'lead' },
       { id: 'family-02', src: '/editorial/family02.jpg', aspect: 'landscape' },
       { id: 'family-03', src: '/editorial/family03.jpg', aspect: 'landscape' },
     ],
@@ -40,10 +40,10 @@ export const EDITORIAL_GALLERIES = [
     },
     cover: '/editorial/event03.jpg',
     photos: [
-      { id: 'events-01', src: '/editorial/event03.jpg', aspect: 'landscape' },
-      { id: 'events-02', src: '/editorial/event01.jpg', aspect: 'wide' },
-      { id: 'events-03', src: '/editorial/event02.jpg', aspect: 'landscape' },
-      { id: 'events-04', src: '/editorial/event04.jpg', aspect: 'landscape' },
+      { id: 'events-01', src: '/editorial/event01.jpg', aspect: 'wide' },
+      { id: 'events-02', src: '/editorial/event03.jpg', aspect: 'third' },
+      { id: 'events-03', src: '/editorial/event02.jpg', aspect: 'third' },
+      { id: 'events-04', src: '/editorial/event04.jpg', aspect: 'third' },
     ],
   },
   {

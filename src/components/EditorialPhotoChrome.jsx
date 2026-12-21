@@ -120,7 +120,7 @@ export const EditorialPhotoFooter = () => {
             <Link to="/" className="ed-footer-link">
               ← Efecto Agency
             </Link>
-            <Link to="/weddings" className="ed-footer-link">
+            <Link to="/photography/gallery?gallery=weddings" className="ed-footer-link">
               {t.photography.weddingsBridgeTitle}
             </Link>
           </div>

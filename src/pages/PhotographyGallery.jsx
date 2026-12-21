@@ -547,7 +547,9 @@ const PhotographyGallery = () => {
                   </button>
                 </div>
               ) : (
-                <div className="edg-tight-grid">
+                <div
+                  className={`edg-tight-grid ${isFavoritesView ? 'edg-tight-grid--favorites' : ''}`}
+                >
                   {displayedPhotos.map((photo) => {
                     const isFav = favorites.includes(photo.id);
                     return (

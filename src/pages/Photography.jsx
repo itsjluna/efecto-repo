@@ -8,10 +8,8 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { pickLocalized } from '../lib/cms';
-import {
-  EDITORIAL_GALLERIES,
-  EDITORIAL_HERO_PLATES,
-} from '../data/editorialPhotos';
+import { EDITORIAL_HERO_PLATES } from '../data/editorialPhotos';
+import { galleryClient, getDefaultSeedGalleries } from '../lib/galleries';
 import './Photography.css';
 
 const GALLERY_SECTION_COPY = {
@@ -33,37 +31,67 @@ const Photography = () => {
   const heroSubtitle = pickLocalized(overrides.heroSubtitle, lang, copy.heroSubtitle);
   const heroInfo = pickLocalized(overrides.heroInfo, lang, copy.heroInfo);
 
+  const [rawGalleries, setRawGalleries] = useState(getDefaultSeedGalleries);
+  const [rawHeroPlates, setRawHeroPlates] = useState(EDITORIAL_HERO_PLATES);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await galleryClient.fetchPublicGalleries();
+        if (!active) return;
+        if (Array.isArray(res.galleries) && res.galleries.length > 0) {
+          setRawGalleries(res.galleries);
+        }
+        if (Array.isArray(res.heroPlates) && res.heroPlates.length > 0) {
+          setRawHeroPlates(res.heroPlates);
+        }
+      } catch {
+        // Keep starter galleries on network fallback
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const galleries = useMemo(() => {
-    return EDITORIAL_GALLERIES.map((gal) => ({
-      id: gal.id,
-      title: pickLocalized(gal.title, lang, gal.id),
-      subtitle: pickLocalized(gal.subtitle, lang, ''),
-      cover: gal.cover,
-      count: gal.photos.length,
-    }));
-  }, [lang]);
+    return rawGalleries
+      .filter((gal) => gal.visibility !== 'private' && gal.published !== false && gal.featured_on_home !== false)
+      .map((gal) => ({
+        id: gal.slug || gal.id,
+        title: pickLocalized(gal.title, lang, gal.slug || gal.id),
+        subtitle: pickLocalized(gal.subtitle, lang, ''),
+        cover: gal.cover || gal.cover_url || gal.photos?.[0]?.src || '',
+        count: (gal.photos || []).length,
+      }));
+  }, [rawGalleries, lang]);
 
   const allPhotos = useMemo(() => {
-    return EDITORIAL_GALLERIES.flatMap((gal) => {
-      const galTitle = pickLocalized(gal.title, lang, gal.id);
-      return gal.photos.map((p, idx) => ({
-        ...p,
-        galleryId: gal.id,
-        galleryTitle: galTitle,
-        plateNumber: String(idx + 1).padStart(2, '0'),
-      }));
-    });
-  }, [lang]);
+    return rawGalleries
+      .filter((gal) => gal.visibility !== 'private' && gal.published !== false)
+      .flatMap((gal) => {
+        const galSlug = gal.slug || gal.id;
+        const galTitle = pickLocalized(gal.title, lang, galSlug);
+        return (gal.photos || []).map((p, idx) => ({
+          ...p,
+          src: p.src || p.image_url,
+          galleryId: galSlug,
+          galleryTitle: galTitle,
+          plateNumber: String(idx + 1).padStart(2, '0'),
+        }));
+      });
+  }, [rawGalleries, lang]);
 
   const heroPlates = useMemo(() => {
-    return EDITORIAL_HERO_PLATES.map((plate) => {
+    return rawHeroPlates.map((plate) => {
       const gal = galleries.find((g) => g.id === plate.galleryId);
       return {
         ...plate,
         galleryTitle: gal?.title || galSectionCopy.title,
       };
     });
-  }, [galleries, galSectionCopy.title]);
+  }, [rawHeroPlates, galleries, galSectionCopy.title]);
 
   const chapters = useMemo(() => {
     const chapterImages = [

@@ -5,8 +5,11 @@ import {
   ArrowRight,
   Check,
   Copy,
+  Download,
   Heart,
+  KeyRound,
   Link2,
+  Lock,
   Pause,
   Play,
   Trash2,
@@ -20,7 +23,11 @@ import {
 } from '../components/EditorialPhotoChrome';
 import { useLanguage } from '../context/LanguageContext';
 import { pickLocalized } from '../lib/cms';
-import { EDITORIAL_GALLERIES } from '../data/editorialPhotos';
+import {
+  extractInviteToken,
+  galleryClient,
+  getDefaultSeedGalleries,
+} from '../lib/galleries';
 import './PhotographyGallery.css';
 
 const STORAGE_KEY = 'efecto_gallery_selects_v1';
@@ -39,7 +46,30 @@ const UI_COPY = {
     selects: 'Selects',
     slideshow: 'Slideshow',
     pause: 'Pause',
+    download: 'Download',
     emptyFavs: 'No photos saved yet. Tap the heart on any photograph to build your selection.',
+    privateAlbumBtn: 'Private Album',
+    privateBadge: 'Private Invitation',
+    privateModalTitle: 'Open a Private Album',
+    privateModalSub: 'Paste the invitation link or access code shared by Efecto Studio.',
+    privateCodeLabel: 'Invitation Code or Link',
+    privateCodePlaceholder: 'Paste invite link or code...',
+    privateOpenCta: 'Open Album',
+    passcodeKicker: 'Protected Client Album',
+    passcodeTitle: 'Enter Invitation Passcode',
+    passcodeSub: 'This private collection is protected with a passcode.',
+    passcodeLabel: 'Passcode',
+    passcodePlaceholder: 'Enter passcode...',
+    passcodeUnlock: 'Unlock Album',
+    passcodeChecking: 'Verifying...',
+    passcodeInvalid: 'Incorrect passcode. Please try again.',
+    inviteLoading: 'Opening private invitation...',
+    inviteExpiredTitle: 'Invitation Expired',
+    inviteExpiredBody: 'This private album invitation has expired. Please contact Efecto Studio for a new link.',
+    inviteNotFoundTitle: 'Invitation Not Found',
+    inviteNotFoundBody: 'We could not find a private album matching this invitation code.',
+    tryAnotherCode: 'Try Another Code',
+    publicGalleriesLink: 'Public Galleries',
   },
   es: {
     pageTitle: 'Galería',
@@ -53,7 +83,30 @@ const UI_COPY = {
     selects: 'Selección',
     slideshow: 'Proyección',
     pause: 'Pausar',
+    download: 'Descargar',
     emptyFavs: 'Aún no has guardado favoritos. Toca el corazón en cualquier foto para armar tu selección.',
+    privateAlbumBtn: 'Álbum Privado',
+    privateBadge: 'Invitación Privada',
+    privateModalTitle: 'Abrir Álbum Privado',
+    privateModalSub: 'Pega el enlace de invitación o código compartido por Efecto Studio.',
+    privateCodeLabel: 'Código o Enlace de Invitación',
+    privateCodePlaceholder: 'Pega tu enlace o código...',
+    privateOpenCta: 'Abrir Álbum',
+    passcodeKicker: 'Álbum Privado de Cliente',
+    passcodeTitle: 'Ingresa el Código de Acceso',
+    passcodeSub: 'Esta colección privada está protegida con contraseña.',
+    passcodeLabel: 'Contraseña / PIN',
+    passcodePlaceholder: 'Ingresa la contraseña...',
+    passcodeUnlock: 'Desbloquear Álbum',
+    passcodeChecking: 'Verificando...',
+    passcodeInvalid: 'Contraseña incorrecta. Intenta de nuevo.',
+    inviteLoading: 'Abriendo invitación privada...',
+    inviteExpiredTitle: 'Invitación Expirada',
+    inviteExpiredBody: 'Esta invitación ha expirado. Contacta a Efecto Studio para recibir un nuevo enlace.',
+    inviteNotFoundTitle: 'Invitación No Encontrada',
+    inviteNotFoundBody: 'No encontramos un álbum privado con este código de invitación.',
+    tryAnotherCode: 'Intentar Otro Código',
+    publicGalleriesLink: 'Galerías Públicas',
   },
   fr: {
     pageTitle: 'Galerie',
@@ -67,7 +120,30 @@ const UI_COPY = {
     selects: 'Sélection',
     slideshow: 'Diaporama',
     pause: 'Pause',
+    download: 'Télécharger',
     emptyFavs: 'Aucun favori pour le moment. Touchez le cœur sur une photo pour créer votre sélection.',
+    privateAlbumBtn: 'Album Privé',
+    privateBadge: 'Invitation Privée',
+    privateModalTitle: 'Ouvrir un Album Privé',
+    privateModalSub: 'Collez le lien d’invitation ou le code partagé par Efecto Studio.',
+    privateCodeLabel: 'Code ou Lien d’Invitation',
+    privateCodePlaceholder: 'Collez le lien ou le code...',
+    privateOpenCta: 'Ouvrir l’Album',
+    passcodeKicker: 'Album Client Protégé',
+    passcodeTitle: 'Entrez le Code d’Accès',
+    passcodeSub: 'Cette collection privée est protégée par un code.',
+    passcodeLabel: 'Code d’Accès',
+    passcodePlaceholder: 'Entrez le code...',
+    passcodeUnlock: 'Déverrouiller',
+    passcodeChecking: 'Vérification...',
+    passcodeInvalid: 'Code incorrect. Veuillez réessayer.',
+    inviteLoading: 'Ouverture de l’invitation privée...',
+    inviteExpiredTitle: 'Invitation Expirée',
+    inviteExpiredBody: 'Cette invitation a expiré. Veuillez contacter Efecto Studio pour un nouveau lien.',
+    inviteNotFoundTitle: 'Invitation Introuvable',
+    inviteNotFoundBody: 'Aucun album privé ne correspond à ce code d’invitation.',
+    tryAnotherCode: 'Essayer un Autre Code',
+    publicGalleriesLink: 'Galeries Publiques',
   },
 };
 
@@ -85,6 +161,31 @@ function loadSavedSelects() {
   }
 }
 
+function formatGalleryForView(gal, lang) {
+  const galSlug = gal.slug || gal.id;
+  const galTitle = pickLocalized(gal.title, lang, galSlug);
+  return {
+    id: galSlug,
+    dbId: gal.id,
+    slug: galSlug,
+    title: galTitle,
+    subtitle: pickLocalized(gal.subtitle, lang, ''),
+    eventDate: gal.event_date || '',
+    location: gal.location || '',
+    visibility: gal.visibility === 'private' ? 'private' : 'public',
+    allowDownloads: gal.allow_downloads !== false,
+    cover: gal.cover || gal.cover_url || gal.photos?.[0]?.src || '',
+    photos: (gal.photos || []).map((p, idx) => ({
+      ...p,
+      src: p.src || p.image_url,
+      galleryId: galSlug,
+      galleryTitle: galTitle,
+      allowDownloads: gal.allow_downloads !== false,
+      plateNumber: String(idx + 1).padStart(2, '0'),
+    })),
+  };
+}
+
 const PhotographyGallery = () => {
   const { lang, t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -93,32 +194,123 @@ const PhotographyGallery = () => {
   const gCopy = photoCopy.fullGallery;
   const ui = UI_COPY[lang] || UI_COPY.en;
 
-  const galleries = useMemo(() => {
-    return EDITORIAL_GALLERIES.map((gal) => {
-      const galTitle = pickLocalized(gal.title, lang, gal.id);
-      return {
-        id: gal.id,
-        title: galTitle,
-        subtitle: pickLocalized(gal.subtitle, lang, ''),
-        cover: gal.cover,
-        photos: gal.photos.map((p, idx) => ({
-          ...p,
-          galleryId: gal.id,
-          galleryTitle: galTitle,
-          plateNumber: String(idx + 1).padStart(2, '0'),
-        })),
-      };
-    });
-  }, [lang]);
+  // Dynamic public galleries (instant seed fallback, synced with Supabase / Local DB)
+  const [rawPublicGalleries, setRawPublicGalleries] = useState(getDefaultSeedGalleries);
 
-  const allPhotos = useMemo(() => galleries.flatMap((g) => g.photos), [galleries]);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await galleryClient.fetchPublicGalleries();
+        if (active && Array.isArray(res.galleries) && res.galleries.length > 0) {
+          setRawPublicGalleries(res.galleries);
+        }
+      } catch {
+        // Keep starter galleries on error
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Private Invitation Mode (?invite=<token>)
+  const inviteToken = (searchParams.get('invite') || '').trim();
+  const [inviteState, setInviteState] = useState({
+    token: '',
+    status: 'idle',
+    rawGallery: null,
+    title: null,
+    subtitle: null,
+    invalidPasscode: false,
+  });
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [passcodeSubmitting, setPasscodeSubmitting] = useState(false);
+
+  // Private Code Entry Modal
+  const [codeModalOpen, setCodeModalOpen] = useState(false);
+  const [codeModalInput, setCodeModalInput] = useState('');
+
+  useEffect(() => {
+    if (!inviteToken) return;
+    let active = true;
+    (async () => {
+      try {
+        const res = await galleryClient.unlockInvitedGallery(inviteToken, '');
+        if (!active) return;
+        setInviteState({
+          token: inviteToken,
+          status: res.status || 'not_found',
+          rawGallery: res.gallery || null,
+          title: res.title || null,
+          subtitle: res.subtitle || null,
+          invalidPasscode: Boolean(res.invalid_passcode),
+        });
+      } catch {
+        if (!active) return;
+        setInviteState({
+          token: inviteToken,
+          status: 'not_found',
+          rawGallery: null,
+          title: null,
+          subtitle: null,
+          invalidPasscode: false,
+        });
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [inviteToken]);
+
+  const effectiveInviteState = useMemo(() => {
+    if (!inviteToken) {
+      return { status: 'idle', rawGallery: null, title: null, subtitle: null, invalidPasscode: false };
+    }
+    if (inviteState.token !== inviteToken) {
+      return {
+        status: 'loading',
+        rawGallery: null,
+        title: null,
+        subtitle: null,
+        invalidPasscode: false,
+      };
+    }
+    return inviteState;
+  }, [inviteToken, inviteState]);
+
+  const galleries = useMemo(
+    () =>
+      rawPublicGalleries
+        .filter((gal) => gal.visibility !== 'private' && gal.published !== false)
+        .map((gal) => formatGalleryForView(gal, lang)),
+    [rawPublicGalleries, lang]
+  );
+
+  const invitedGallery = useMemo(() => {
+    if (!inviteToken || effectiveInviteState.status !== 'ok' || !effectiveInviteState.rawGallery) {
+      return null;
+    }
+    return formatGalleryForView(effectiveInviteState.rawGallery, lang);
+  }, [inviteToken, effectiveInviteState, lang]);
+
+  const isPrivateInviteMode = Boolean(inviteToken);
+
+  const allKnownPhotos = useMemo(() => {
+    const pubPhotos = galleries.flatMap((g) => g.photos);
+    if (!invitedGallery) return pubPhotos;
+    const seen = new Set(pubPhotos.map((p) => p.id));
+    const extras = invitedGallery.photos.filter((p) => !seen.has(p.id));
+    return [...invitedGallery.photos, ...pubPhotos.filter((p) => !extras.includes(p))];
+  }, [galleries, invitedGallery]);
 
   const activeGalleryParam = searchParams.get('gallery') || '';
-  const activeGallery = useMemo(
-    () => galleries.find((g) => g.id === activeGalleryParam) || null,
-    [galleries, activeGalleryParam]
-  );
-  const isFavoritesView = activeGalleryParam === 'favorites';
+  const activeGallery = useMemo(() => {
+    if (invitedGallery) return invitedGallery;
+    return galleries.find((g) => g.id === activeGalleryParam) || null;
+  }, [invitedGallery, galleries, activeGalleryParam]);
+
+  const isFavoritesView = !isPrivateInviteMode && activeGalleryParam === 'favorites';
 
   const [savedState, setSavedState] = useState(loadSavedSelects);
   const favorites = savedState.favorites;
@@ -164,8 +356,9 @@ const PhotographyGallery = () => {
 
   const favoritePhotos = useMemo(() => {
     const favSet = new Set(favorites);
-    return allPhotos.filter((p) => favSet.has(p.id));
-  }, [allPhotos, favorites]);
+    const pool = invitedGallery ? invitedGallery.photos : allKnownPhotos;
+    return pool.filter((p) => favSet.has(p.id));
+  }, [allKnownPhotos, invitedGallery, favorites]);
 
   const displayedPhotos = useMemo(() => {
     if (isFavoritesView) return favoritePhotos;
@@ -176,9 +369,10 @@ const PhotographyGallery = () => {
   const lightboxList = useMemo(() => {
     if (!lightboxId) return displayedPhotos;
     if (displayedPhotos.some((p) => p.id === lightboxId)) return displayedPhotos;
+    if (invitedGallery?.photos.some((p) => p.id === lightboxId)) return invitedGallery.photos;
     const owner = galleries.find((g) => g.photos.some((p) => p.id === lightboxId));
-    return owner ? owner.photos : allPhotos;
-  }, [lightboxId, displayedPhotos, galleries, allPhotos]);
+    return owner ? owner.photos : allKnownPhotos;
+  }, [lightboxId, displayedPhotos, invitedGallery, galleries, allKnownPhotos]);
 
   const lightboxIndex = useMemo(() => {
     if (!lightboxId) return -1;
@@ -191,8 +385,44 @@ const PhotographyGallery = () => {
     setIsZoomed(false);
     setLightboxId(null);
     setIsSlideshow(false);
-    syncParams({ gallery: galleryId || '', frame: '' });
+    syncParams({ gallery: galleryId || '', invite: '', frame: '' });
     window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleOpenCodeSubmit = (e) => {
+    e.preventDefault();
+    const token = extractInviteToken(codeModalInput);
+    if (!token) return;
+    setCodeModalOpen(false);
+    setCodeModalInput('');
+    setPasscodeInput('');
+    setLightboxId(null);
+    syncParams({ invite: token, gallery: '', frame: '' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handlePasscodeSubmit = async (e) => {
+    e.preventDefault();
+    if (!inviteToken || !passcodeInput.trim()) return;
+    setPasscodeSubmitting(true);
+    try {
+      const res = await galleryClient.unlockInvitedGallery(inviteToken, passcodeInput.trim());
+      setInviteState({
+        token: inviteToken,
+        status: res.status || 'not_found',
+        rawGallery: res.gallery || null,
+        title: res.title || null,
+        subtitle: res.subtitle || null,
+        invalidPasscode: Boolean(res.invalid_passcode),
+      });
+      if (res.status === 'ok') {
+        setPasscodeInput('');
+      }
+    } catch {
+      setInviteState((prev) => ({ ...prev, invalidPasscode: true }));
+    } finally {
+      setPasscodeSubmitting(false);
+    }
   };
 
   const toggleFavorite = useCallback((photoId, e) => {
@@ -262,7 +492,7 @@ const PhotographyGallery = () => {
   }, [activePhoto]);
 
   useEffect(() => {
-    if (!activePhoto && !drawerOpen) return;
+    if (!activePhoto && !drawerOpen && !codeModalOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
@@ -273,6 +503,7 @@ const PhotographyGallery = () => {
       if (event.key === 'Escape') {
         if (activePhoto) closeLightbox();
         else if (drawerOpen) setDrawerOpen(false);
+        else if (codeModalOpen) setCodeModalOpen(false);
         return;
       }
 
@@ -293,7 +524,7 @@ const PhotographyGallery = () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [activePhoto, drawerOpen, closeLightbox, stepLightbox, toggleFavorite]);
+  }, [activePhoto, drawerOpen, codeModalOpen, closeLightbox, stepLightbox, toggleFavorite]);
 
   const handleStageClick = (e) => {
     if (!isZoomed) {
@@ -332,7 +563,12 @@ const PhotographyGallery = () => {
     if (!activePhoto) return;
     try {
       const url = new URL(window.location.href);
-      url.searchParams.set('gallery', activePhoto.galleryId);
+      if (inviteToken) {
+        url.searchParams.set('invite', inviteToken);
+        url.searchParams.delete('gallery');
+      } else {
+        url.searchParams.set('gallery', activePhoto.galleryId);
+      }
       url.searchParams.set('frame', activePhoto.id);
       await navigator.clipboard.writeText(url.toString());
       setCopiedLink(true);
@@ -367,12 +603,32 @@ const PhotographyGallery = () => {
     if (!favoritePhotos.length || !clientForm.contact.trim()) return;
     setSendStatus('loading');
 
+    const selectedNotes = {};
+    favoritePhotos.forEach((p) => {
+      if (frameNotes[p.id]?.trim()) {
+        selectedNotes[p.id] = frameNotes[p.id].trim();
+      }
+    });
+
     try {
+      // 1. Save structured selection record in isolated gallery_selections table
+      await galleryClient
+        .submitGallerySelection({
+          gallery_id: activeGallery?.dbId || null,
+          gallery_slug: activeGallery?.slug || 'mixed',
+          client_name: clientForm.name.trim() || 'Gallery Visitor',
+          client_contact: clientForm.contact.trim(),
+          photo_ids: favoritePhotos.map((p) => p.id),
+          notes: selectedNotes,
+        })
+        .catch(() => {});
+
+      // 2. Notify photographer via Resend contact endpoint
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          type: 'Gallery Selection',
+          type: invitedGallery ? `Private Gallery Selection (${invitedGallery.title})` : 'Gallery Selection',
           name: clientForm.name.trim() || 'Gallery Visitor',
           email: clientForm.contact.trim(),
           contact: clientForm.contact.trim(),
@@ -396,14 +652,14 @@ const PhotographyGallery = () => {
         <section className="edg-top">
           <div className="ed-container">
             <div className="edg-top-row">
-              {activeGallery || isFavoritesView ? (
+              {isPrivateInviteMode || activeGallery || isFavoritesView ? (
                 <button
                   type="button"
                   className="edg-back-link"
                   onClick={() => selectGallery('')}
                 >
                   <ArrowLeft size={14} strokeWidth={1.5} aria-hidden="true" />
-                  <span>{ui.backToGalleries}</span>
+                  <span>{isPrivateInviteMode ? ui.publicGalleriesLink : ui.backToGalleries}</span>
                 </button>
               ) : (
                 <Link to="/photography" className="edg-back-link">
@@ -426,84 +682,198 @@ const PhotographyGallery = () => {
 
                 <button
                   type="button"
-                  className={`edg-action-btn ${favorites.length > 0 ? 'is-ink' : ''}`}
+                  className="edg-action-btn"
+                  onClick={() => setCodeModalOpen(true)}
+                >
+                  <Lock size={12} strokeWidth={1.6} aria-hidden="true" />
+                  <span>{ui.privateAlbumBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`edg-action-btn ${favoritePhotos.length > 0 ? 'is-ink' : ''}`}
                   onClick={() => setDrawerOpen(true)}
                 >
                   <Heart
                     size={12}
                     strokeWidth={1.6}
-                    fill={favorites.length > 0 ? 'currentColor' : 'none'}
+                    fill={favoritePhotos.length > 0 ? 'currentColor' : 'none'}
                     aria-hidden="true"
                   />
                   <span>
-                    {ui.selects} ({String(favorites.length).padStart(2, '0')})
+                    {ui.selects} ({String(favoritePhotos.length).padStart(2, '0')})
                   </span>
                 </button>
               </div>
             </div>
 
-            <div className="edg-heading-block">
-              <h1 className="edg-title">
-                {isFavoritesView
-                  ? ui.favorites
-                  : activeGallery
-                    ? activeGallery.title
-                    : ui.pageTitle}
-              </h1>
-              {activeGallery && (
-                <p className="edg-subtitle">
-                  {activeGallery.subtitle} · {String(activeGallery.photos.length).padStart(2, '0')}{' '}
-                  {ui.photosWord}
-                </p>
-              )}
-            </div>
+            {/* Heading block (Public mode OR unlocked Private Invitation mode) */}
+            {(!isPrivateInviteMode || invitedGallery) && (
+              <div className="edg-heading-block">
+                {invitedGallery && (
+                  <span className="edg-private-pill">
+                    <Lock size={11} strokeWidth={1.6} aria-hidden="true" />
+                    <span>{ui.privateBadge}</span>
+                  </span>
+                )}
+                <h1 className="edg-title">
+                  {isFavoritesView
+                    ? ui.favorites
+                    : activeGallery
+                      ? activeGallery.title
+                      : ui.pageTitle}
+                </h1>
+                {activeGallery && (
+                  <p className="edg-subtitle">
+                    {[
+                      activeGallery.subtitle,
+                      activeGallery.location,
+                      activeGallery.eventDate,
+                      `${String(activeGallery.photos.length).padStart(2, '0')} ${ui.photosWord}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
+              </div>
+            )}
 
-            {/* Single-Row Clean Independent Gallery Tabs */}
-            <nav className="edg-gallery-tabs" aria-label={ui.pageTitle}>
-              <button
-                type="button"
-                className={`edg-tab ${!activeGallery && !isFavoritesView ? 'is-active' : ''}`}
-                onClick={() => selectGallery('')}
-              >
-                <span>{ui.allGalleries}</span>
-                <span className="edg-tab-count">{String(galleries.length).padStart(2, '0')}</span>
-              </button>
-
-              {galleries.map((gal) => {
-                const isActive = activeGallery?.id === gal.id;
-                return (
-                  <button
-                    key={gal.id}
-                    type="button"
-                    className={`edg-tab ${isActive ? 'is-active' : ''}`}
-                    onClick={() => selectGallery(gal.id)}
-                  >
-                    <span>{gal.title}</span>
-                    <span className="edg-tab-count">
-                      {String(gal.photos.length).padStart(2, '0')}
-                    </span>
-                  </button>
-                );
-              })}
-
-              {favorites.length > 0 && (
+            {/* Single-Row Clean Independent Gallery Tabs (hidden inside Private Invitation mode) */}
+            {!isPrivateInviteMode && (
+              <nav className="edg-gallery-tabs" aria-label={ui.pageTitle}>
                 <button
                   type="button"
-                  className={`edg-tab ${isFavoritesView ? 'is-active' : ''}`}
-                  onClick={() => selectGallery('favorites')}
+                  className={`edg-tab ${!activeGallery && !isFavoritesView ? 'is-active' : ''}`}
+                  onClick={() => selectGallery('')}
                 >
-                  <span>{ui.favorites}</span>
-                  <span className="edg-tab-count">
-                    {String(favorites.length).padStart(2, '0')}
-                  </span>
+                  <span>{ui.allGalleries}</span>
+                  <span className="edg-tab-count">{String(galleries.length).padStart(2, '0')}</span>
                 </button>
-              )}
-            </nav>
+
+                {galleries.map((gal) => {
+                  const isActive = activeGallery?.id === gal.id;
+                  return (
+                    <button
+                      key={gal.id}
+                      type="button"
+                      className={`edg-tab ${isActive ? 'is-active' : ''}`}
+                      onClick={() => selectGallery(gal.id)}
+                    >
+                      <span>{gal.title}</span>
+                      <span className="edg-tab-count">
+                        {String(gal.photos.length).padStart(2, '0')}
+                      </span>
+                    </button>
+                  );
+                })}
+
+                {favorites.length > 0 && (
+                  <button
+                    type="button"
+                    className={`edg-tab ${isFavoritesView ? 'is-active' : ''}`}
+                    onClick={() => selectGallery('favorites')}
+                  >
+                    <span>{ui.favorites}</span>
+                    <span className="edg-tab-count">
+                      {String(favorites.length).padStart(2, '0')}
+                    </span>
+                  </button>
+                )}
+              </nav>
+            )}
           </div>
         </section>
 
-        {/* LEVEL 1: Independent Event / Category Galleries Directory */}
-        {!activeGallery && !isFavoritesView ? (
+        {/* PRIVATE INVITATION STATES (Loading / Passcode Gate / Expired / Not Found) */}
+        {isPrivateInviteMode && effectiveInviteState.status !== 'ok' ? (
+          <section className="edg-invite-gate-section">
+            <div className="ed-container ed-container--narrow">
+              {effectiveInviteState.status === 'loading' && (
+                <div className="edg-invite-gate-card">
+                  <span className="ed-kicker">{ui.privateBadge}</span>
+                  <p className="edg-invite-status-copy">{ui.inviteLoading}</p>
+                </div>
+              )}
+
+              {effectiveInviteState.status === 'passcode_required' && (
+                <div className="edg-invite-gate-card">
+                  <span className="edg-private-pill">
+                    <KeyRound size={11} strokeWidth={1.6} aria-hidden="true" />
+                    <span>{ui.passcodeKicker}</span>
+                  </span>
+                  <h1 className="edg-gate-title">
+                    {pickLocalized(effectiveInviteState.title, lang, ui.passcodeTitle)}
+                  </h1>
+                  <p className="edg-gate-sub">
+                    {pickLocalized(effectiveInviteState.subtitle, lang, ui.passcodeSub)}
+                  </p>
+
+                  <form className="edg-gate-form" onSubmit={handlePasscodeSubmit}>
+                    <div className="ed-field">
+                      <label htmlFor="edg-invite-passcode">{ui.passcodeLabel}</label>
+                      <input
+                        id="edg-invite-passcode"
+                        type="password"
+                        autoFocus
+                        required
+                        value={passcodeInput}
+                        onChange={(e) => setPasscodeInput(e.target.value)}
+                        placeholder={ui.passcodePlaceholder}
+                      />
+                    </div>
+                    {effectiveInviteState.invalidPasscode && (
+                      <p className="ed-form-msg is-err">{ui.passcodeInvalid}</p>
+                    )}
+                    <button
+                      type="submit"
+                      className="ed-btn ed-btn--ink ed-btn--full"
+                      disabled={passcodeSubmitting}
+                    >
+                      {passcodeSubmitting ? ui.passcodeChecking : ui.passcodeUnlock}
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {(effectiveInviteState.status === 'expired' ||
+                effectiveInviteState.status === 'not_found') && (
+                <div className="edg-invite-gate-card">
+                  <span className="edg-private-pill">
+                    <Lock size={11} strokeWidth={1.6} aria-hidden="true" />
+                    <span>{ui.privateBadge}</span>
+                  </span>
+                  <h1 className="edg-gate-title">
+                    {effectiveInviteState.status === 'expired'
+                      ? ui.inviteExpiredTitle
+                      : ui.inviteNotFoundTitle}
+                  </h1>
+                  <p className="edg-gate-sub">
+                    {effectiveInviteState.status === 'expired'
+                      ? ui.inviteExpiredBody
+                      : ui.inviteNotFoundBody}
+                  </p>
+                  <div className="edg-gate-actions">
+                    <button
+                      type="button"
+                      className="ed-btn ed-btn--ink"
+                      onClick={() => setCodeModalOpen(true)}
+                    >
+                      {ui.tryAnotherCode}
+                    </button>
+                    <button
+                      type="button"
+                      className="ed-btn ed-btn--line"
+                      onClick={() => selectGallery('')}
+                    >
+                      {ui.publicGalleriesLink}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        ) : !activeGallery && !isFavoritesView ? (
+          /* LEVEL 1: Independent Event / Category Galleries Directory */
           <section className="edg-directory-section">
             <div className="ed-container">
               <div className="edg-directory-grid">
@@ -532,7 +902,7 @@ const PhotographyGallery = () => {
             </div>
           </section>
         ) : (
-          /* LEVEL 2: Inside an Independent Event Gallery (Tight, Clean Photo Wall) */
+          /* LEVEL 2: Inside an Independent Event Gallery OR Unlocked Private Invitation Album */
           <section className="edg-photos-section">
             <div className="ed-container">
               {displayedPhotos.length === 0 ? (
@@ -590,8 +960,8 @@ const PhotographyGallery = () => {
                 </div>
               )}
 
-              {/* Quick Switcher to Other Independent Galleries */}
-              {activeGallery && (
+              {/* Quick Switcher to Other Independent Public Galleries (hidden for Private Invites) */}
+              {activeGallery && !isPrivateInviteMode && (
                 <div className="edg-other-galleries">
                   <span className="ed-kicker">{ui.otherGalleries}</span>
                   <div className="edg-other-links">
@@ -635,6 +1005,20 @@ const PhotographyGallery = () => {
               </div>
 
               <div className="edg-lb-tools">
+                {activePhoto.allowDownloads !== false && (
+                  <a
+                    href={activePhoto.src}
+                    download
+                    target="_blank"
+                    rel="noreferrer"
+                    className="edg-lb-btn"
+                    title={ui.download}
+                    aria-label={ui.download}
+                  >
+                    <Download size={15} strokeWidth={1.5} />
+                  </a>
+                )}
+
                 <button
                   type="button"
                   className={`edg-lb-btn ${copiedLink ? 'is-active' : ''}`}
@@ -762,6 +1146,57 @@ const PhotographyGallery = () => {
                 );
               })}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Private Album Code / Link Entry Modal */}
+      {codeModalOpen && (
+        <div
+          className="ed-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edg-private-modal-title"
+          onClick={() => setCodeModalOpen(false)}
+        >
+          <div className="ed-modal-sheet edg-code-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="ed-modal-top">
+              <span className="edg-private-pill">
+                <Lock size={11} strokeWidth={1.6} aria-hidden="true" />
+                <span>{ui.privateBadge}</span>
+              </span>
+              <button
+                type="button"
+                className="ed-icon-close"
+                onClick={() => setCodeModalOpen(false)}
+                aria-label={photoCopy.closeLightbox}
+              >
+                <X size={18} strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <h2 id="edg-private-modal-title" className="ed-modal-title">
+              {ui.privateModalTitle}
+            </h2>
+            <p className="ed-modal-summary">{ui.privateModalSub}</p>
+
+            <form className="edg-gate-form" onSubmit={handleOpenCodeSubmit}>
+              <div className="ed-field">
+                <label htmlFor="edg-code-input">{ui.privateCodeLabel}</label>
+                <input
+                  id="edg-code-input"
+                  type="text"
+                  autoFocus
+                  required
+                  value={codeModalInput}
+                  onChange={(e) => setCodeModalInput(e.target.value)}
+                  placeholder={ui.privateCodePlaceholder}
+                />
+              </div>
+              <button type="submit" className="ed-btn ed-btn--ink ed-btn--full">
+                {ui.privateOpenCta}
+              </button>
+            </form>
           </div>
         </div>
       )}

@@ -688,3 +688,77 @@
     height: 32px;
   }
 }
+
+/* ============================================================================
+   Private Invitation Badge, Passcode Gate & Code Entry Sheet (Pure White)
+   ============================================================================ */
+
+.edg-private-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid #191817;
+  font-family: var(--ed-font-sans);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #191817;
+  margin-bottom: 0.75rem;
+}
+
+.edg-invite-gate-section {
+  padding: clamp(2.25rem, 6vh, 4rem) 0 clamp(3rem, 7vh, 5rem);
+}
+
+.edg-invite-gate-card {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  border: 1px solid var(--ed-rule);
+  background: #ffffff;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.edg-gate-title {
+  font-family: var(--ed-font-serif);
+  font-size: clamp(1.85rem, 3.6vw, 2.55rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.1;
+  color: #191817;
+}
+
+.edg-gate-sub,
+.edg-invite-status-copy {
+  margin-top: 0.6rem;
+  font-family: var(--ed-font-serif);
+  font-size: 1.04rem;
+  color: var(--ed-ink-soft);
+  line-height: 1.5;
+}
+
+.edg-gate-form {
+  width: 100%;
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  text-align: left;
+}
+
+.edg-gate-actions {
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.edg-code-sheet {
+  max-width: 440px;
+}

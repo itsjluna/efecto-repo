@@ -1,42 +1,53 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  Camera,
   Check,
   Database,
   Download,
   ExternalLink,
   FolderOpen,
   Image as ImageIcon,
+  Layers,
   Lock,
   LogOut,
+  Mail,
   Plus,
+  RefreshCw,
   Save,
   Settings,
   Trash2,
   Upload,
   Users,
 } from 'lucide-react';
+import AdminGalleriesWorkspace from '../components/AdminGalleriesWorkspace';
 import { useContent } from '../context/ContentContext';
 import { DEFAULT_CMS_DATA } from '../data/defaultCmsData';
-import { isSupabaseConfigured, supabase } from '../lib/cms';
+import {
+  MEDIA_STORAGE_BUCKET,
+  cmsClient,
+  isSupabaseConfigured,
+  supabase,
+} from '../lib/cms';
+import { GALLERY_STORAGE_BUCKET } from '../lib/galleries';
 import './Admin.css';
 
-const SECTION_OPTIONS = [
+// Strictly Site CMS sections (Photography Galleries live in their own isolated workspace)
+const SITE_SECTION_OPTIONS = [
   { key: 'archive', label: 'Our Archive' },
-  { key: 'photography', label: 'Photography' },
   { key: 'marketing', label: 'Digital & Marketing' },
   { key: 'development', label: 'Dev & Tech' },
   { key: 'weddings', label: 'Weddings' },
 ];
 
-const CATEGORY_OPTIONS = [
-  { key: 'photography', label: 'Photography' },
+const SITE_CATEGORY_OPTIONS = [
   { key: 'marketing', label: 'Digital & Marketing' },
   { key: 'development', label: 'Dev & Tech' },
   { key: 'weddings', label: 'Weddings' },
+  { key: 'branding', label: 'Brand & Direction' },
 ];
 
 const BENTO_SIZES = ['small', 'medium', 'large', 'wide'];
@@ -45,8 +56,8 @@ const LANG_TABS = ['en', 'es', 'fr'];
 function makeBlankWork(sortOrder) {
   return {
     id: null,
-    sections: ['archive', 'photography'],
-    category: 'photography',
+    sections: ['archive', 'marketing'],
+    category: 'marketing',
     year: String(new Date().getFullYear()),
     region: 'US · Canada · Mexico',
     image_url: '/gallery1.jpg',
@@ -56,7 +67,7 @@ function makeBlankWork(sortOrder) {
     title: { en: '', es: '', fr: '' },
     summary: { en: '', es: '', fr: '' },
     narrative: { en: '', es: '', fr: '' },
-    tag: { en: 'EDITORIAL', es: 'EDITORIAL', fr: 'ÉDITORIAL' },
+    tag: { en: 'CASE STUDY', es: 'CASO', fr: 'ÉTUDE' },
     meta: { en: 'STUDIO', es: 'ESTUDIO', fr: 'STUDIO' },
     deliverables: { en: [], es: [], fr: [] },
   };
@@ -105,25 +116,41 @@ const Admin = () => {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
-  // Dashboard navigation & feedback
-  const [activeTab, setActiveTab] = useState('works');
+  // Top-level separated workspaces: 'galleries' vs 'site'
+  const [workspace, setWorkspace] = useState('galleries');
+  const [activeSiteTab, setActiveSiteTab] = useState('works');
   const [toast, setToast] = useState(null);
   const [isBusy, setIsBusy] = useState(false);
+
+  // Inquiries state (Site CMS)
+  const [inquiries, setInquiries] = useState([]);
+  const [inquiriesLoading, setInquiriesLoading] = useState(false);
+
+  // Site Works (exclude items that belong ONLY to legacy 'photography' section)
+  const siteWorks = useMemo(
+    () =>
+      works.filter((w) => {
+        const secs = Array.isArray(w.sections) ? w.sections : [];
+        return !(secs.length === 1 && secs[0] === 'photography');
+      }),
+    [works]
+  );
 
   // Works editor state
   const [sectionFilter, setSectionFilter] = useState('all');
   const [editLang, setEditLang] = useState('en');
   const [draftWork, setDraftWork] = useState(() =>
-    works[0] ? cloneWorkForEditor(works[0]) : makeBlankWork(1)
+    siteWorks[0] ? cloneWorkForEditor(siteWorks[0]) : makeBlankWork(1)
   );
   const [deliverablesInput, setDeliverablesInput] = useState(() =>
-    (works[0]?.deliverables?.en || []).join(', ')
+    (siteWorks[0]?.deliverables?.en || []).join(', ')
   );
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef(null);
   const importInputRef = useRef(null);
+  const toastTimerRef = useRef(null);
 
-  // Partners editor state (null = synced directly with live DB partners)
+  // Partners editor state
   const [partnerEdits, setPartnerEdits] = useState(null);
   const partnerDrafts = partnerEdits ?? partners;
   const setPartnerDrafts = (updater) => {
@@ -134,7 +161,7 @@ const Admin = () => {
   };
   const [newPartnerName, setNewPartnerName] = useState('');
 
-  // Section & Global settings editor state (null = synced directly with live DB settings)
+  // Section & Global settings editor state
   const [globalEdits, setGlobalEdits] = useState(null);
   const globalDraft = globalEdits ?? globalSettings;
   const setGlobalDraft = (updater) => {
@@ -154,10 +181,17 @@ const Admin = () => {
     });
   };
 
-  const showToast = (message, tone = 'success') => {
+  const showToast = useCallback((message, tone = 'success') => {
     setToast({ message, tone });
-    setTimeout(() => setToast(null), 3800);
-  };
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 3800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -171,11 +205,40 @@ const Admin = () => {
     return () => listener.subscription.unsubscribe();
   }, []);
 
+  const loadInquiries = useCallback(async () => {
+    setInquiriesLoading(true);
+    try {
+      const list = await cmsClient.fetchInquiries();
+      setInquiries(list);
+    } catch (err) {
+      showToast(err.message || 'Failed to load inquiries', 'error');
+    } finally {
+      setInquiriesLoading(false);
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    if (workspace !== 'site' || activeSiteTab !== 'inquiries') return;
+    if (isSupabaseConfigured && !session) return;
+    let active = true;
+    (async () => {
+      try {
+        const list = await cmsClient.fetchInquiries();
+        if (active) setInquiries(list);
+      } catch (err) {
+        if (active) showToast(err.message || 'Failed to load inquiries', 'error');
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [workspace, activeSiteTab, session, showToast]);
+
   const filteredWorks = useMemo(() => {
-    const sorted = [...works].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    const sorted = [...siteWorks].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
     if (sectionFilter === 'all') return sorted;
     return sorted.filter((w) => Array.isArray(w.sections) && w.sections.includes(sectionFilter));
-  }, [works, sectionFilter]);
+  }, [siteWorks, sectionFilter]);
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -257,7 +320,7 @@ const Admin = () => {
     try {
       const url = await uploadImage(file);
       setDraftWork((prev) => ({ ...prev, image_url: url }));
-      showToast('Image uploaded');
+      showToast('Image uploaded to Site Media');
     } catch (err) {
       showToast(err.message || 'Image upload failed', 'error');
     } finally {
@@ -308,7 +371,7 @@ const Admin = () => {
     setIsBusy(true);
     try {
       await deleteWork(id);
-      const remaining = works.filter((w) => String(w.id) !== String(id));
+      const remaining = siteWorks.filter((w) => String(w.id) !== String(id));
       const nextDraft = remaining[0] ? cloneWorkForEditor(remaining[0]) : makeBlankWork(1);
       setDraftWork(nextDraft);
       setDeliverablesInput((nextDraft.deliverables?.[editLang] || []).join(', '));
@@ -360,9 +423,10 @@ const Admin = () => {
       if (!isLocalized) {
         return { ...prev, [sectionKey]: { ...current, [field]: value } };
       }
-      const existingLoc = typeof current[field] === 'object' && current[field] !== null
-        ? current[field]
-        : { en: '', es: '', fr: '' };
+      const existingLoc =
+        typeof current[field] === 'object' && current[field] !== null
+          ? current[field]
+          : { en: '', es: '', fr: '' };
       return {
         ...prev,
         [sectionKey]: {
@@ -388,9 +452,32 @@ const Admin = () => {
     }
   };
 
+  const handleInquiryStatus = async (id, status) => {
+    try {
+      const updated = await cmsClient.updateInquiryStatus(id, status);
+      setInquiries((prev) =>
+        prev.map((q) => (String(q.id) === String(id) ? { ...q, status: updated.status } : q))
+      );
+      showToast(`Inquiry marked as ${status}`);
+    } catch (err) {
+      showToast(err.message || 'Failed to update inquiry', 'error');
+    }
+  };
+
+  const handleDeleteInquiry = async (id) => {
+    try {
+      await cmsClient.deleteInquiry(id);
+      setInquiries((prev) => prev.filter((q) => String(q.id) !== String(id)));
+      showToast('Inquiry deleted');
+    } catch (err) {
+      showToast(err.message || 'Failed to delete inquiry', 'error');
+    }
+  };
+
   const handleExportJson = () => {
     const payload = {
       exported_at: new Date().toISOString(),
+      domain: 'efecto-site-cms',
       works,
       partners,
       section_settings: sectionSettings,
@@ -399,10 +486,10 @@ const Admin = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `efecto-cms-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `efecto-site-cms-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Exported JSON snapshot');
+    showToast('Exported Site CMS JSON snapshot');
   };
 
   const handleImportFile = async (file) => {
@@ -412,7 +499,7 @@ const Admin = () => {
       const text = await file.text();
       const parsed = JSON.parse(text);
       await importSnapshot(parsed);
-      showToast('Imported snapshot into database');
+      showToast('Imported Site CMS snapshot into database');
     } catch (err) {
       showToast(err.message || 'Invalid JSON snapshot', 'error');
     } finally {
@@ -424,7 +511,7 @@ const Admin = () => {
     setIsBusy(true);
     try {
       await importSnapshot(DEFAULT_CMS_DATA);
-      showToast('Seeded database with starter works and partners');
+      showToast('Seeded Site CMS tables with starter works and partners');
     } catch (err) {
       showToast(err.message || 'Seed failed', 'error');
     } finally {
@@ -448,10 +535,13 @@ const Admin = () => {
           <div className="admin-auth-header">
             <span className="admin-auth-badge">
               <Lock size={14} />
-              <span>EFECTO STUDIO CMS</span>
+              <span>EFECTO STUDIO ADMIN</span>
             </span>
             <h1>Admin Sign In</h1>
-            <p>Sign in with your Supabase Admin email and password to manage live site content.</p>
+            <p>
+              Sign in with your Supabase Admin email and password to manage Photography Galleries
+              and live Site Content.
+            </p>
           </div>
 
           <form className="admin-auth-form" onSubmit={handleSignIn}>
@@ -509,11 +599,11 @@ const Admin = () => {
             <span>Site</span>
           </Link>
           <div className="admin-brand">
-            <span className="admin-brand-title">EFECTO CMS</span>
+            <span className="admin-brand-title">EFECTO ADMIN</span>
             <span className={`admin-mode-pill admin-mode--${mode}`}>
               <span className="admin-mode-dot" />
               {mode === 'local'
-                ? 'Local Dev DB (data/cms-db.json)'
+                ? 'Local Dev Mode (Split JSON DBs)'
                 : mode === 'supabase'
                   ? 'Supabase Connected'
                   : 'Read-Only Preview (Set Supabase Env)'}
@@ -523,10 +613,18 @@ const Admin = () => {
 
         <div className="admin-topbar-right">
           <div className="admin-preview-links">
-            <Link to="/portfolio" target="_blank">Archive <ExternalLink size={12} /></Link>
-            <Link to="/photography" target="_blank">Photography <ExternalLink size={12} /></Link>
-            <Link to="/marketing" target="_blank">Marketing <ExternalLink size={12} /></Link>
-            <Link to="/development" target="_blank">Dev & Tech <ExternalLink size={12} /></Link>
+            <Link to="/photography" target="_blank">
+              Photography <ExternalLink size={12} />
+            </Link>
+            <Link to="/photography/gallery" target="_blank">
+              Galleries <ExternalLink size={12} />
+            </Link>
+            <Link to="/portfolio" target="_blank">
+              Archive <ExternalLink size={12} />
+            </Link>
+            <Link to="/marketing" target="_blank">
+              Marketing <ExternalLink size={12} />
+            </Link>
           </div>
           {isSupabaseConfigured && session && (
             <button type="button" className="admin-signout-btn" onClick={handleSignOut}>
@@ -537,641 +635,853 @@ const Admin = () => {
         </div>
       </header>
 
-      {/* Main Navigation Tabs */}
-      <div className="admin-tabs-bar">
+      {/* Top-Level Separated Workspace Switcher */}
+      <div className="admin-workspace-switcher" role="tablist" aria-label="Admin Workspaces">
         <button
           type="button"
-          className={`admin-tab ${activeTab === 'works' ? 'is-active' : ''}`}
-          onClick={() => setActiveTab('works')}
+          role="tab"
+          aria-selected={workspace === 'galleries'}
+          className={`admin-workspace-card ${workspace === 'galleries' ? 'is-active' : ''}`}
+          onClick={() => setWorkspace('galleries')}
         >
-          <ImageIcon size={16} />
-          <span>Works & Media ({works.length})</span>
+          <div className="admin-workspace-icon">
+            <Camera size={20} />
+          </div>
+          <div className="admin-workspace-info">
+            <strong>Photography Galleries Studio</strong>
+            <span>
+              Public &amp; Private Invite-Only Albums · Bulk Photos · Client Proofing
+            </span>
+          </div>
+          <span className="admin-workspace-tag">{GALLERY_STORAGE_BUCKET}</span>
         </button>
+
         <button
           type="button"
-          className={`admin-tab ${activeTab === 'copy' ? 'is-active' : ''}`}
-          onClick={() => setActiveTab('copy')}
+          role="tab"
+          aria-selected={workspace === 'site'}
+          className={`admin-workspace-card ${workspace === 'site' ? 'is-active' : ''}`}
+          onClick={() => setWorkspace('site')}
         >
-          <Settings size={16} />
-          <span>Pages & Landing</span>
-        </button>
-        <button
-          type="button"
-          className={`admin-tab ${activeTab === 'partners' ? 'is-active' : ''}`}
-          onClick={() => setActiveTab('partners')}
-        >
-          <Users size={16} />
-          <span>Partners ({partners.length})</span>
-        </button>
-        <button
-          type="button"
-          className={`admin-tab ${activeTab === 'database' ? 'is-active' : ''}`}
-          onClick={() => setActiveTab('database')}
-        >
-          <Database size={16} />
-          <span>Database & Sync</span>
+          <div className="admin-workspace-icon">
+            <Layers size={20} />
+          </div>
+          <div className="admin-workspace-info">
+            <strong>Site Dynamic Content CMS</strong>
+            <span>
+              Agency Works · Pages &amp; Landing Copy · Partners · Inquiries
+            </span>
+          </div>
+          <span className="admin-workspace-tag">{MEDIA_STORAGE_BUCKET}</span>
         </button>
       </div>
 
-      {/* TAB 1: WORKS & MEDIA */}
-      {activeTab === 'works' && (
-        <section className="admin-works-layout">
-          {/* Left Rail: Filter + Works List */}
-          <div className="admin-panel admin-works-rail">
-            <div className="admin-rail-header">
-              <select
-                value={sectionFilter}
-                onChange={(e) => setSectionFilter(e.target.value)}
-                aria-label="Filter works by section"
+      {/* ====================================================================
+          WORKSPACE 1: PHOTOGRAPHY GALLERIES STUDIO (COMPLETELY ISOLATED)
+          ==================================================================== */}
+      {workspace === 'galleries' && (
+        <AdminGalleriesWorkspace mode={mode} showToast={showToast} />
+      )}
+
+      {/* ====================================================================
+          WORKSPACE 2: SITE DYNAMIC CONTENT CMS
+          ==================================================================== */}
+      {workspace === 'site' && (
+        <div className="admin-site-workspace">
+          <div className="admin-subtabs-row">
+            <div className="admin-tabs-bar" style={{ marginBottom: 0 }}>
+              <button
+                type="button"
+                className={`admin-tab ${activeSiteTab === 'works' ? 'is-active' : ''}`}
+                onClick={() => setActiveSiteTab('works')}
               >
-                <option value="all">All Sections ({works.length})</option>
-                {SECTION_OPTIONS.map((opt) => (
-                  <option key={opt.key} value={opt.key}>{opt.label}</option>
-                ))}
-              </select>
-              <button type="button" className="admin-primary-btn" onClick={startNewWork}>
-                <Plus size={15} />
-                <span>New Work</span>
+                <ImageIcon size={15} />
+                <span>Site Works ({siteWorks.length})</span>
+              </button>
+              <button
+                type="button"
+                className={`admin-tab ${activeSiteTab === 'copy' ? 'is-active' : ''}`}
+                onClick={() => setActiveSiteTab('copy')}
+              >
+                <Settings size={15} />
+                <span>Pages &amp; Copy</span>
+              </button>
+              <button
+                type="button"
+                className={`admin-tab ${activeSiteTab === 'partners' ? 'is-active' : ''}`}
+                onClick={() => setActiveSiteTab('partners')}
+              >
+                <Users size={15} />
+                <span>Partners ({partners.length})</span>
+              </button>
+              <button
+                type="button"
+                className={`admin-tab ${activeSiteTab === 'inquiries' ? 'is-active' : ''}`}
+                onClick={() => setActiveSiteTab('inquiries')}
+              >
+                <Mail size={15} />
+                <span>Inquiries ({inquiries.length})</span>
+              </button>
+              <button
+                type="button"
+                className={`admin-tab ${activeSiteTab === 'database' ? 'is-active' : ''}`}
+                onClick={() => setActiveSiteTab('database')}
+              >
+                <Database size={15} />
+                <span>Supabase &amp; Env</span>
               </button>
             </div>
 
-            <div className="admin-works-list">
-              {filteredWorks.map((work) => {
-                const isSelected = String(draftWork.id) === String(work.id);
-                return (
-                  <div
-                    key={work.id}
-                    className={`admin-work-item ${isSelected ? 'is-selected' : ''} ${work.published === false ? 'is-draft' : ''}`}
-                    onClick={() => selectWork(work)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') selectWork(work);
-                    }}
+            <span className="admin-isolation-tag">
+              <Layers size={12} />
+              <span>
+                Site Storage: <code>{MEDIA_STORAGE_BUCKET}</code> · <code>works / settings</code>
+              </span>
+            </span>
+          </div>
+
+          {/* SITE TAB 1: WORKS & CASE STUDIES */}
+          {activeSiteTab === 'works' && (
+            <section className="admin-works-layout">
+              {/* Left Rail */}
+              <div className="admin-panel admin-works-rail">
+                <div className="admin-rail-header">
+                  <select
+                    value={sectionFilter}
+                    onChange={(e) => setSectionFilter(e.target.value)}
+                    aria-label="Filter site works by section"
                   >
-                    <img src={work.image_url || '/gallery1.jpg'} alt="" className="admin-work-thumb" />
-                    <div className="admin-work-meta">
-                      <strong>{work.title?.en || 'Untitled Work'}</strong>
-                      <div className="admin-work-tags">
-                        {(work.sections || []).map((s) => (
-                          <span key={s}>{s}</span>
-                        ))}
-                      </div>
-                    </div>
+                    <option value="all">All Site Sections ({siteWorks.length})</option>
+                    {SITE_SECTION_OPTIONS.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="button" className="admin-primary-btn" onClick={startNewWork}>
+                    <Plus size={15} />
+                    <span>New Work</span>
+                  </button>
+                </div>
+
+                <div className="admin-note-banner">
+                  <span>
+                    Photography albums &amp; private client galleries are managed separately in{' '}
                     <button
                       type="button"
-                      className="admin-icon-danger"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteWork(work.id);
-                      }}
-                      title="Delete work"
-                      aria-label="Delete work"
+                      className="admin-inline-link"
+                      onClick={() => setWorkspace('galleries')}
                     >
-                      <Trash2 size={14} />
+                      Photography Galleries Studio
                     </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+                    .
+                  </span>
+                </div>
 
-          {/* Right Editor: Upload + Metadata + Tri-Lingual Fields */}
-          <form className="admin-panel admin-work-editor" onSubmit={handleSaveWork}>
-            <div className="admin-editor-header">
-              <h2>{draftWork.id ? 'Edit Work' : 'New Work'}</h2>
-              <label className="admin-switch">
-                <input
-                  type="checkbox"
-                  checked={draftWork.published !== false}
-                  onChange={(e) => setDraftWork((prev) => ({ ...prev, published: e.target.checked }))}
-                />
-                <span>Published</span>
-              </label>
-            </div>
-
-            {/* Image Upload & Preview */}
-            <div className="admin-media-row">
-              <div
-                className="admin-dropzone"
-                onClick={() => fileInputRef.current?.click()}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const file = e.dataTransfer.files?.[0];
-                  if (file) handleImageFile(file);
-                }}
-              >
-                {draftWork.image_url ? (
-                  <img src={draftWork.image_url} alt="Preview" className="admin-preview-img" />
-                ) : (
-                  <div className="admin-dropzone-empty">
-                    <Upload size={22} />
-                    <span>Drop image or click to upload</span>
-                  </div>
-                )}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(e) => handleImageFile(e.target.files?.[0])}
-                />
-              </div>
-
-              <div className="admin-media-controls">
-                <button
-                  type="button"
-                  className="admin-secondary-btn"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploading}
-                >
-                  <Upload size={15} />
-                  <span>{isUploading ? 'Uploading...' : 'Upload Image'}</span>
-                </button>
-                <label className="admin-field">
-                  <span>Image URL / Path</span>
-                  <input
-                    type="text"
-                    value={draftWork.image_url || ''}
-                    onChange={(e) => setDraftWork((prev) => ({ ...prev, image_url: e.target.value }))}
-                    placeholder="/uploads/photo.webp or https://..."
-                  />
-                </label>
-
-                <div className="admin-field">
-                  <span>Display On Pages</span>
-                  <div className="admin-section-checks">
-                    {SECTION_OPTIONS.map((opt) => {
-                      const checked = (draftWork.sections || []).includes(opt.key);
-                      return (
+                <div className="admin-works-list">
+                  {filteredWorks.map((work) => {
+                    const isSelected = String(draftWork.id) === String(work.id);
+                    return (
+                      <div
+                        key={work.id}
+                        className={`admin-work-item ${isSelected ? 'is-selected' : ''} ${work.published === false ? 'is-draft' : ''}`}
+                        onClick={() => selectWork(work)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') selectWork(work);
+                        }}
+                      >
+                        <img
+                          src={work.image_url || '/gallery1.jpg'}
+                          alt=""
+                          className="admin-work-thumb"
+                        />
+                        <div className="admin-work-meta">
+                          <strong>{work.title?.en || 'Untitled Work'}</strong>
+                          <div className="admin-work-tags">
+                            {(work.sections || []).map((s) => (
+                              <span key={s}>{s}</span>
+                            ))}
+                          </div>
+                        </div>
                         <button
-                          key={opt.key}
                           type="button"
-                          className={`admin-chip-toggle ${checked ? 'is-on' : ''}`}
-                          onClick={() => toggleWorkSection(opt.key)}
+                          className="admin-icon-danger"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteWork(work.id);
+                          }}
+                          title="Delete work"
+                          aria-label="Delete work"
                         >
-                          {opt.label}
+                          <Trash2 size={14} />
                         </button>
-                      );
-                    })}
-                  </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            </div>
 
-            {/* Core Metadata Grid */}
-            <div className="admin-grid-4">
-              <label className="admin-field">
-                <span>Primary Category</span>
-                <select
-                  value={draftWork.category}
-                  onChange={(e) => setDraftWork((prev) => ({ ...prev, category: e.target.value }))}
-                >
-                  {CATEGORY_OPTIONS.map((opt) => (
-                    <option key={opt.key} value={opt.key}>{opt.label}</option>
-                  ))}
-                </select>
-              </label>
+              {/* Right Editor */}
+              <form className="admin-panel admin-work-editor" onSubmit={handleSaveWork}>
+                <div className="admin-editor-header">
+                  <h2>{draftWork.id ? 'Edit Site Work' : 'New Site Work'}</h2>
+                  <label className="admin-switch">
+                    <input
+                      type="checkbox"
+                      checked={draftWork.published !== false}
+                      onChange={(e) =>
+                        setDraftWork((prev) => ({ ...prev, published: e.target.checked }))
+                      }
+                    />
+                    <span>Published</span>
+                  </label>
+                </div>
 
-              <label className="admin-field">
-                <span>Bento Tile Size</span>
-                <select
-                  value={draftWork.bento_size}
-                  onChange={(e) => setDraftWork((prev) => ({ ...prev, bento_size: e.target.value }))}
-                >
-                  {BENTO_SIZES.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="admin-field">
-                <span>Year</span>
-                <input
-                  type="text"
-                  value={draftWork.year || ''}
-                  onChange={(e) => setDraftWork((prev) => ({ ...prev, year: e.target.value }))}
-                />
-              </label>
-
-              <label className="admin-field">
-                <span>Order</span>
-                <input
-                  type="number"
-                  value={draftWork.sort_order ?? 1}
-                  onChange={(e) => setDraftWork((prev) => ({ ...prev, sort_order: Number(e.target.value) }))}
-                />
-              </label>
-            </div>
-
-            <label className="admin-field">
-              <span>Market / Region (Archive Case Study Drawer)</span>
-              <input
-                type="text"
-                value={draftWork.region || ''}
-                onChange={(e) => setDraftWork((prev) => ({ ...prev, region: e.target.value }))}
-              />
-            </label>
-
-            {/* Tri-Lingual Copy Tabs */}
-            <div className="admin-lang-bar">
-              <span>Language Copy:</span>
-              {LANG_TABS.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  className={`admin-lang-btn ${editLang === code ? 'is-active' : ''}`}
-                  onClick={() => switchEditLang(code)}
-                >
-                  {code.toUpperCase()}
-                </button>
-              ))}
-            </div>
-
-            <div className="admin-grid-2">
-              <label className="admin-field">
-                <span>Title ({editLang.toUpperCase()})</span>
-                <input
-                  type="text"
-                  value={draftWork.title?.[editLang] || ''}
-                  onChange={(e) => updateLocalizedDraft('title', e.target.value)}
-                  required={editLang === 'en'}
-                />
-              </label>
-
-              <label className="admin-field">
-                <span>Summary / Caption ({editLang.toUpperCase()})</span>
-                <input
-                  type="text"
-                  value={draftWork.summary?.[editLang] || ''}
-                  onChange={(e) => updateLocalizedDraft('summary', e.target.value)}
-                />
-              </label>
-            </div>
-
-            <label className="admin-field">
-              <span>Case Study Narrative ({editLang.toUpperCase()})</span>
-              <textarea
-                rows="3"
-                value={draftWork.narrative?.[editLang] || ''}
-                onChange={(e) => updateLocalizedDraft('narrative', e.target.value)}
-              />
-            </label>
-
-            <div className="admin-grid-3">
-              <label className="admin-field">
-                <span>Filmstrip Tag ({editLang.toUpperCase()})</span>
-                <input
-                  type="text"
-                  value={draftWork.tag?.[editLang] || ''}
-                  onChange={(e) => updateLocalizedDraft('tag', e.target.value)}
-                />
-              </label>
-              <label className="admin-field">
-                <span>Filmstrip Meta ({editLang.toUpperCase()})</span>
-                <input
-                  type="text"
-                  value={draftWork.meta?.[editLang] || ''}
-                  onChange={(e) => updateLocalizedDraft('meta', e.target.value)}
-                />
-              </label>
-              <label className="admin-field">
-                <span>Deliverables (comma-separated)</span>
-                <input
-                  type="text"
-                  value={deliverablesInput}
-                  onChange={(e) => setDeliverablesInput(e.target.value)}
-                  placeholder="Art Direction, WebGL, Photography"
-                />
-              </label>
-            </div>
-
-            <div className="admin-editor-actions">
-              <button type="submit" className="admin-primary-btn" disabled={isBusy || mode === 'static'}>
-                <Save size={15} />
-                <span>{isBusy ? 'Saving...' : draftWork.id ? 'Save Changes' : 'Create Work'}</span>
-              </button>
-            </div>
-          </form>
-        </section>
-      )}
-
-      {/* TAB 2: PAGES & LANDING COPY */}
-      {activeTab === 'copy' && (
-        <section className="admin-grid-2-uneven">
-          <div className="admin-panel">
-            <h2>Global Studio Contact</h2>
-            <p className="admin-panel-desc">Updates Landing drawer, Header call orb, Footer, and Weddings link across the entire site.</p>
-            <div className="admin-stack">
-              <label className="admin-field">
-                <span>Studio Email</span>
-                <input
-                  type="email"
-                  value={globalDraft.email || ''}
-                  onChange={(e) => setGlobalDraft((p) => ({ ...p, email: e.target.value }))}
-                />
-              </label>
-              <label className="admin-field">
-                <span>Phone Display</span>
-                <input
-                  type="text"
-                  value={globalDraft.phone || ''}
-                  onChange={(e) => setGlobalDraft((p) => ({ ...p, phone: e.target.value }))}
-                />
-              </label>
-              <label className="admin-field">
-                <span>Phone Link (tel:)</span>
-                <input
-                  type="text"
-                  value={globalDraft.phoneHref || ''}
-                  onChange={(e) => setGlobalDraft((p) => ({ ...p, phoneHref: e.target.value }))}
-                />
-              </label>
-              <label className="admin-field">
-                <span>Base Location</span>
-                <input
-                  type="text"
-                  value={globalDraft.location || ''}
-                  onChange={(e) => setGlobalDraft((p) => ({ ...p, location: e.target.value }))}
-                />
-              </label>
-              <label className="admin-field">
-                <span>Full Weddings Portfolio URL</span>
-                <input
-                  type="url"
-                  value={globalDraft.weddingsPortfolioUrl || ''}
-                  onChange={(e) => setGlobalDraft((p) => ({ ...p, weddingsPortfolioUrl: e.target.value }))}
-                />
-              </label>
-            </div>
-          </div>
-
-          <div className="admin-panel">
-            <div className="admin-editor-header">
-              <h2>Page & Landing Copy Overrides</h2>
-              <div className="admin-lang-bar">
-                {LANG_TABS.map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    className={`admin-lang-btn ${copyLang === code ? 'is-active' : ''}`}
-                    onClick={() => setCopyLang(code)}
+                <div className="admin-media-row">
+                  <div
+                    className="admin-dropzone"
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const file = e.dataTransfer.files?.[0];
+                      if (file) handleImageFile(file);
+                    }}
                   >
-                    {code.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            </div>
+                    {draftWork.image_url ? (
+                      <img src={draftWork.image_url} alt="Preview" className="admin-preview-img" />
+                    ) : (
+                      <div className="admin-dropzone-empty">
+                        <Upload size={22} />
+                        <span>Drop image or click to upload</span>
+                      </div>
+                    )}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => handleImageFile(e.target.files?.[0])}
+                    />
+                  </div>
 
-            <div className="admin-section-checks" style={{ marginBottom: '1.25rem' }}>
-              {['landing', 'portfolio', 'photography', 'marketing', 'development', 'weddings'].map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  className={`admin-chip-toggle ${activeCopySection === key ? 'is-on' : ''}`}
-                  onClick={() => setActiveCopySection(key)}
-                >
-                  {key}
-                </button>
-              ))}
-            </div>
+                  <div className="admin-media-controls">
+                    <button
+                      type="button"
+                      className="admin-secondary-btn"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploading}
+                    >
+                      <Upload size={15} />
+                      <span>{isUploading ? 'Uploading...' : 'Upload Image'}</span>
+                    </button>
+                    <label className="admin-field">
+                      <span>Image URL / Path</span>
+                      <input
+                        type="text"
+                        value={draftWork.image_url || ''}
+                        onChange={(e) =>
+                          setDraftWork((prev) => ({ ...prev, image_url: e.target.value }))
+                        }
+                        placeholder="/uploads/photo.webp or https://..."
+                      />
+                    </label>
 
-            {activeCopySection === 'landing' ? (
-              <div className="admin-stack">
+                    <div className="admin-field">
+                      <span>Display On Site Pages</span>
+                      <div className="admin-section-checks">
+                        {SITE_SECTION_OPTIONS.map((opt) => {
+                          const checked = (draftWork.sections || []).includes(opt.key);
+                          return (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              className={`admin-chip-toggle ${checked ? 'is-on' : ''}`}
+                              onClick={() => toggleWorkSection(opt.key)}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="admin-grid-4">
+                  <label className="admin-field">
+                    <span>Primary Category</span>
+                    <select
+                      value={draftWork.category}
+                      onChange={(e) =>
+                        setDraftWork((prev) => ({ ...prev, category: e.target.value }))
+                      }
+                    >
+                      {SITE_CATEGORY_OPTIONS.map((opt) => (
+                        <option key={opt.key} value={opt.key}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="admin-field">
+                    <span>Bento Tile Size</span>
+                    <select
+                      value={draftWork.bento_size}
+                      onChange={(e) =>
+                        setDraftWork((prev) => ({ ...prev, bento_size: e.target.value }))
+                      }
+                    >
+                      {BENTO_SIZES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="admin-field">
+                    <span>Year</span>
+                    <input
+                      type="text"
+                      value={draftWork.year || ''}
+                      onChange={(e) => setDraftWork((prev) => ({ ...prev, year: e.target.value }))}
+                    />
+                  </label>
+
+                  <label className="admin-field">
+                    <span>Order</span>
+                    <input
+                      type="number"
+                      value={draftWork.sort_order ?? 1}
+                      onChange={(e) =>
+                        setDraftWork((prev) => ({ ...prev, sort_order: Number(e.target.value) }))
+                      }
+                    />
+                  </label>
+                </div>
+
                 <label className="admin-field">
-                  <span>Brand Logo Wordmark</span>
+                  <span>Market / Region (Archive Case Study Drawer)</span>
                   <input
                     type="text"
-                    value={currentSectionDraft.brandName || ''}
-                    onChange={(e) => updateSectionField('landing', 'brandName', e.target.value, false)}
-                    placeholder="EFECTO"
+                    value={draftWork.region || ''}
+                    onChange={(e) => setDraftWork((prev) => ({ ...prev, region: e.target.value }))}
                   />
                 </label>
+
+                <div className="admin-lang-bar">
+                  <span>Language Copy:</span>
+                  {LANG_TABS.map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      className={`admin-lang-btn ${editLang === code ? 'is-active' : ''}`}
+                      onClick={() => switchEditLang(code)}
+                    >
+                      {code.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="admin-grid-2">
+                  <label className="admin-field">
+                    <span>Title ({editLang.toUpperCase()})</span>
+                    <input
+                      type="text"
+                      value={draftWork.title?.[editLang] || ''}
+                      onChange={(e) => updateLocalizedDraft('title', e.target.value)}
+                      required={editLang === 'en'}
+                    />
+                  </label>
+
+                  <label className="admin-field">
+                    <span>Summary / Caption ({editLang.toUpperCase()})</span>
+                    <input
+                      type="text"
+                      value={draftWork.summary?.[editLang] || ''}
+                      onChange={(e) => updateLocalizedDraft('summary', e.target.value)}
+                    />
+                  </label>
+                </div>
+
                 <label className="admin-field">
-                  <span>Brand Subtitle ({copyLang.toUpperCase()})</span>
-                  <input
-                    type="text"
-                    value={currentSectionDraft.brandSubtitle?.[copyLang] || ''}
-                    onChange={(e) => updateSectionField('landing', 'brandSubtitle', e.target.value)}
-                    placeholder="AGENCY"
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>Main Menu Title ({copyLang.toUpperCase()})</span>
-                  <input
-                    type="text"
-                    value={currentSectionDraft.menuTitle?.[copyLang] || ''}
-                    onChange={(e) => updateSectionField('landing', 'menuTitle', e.target.value)}
-                    placeholder="SEE BEYOND"
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>Contact Drawer Title ({copyLang.toUpperCase()})</span>
-                  <input
-                    type="text"
-                    value={currentSectionDraft.formTitle?.[copyLang] || ''}
-                    onChange={(e) => updateSectionField('landing', 'formTitle', e.target.value)}
-                    placeholder="We make it possible"
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>Contact Drawer Subtitle ({copyLang.toUpperCase()})</span>
-                  <input
-                    type="text"
-                    value={currentSectionDraft.formSubtitle?.[copyLang] || ''}
-                    onChange={(e) => updateSectionField('landing', 'formSubtitle', e.target.value)}
-                  />
-                </label>
-              </div>
-            ) : (
-              <div className="admin-stack">
-                <p className="admin-panel-desc">Leave any field blank to keep the built-in {copyLang.toUpperCase()} copy.</p>
-                <label className="admin-field">
-                  <span>Hero Title Override ({copyLang.toUpperCase()})</span>
-                  <input
-                    type="text"
-                    value={currentSectionDraft.heroTitle?.[copyLang] || ''}
-                    onChange={(e) => updateSectionField(activeCopySection, 'heroTitle', e.target.value)}
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>Hero Subtitle Override ({copyLang.toUpperCase()})</span>
-                  <input
-                    type="text"
-                    value={currentSectionDraft.heroSubtitle?.[copyLang] || ''}
-                    onChange={(e) => updateSectionField(activeCopySection, 'heroSubtitle', e.target.value)}
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>Hero Intro Override ({copyLang.toUpperCase()})</span>
+                  <span>Case Study Narrative ({editLang.toUpperCase()})</span>
                   <textarea
                     rows="3"
-                    value={currentSectionDraft.heroInfo?.[copyLang] || ''}
-                    onChange={(e) => updateSectionField(activeCopySection, 'heroInfo', e.target.value)}
+                    value={draftWork.narrative?.[editLang] || ''}
+                    onChange={(e) => updateLocalizedDraft('narrative', e.target.value)}
                   />
                 </label>
+
+                <div className="admin-grid-3">
+                  <label className="admin-field">
+                    <span>Filmstrip Tag ({editLang.toUpperCase()})</span>
+                    <input
+                      type="text"
+                      value={draftWork.tag?.[editLang] || ''}
+                      onChange={(e) => updateLocalizedDraft('tag', e.target.value)}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Filmstrip Meta ({editLang.toUpperCase()})</span>
+                    <input
+                      type="text"
+                      value={draftWork.meta?.[editLang] || ''}
+                      onChange={(e) => updateLocalizedDraft('meta', e.target.value)}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Deliverables (comma-separated)</span>
+                    <input
+                      type="text"
+                      value={deliverablesInput}
+                      onChange={(e) => setDeliverablesInput(e.target.value)}
+                      placeholder="Art Direction, WebGL, Strategy"
+                    />
+                  </label>
+                </div>
+
+                <div className="admin-editor-actions">
+                  <button
+                    type="submit"
+                    className="admin-primary-btn"
+                    disabled={isBusy || mode === 'static'}
+                  >
+                    <Save size={15} />
+                    <span>{isBusy ? 'Saving...' : draftWork.id ? 'Save Changes' : 'Create Work'}</span>
+                  </button>
+                </div>
+              </form>
+            </section>
+          )}
+
+          {/* SITE TAB 2: PAGES & LANDING COPY */}
+          {activeSiteTab === 'copy' && (
+            <section className="admin-grid-2-uneven">
+              <div className="admin-panel">
+                <h2>Global Studio Contact</h2>
+                <p className="admin-panel-desc">
+                  Updates Landing drawer, Header call orb, Footer, and Weddings link across the site.
+                </p>
+                <div className="admin-stack">
+                  <label className="admin-field">
+                    <span>Studio Email</span>
+                    <input
+                      type="email"
+                      value={globalDraft.email || ''}
+                      onChange={(e) => setGlobalDraft((p) => ({ ...p, email: e.target.value }))}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Phone Display</span>
+                    <input
+                      type="text"
+                      value={globalDraft.phone || ''}
+                      onChange={(e) => setGlobalDraft((p) => ({ ...p, phone: e.target.value }))}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Phone Link (tel:)</span>
+                    <input
+                      type="text"
+                      value={globalDraft.phoneHref || ''}
+                      onChange={(e) => setGlobalDraft((p) => ({ ...p, phoneHref: e.target.value }))}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Base Location</span>
+                    <input
+                      type="text"
+                      value={globalDraft.location || ''}
+                      onChange={(e) => setGlobalDraft((p) => ({ ...p, location: e.target.value }))}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Full Weddings Portfolio URL</span>
+                    <input
+                      type="url"
+                      value={globalDraft.weddingsPortfolioUrl || ''}
+                      onChange={(e) =>
+                        setGlobalDraft((p) => ({ ...p, weddingsPortfolioUrl: e.target.value }))
+                      }
+                    />
+                  </label>
+                </div>
               </div>
-            )}
 
-            <div className="admin-editor-actions">
-              <button
-                type="button"
-                className="admin-primary-btn"
-                onClick={handleSaveSettings}
-                disabled={isBusy || mode === 'static'}
-              >
-                <Save size={15} />
-                <span>{isBusy ? 'Saving...' : 'Save Settings'}</span>
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
+              <div className="admin-panel">
+                <div className="admin-editor-header">
+                  <h2>Page &amp; Landing Copy Overrides</h2>
+                  <div className="admin-lang-bar">
+                    {LANG_TABS.map((code) => (
+                      <button
+                        key={code}
+                        type="button"
+                        className={`admin-lang-btn ${copyLang === code ? 'is-active' : ''}`}
+                        onClick={() => setCopyLang(code)}
+                      >
+                        {code.toUpperCase()}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-      {/* TAB 3: PARTNERS */}
-      {activeTab === 'partners' && (
-        <section className="admin-panel">
-          <div className="admin-editor-header">
-            <div>
-              <h2>Trusted By Partners</h2>
-              <p className="admin-panel-desc">Rendered as Liquid Glass plaques on Our Archive (/portfolio).</p>
-            </div>
-            <button
-              type="button"
-              className="admin-primary-btn"
-              onClick={handleSavePartners}
-              disabled={isBusy || mode === 'static'}
-            >
-              <Save size={15} />
-              <span>Save Partners</span>
-            </button>
-          </div>
-
-          <div className="admin-add-row">
-            <input
-              type="text"
-              placeholder="Add partner or client name..."
-              value={newPartnerName}
-              onChange={(e) => setNewPartnerName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleAddPartner();
-                }
-              }}
-            />
-            <button type="button" className="admin-secondary-btn" onClick={handleAddPartner}>
-              <Plus size={15} />
-              <span>Add</span>
-            </button>
-          </div>
-
-          <div className="admin-partner-rows">
-            {partnerDrafts.map((partner, idx) => (
-              <div key={partner.id || idx} className="admin-partner-row">
-                <input
-                  type="text"
-                  value={partner.name}
-                  onChange={(e) =>
-                    setPartnerDrafts((prev) =>
-                      prev.map((p, i) => (i === idx ? { ...p, name: e.target.value } : p))
+                <div className="admin-section-checks" style={{ marginBottom: '1.25rem' }}>
+                  {['landing', 'portfolio', 'photography', 'marketing', 'development', 'weddings'].map(
+                    (key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`admin-chip-toggle ${activeCopySection === key ? 'is-on' : ''}`}
+                        onClick={() => setActiveCopySection(key)}
+                      >
+                        {key}
+                      </button>
                     )
-                  }
-                  placeholder="Partner Name"
-                />
-                <input
-                  type="url"
-                  value={partner.url || ''}
-                  onChange={(e) =>
-                    setPartnerDrafts((prev) =>
-                      prev.map((p, i) => (i === idx ? { ...p, url: e.target.value } : p))
-                    )
-                  }
-                  placeholder="Optional URL (https://...)"
-                />
-                <div className="admin-partner-actions">
-                  <button type="button" onClick={() => movePartner(idx, -1)} aria-label="Move up">
-                    <ArrowUp size={14} />
-                  </button>
-                  <button type="button" onClick={() => movePartner(idx, 1)} aria-label="Move down">
-                    <ArrowDown size={14} />
-                  </button>
+                  )}
+                </div>
+
+                {activeCopySection === 'landing' ? (
+                  <div className="admin-stack">
+                    <label className="admin-field">
+                      <span>Brand Logo Wordmark</span>
+                      <input
+                        type="text"
+                        value={currentSectionDraft.brandName || ''}
+                        onChange={(e) =>
+                          updateSectionField('landing', 'brandName', e.target.value, false)
+                        }
+                        placeholder="EFECTO"
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Brand Subtitle ({copyLang.toUpperCase()})</span>
+                      <input
+                        type="text"
+                        value={currentSectionDraft.brandSubtitle?.[copyLang] || ''}
+                        onChange={(e) =>
+                          updateSectionField('landing', 'brandSubtitle', e.target.value)
+                        }
+                        placeholder="AGENCY"
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Main Menu Title ({copyLang.toUpperCase()})</span>
+                      <input
+                        type="text"
+                        value={currentSectionDraft.menuTitle?.[copyLang] || ''}
+                        onChange={(e) => updateSectionField('landing', 'menuTitle', e.target.value)}
+                        placeholder="SEE BEYOND"
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Contact Drawer Title ({copyLang.toUpperCase()})</span>
+                      <input
+                        type="text"
+                        value={currentSectionDraft.formTitle?.[copyLang] || ''}
+                        onChange={(e) => updateSectionField('landing', 'formTitle', e.target.value)}
+                        placeholder="We make it possible"
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Contact Drawer Subtitle ({copyLang.toUpperCase()})</span>
+                      <input
+                        type="text"
+                        value={currentSectionDraft.formSubtitle?.[copyLang] || ''}
+                        onChange={(e) =>
+                          updateSectionField('landing', 'formSubtitle', e.target.value)
+                        }
+                      />
+                    </label>
+                  </div>
+                ) : (
+                  <div className="admin-stack">
+                    <p className="admin-panel-desc">
+                      Leave any field blank to keep the built-in {copyLang.toUpperCase()} copy.
+                    </p>
+                    <label className="admin-field">
+                      <span>Hero Title Override ({copyLang.toUpperCase()})</span>
+                      <input
+                        type="text"
+                        value={currentSectionDraft.heroTitle?.[copyLang] || ''}
+                        onChange={(e) =>
+                          updateSectionField(activeCopySection, 'heroTitle', e.target.value)
+                        }
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Hero Subtitle Override ({copyLang.toUpperCase()})</span>
+                      <input
+                        type="text"
+                        value={currentSectionDraft.heroSubtitle?.[copyLang] || ''}
+                        onChange={(e) =>
+                          updateSectionField(activeCopySection, 'heroSubtitle', e.target.value)
+                        }
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Hero Intro Override ({copyLang.toUpperCase()})</span>
+                      <textarea
+                        rows="3"
+                        value={currentSectionDraft.heroInfo?.[copyLang] || ''}
+                        onChange={(e) =>
+                          updateSectionField(activeCopySection, 'heroInfo', e.target.value)
+                        }
+                      />
+                    </label>
+                  </div>
+                )}
+
+                <div className="admin-editor-actions">
                   <button
                     type="button"
-                    className="admin-icon-danger"
-                    onClick={() => setPartnerDrafts((prev) => prev.filter((_, i) => i !== idx))}
-                    aria-label="Remove partner"
+                    className="admin-primary-btn"
+                    onClick={handleSaveSettings}
+                    disabled={isBusy || mode === 'static'}
                   >
-                    <Trash2 size={14} />
+                    <Save size={15} />
+                    <span>{isBusy ? 'Saving...' : 'Save Settings'}</span>
                   </button>
                 </div>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+            </section>
+          )}
 
-      {/* TAB 4: DATABASE & SYNC */}
-      {activeTab === 'database' && (
-        <section className="admin-grid-2-uneven">
-          <div className="admin-panel">
-            <h2>Backup, Import & Seeding</h2>
-            <p className="admin-panel-desc">
-              Edit locally in <code>data/cms-db.json</code>, export your snapshot, then import it straight into your Supabase database once deployed on Vercel.
-            </p>
-            <div className="admin-sync-actions">
-              <button type="button" className="admin-secondary-btn" onClick={handleExportJson}>
-                <Download size={15} />
-                <span>Export JSON Snapshot</span>
-              </button>
-
-              <button
-                type="button"
-                className="admin-secondary-btn"
-                onClick={() => importInputRef.current?.click()}
-                disabled={isBusy || mode === 'static'}
-              >
-                <FolderOpen size={15} />
-                <span>Import JSON Snapshot</span>
-              </button>
-              <input
-                ref={importInputRef}
-                type="file"
-                accept="application/json"
-                hidden
-                onChange={(e) => handleImportFile(e.target.files?.[0])}
-              />
-
-              {(isEmptyRemote || mode === 'supabase') && (
+          {/* SITE TAB 3: PARTNERS */}
+          {activeSiteTab === 'partners' && (
+            <section className="admin-panel">
+              <div className="admin-editor-header">
+                <div>
+                  <h2>Trusted By Partners</h2>
+                  <p className="admin-panel-desc">
+                    Rendered as Liquid Glass plaques on Our Archive (/portfolio).
+                  </p>
+                </div>
                 <button
                   type="button"
                   className="admin-primary-btn"
-                  onClick={handleSeedRemote}
-                  disabled={isBusy}
+                  onClick={handleSavePartners}
+                  disabled={isBusy || mode === 'static'}
                 >
-                  <Database size={15} />
-                  <span>Seed Supabase with Current Starter Data</span>
+                  <Save size={15} />
+                  <span>Save Partners</span>
                 </button>
+              </div>
+
+              <div className="admin-add-row">
+                <input
+                  type="text"
+                  placeholder="Add partner or client name..."
+                  value={newPartnerName}
+                  onChange={(e) => setNewPartnerName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddPartner();
+                    }
+                  }}
+                />
+                <button type="button" className="admin-secondary-btn" onClick={handleAddPartner}>
+                  <Plus size={15} />
+                  <span>Add</span>
+                </button>
+              </div>
+
+              <div className="admin-partner-rows">
+                {partnerDrafts.map((partner, idx) => (
+                  <div key={partner.id || idx} className="admin-partner-row">
+                    <input
+                      type="text"
+                      value={partner.name}
+                      onChange={(e) =>
+                        setPartnerDrafts((prev) =>
+                          prev.map((p, i) => (i === idx ? { ...p, name: e.target.value } : p))
+                        )
+                      }
+                      placeholder="Partner Name"
+                    />
+                    <input
+                      type="url"
+                      value={partner.url || ''}
+                      onChange={(e) =>
+                        setPartnerDrafts((prev) =>
+                          prev.map((p, i) => (i === idx ? { ...p, url: e.target.value } : p))
+                        )
+                      }
+                      placeholder="Optional URL (https://...)"
+                    />
+                    <div className="admin-partner-actions">
+                      <button type="button" onClick={() => movePartner(idx, -1)} aria-label="Move up">
+                        <ArrowUp size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => movePartner(idx, 1)}
+                        aria-label="Move down"
+                      >
+                        <ArrowDown size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-icon-danger"
+                        onClick={() => setPartnerDrafts((prev) => prev.filter((_, i) => i !== idx))}
+                        aria-label="Remove partner"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* SITE TAB 4: INQUIRIES */}
+          {activeSiteTab === 'inquiries' && (
+            <section className="admin-panel">
+              <div className="admin-editor-header" style={{ marginBottom: '1rem' }}>
+                <div>
+                  <h2>Contact Inquiries</h2>
+                  <p className="admin-panel-desc" style={{ marginBottom: 0 }}>
+                    Leads logged automatically by <code>api/contact.js</code> into{' '}
+                    <code>public.inquiries</code>.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="admin-secondary-btn"
+                  onClick={loadInquiries}
+                  disabled={inquiriesLoading}
+                >
+                  <RefreshCw size={14} />
+                  <span>{inquiriesLoading ? 'Refreshing...' : 'Refresh'}</span>
+                </button>
+              </div>
+
+              {inquiries.length === 0 ? (
+                <p className="admin-panel-desc">No contact inquiries recorded yet.</p>
+              ) : (
+                <div className="admin-records-list">
+                  {inquiries.map((inq) => (
+                    <div key={inq.id} className="admin-record-card">
+                      <div className="admin-record-top">
+                        <div>
+                          <strong>
+                            {inq.name || 'Website Visitor'} · <code>{inq.type}</code>
+                          </strong>
+                          <span className="admin-record-sub">{inq.contact}</span>
+                        </div>
+                        <div className="admin-record-actions">
+                          <select
+                            value={inq.status || 'new'}
+                            onChange={(e) => handleInquiryStatus(inq.id, e.target.value)}
+                            aria-label="Inquiry status"
+                          >
+                            <option value="new">New</option>
+                            <option value="replied">Replied</option>
+                            <option value="archived">Archived</option>
+                          </select>
+                          <button
+                            type="button"
+                            className="admin-icon-danger"
+                            onClick={() => handleDeleteInquiry(inq.id)}
+                            aria-label="Delete inquiry"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                      {inq.message && <p className="admin-record-message">{inq.message}</p>}
+                    </div>
+                  ))}
+                </div>
               )}
+            </section>
+          )}
 
-              <button type="button" className="admin-secondary-btn" onClick={refresh}>
-                <span>Reload From Database</span>
-              </button>
-            </div>
-          </div>
+          {/* SITE TAB 5: SUPABASE & ENV */}
+          {activeSiteTab === 'database' && (
+            <section className="admin-grid-2-uneven">
+              <div className="admin-panel">
+                <h2>Site CMS Backup, Import &amp; Seeding</h2>
+                <p className="admin-panel-desc">
+                  Covers only Site Dynamic Content (<code>works</code>, <code>partners</code>,{' '}
+                  <code>section_settings</code>). Photography Galleries have their own dedicated
+                  backup in the Photography Galleries workspace.
+                </p>
+                <div className="admin-sync-actions">
+                  <button type="button" className="admin-secondary-btn" onClick={handleExportJson}>
+                    <Download size={15} />
+                    <span>Export Site CMS JSON</span>
+                  </button>
 
-          <div className="admin-panel">
-            <h2>Vercel + Supabase Production Setup</h2>
-            <ol className="admin-checklist">
-              <li>Create a free project on <strong>supabase.com</strong> and open the <strong>SQL Editor</strong>.</li>
-              <li>Paste and run <code>supabase/schema.sql</code> to create tables (<code>works</code>, <code>partners</code>, <code>section_settings</code>, <code>inquiries</code>), Row Level Security policies, and the public <code>efecto-media</code> storage bucket.</li>
-              <li>Create your admin login under <strong>Authentication → Users → Add user</strong>.</li>
-              <li>In Vercel Project Settings → Environment Variables, set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> (plus optional <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> for logging inquiries from <code>api/contact.js</code>).</li>
-              <li>Redeploy on Vercel, open <code>/admin</code>, sign in, and click <strong>Import JSON Snapshot</strong> or <strong>Seed Supabase</strong>.</li>
-            </ol>
-          </div>
-        </section>
+                  <button
+                    type="button"
+                    className="admin-secondary-btn"
+                    onClick={() => importInputRef.current?.click()}
+                    disabled={isBusy || mode === 'static'}
+                  >
+                    <FolderOpen size={15} />
+                    <span>Import Site CMS JSON</span>
+                  </button>
+                  <input
+                    ref={importInputRef}
+                    type="file"
+                    accept="application/json"
+                    hidden
+                    onChange={(e) => handleImportFile(e.target.files?.[0])}
+                  />
+
+                  {(isEmptyRemote || mode === 'supabase') && (
+                    <button
+                      type="button"
+                      className="admin-primary-btn"
+                      onClick={handleSeedRemote}
+                      disabled={isBusy}
+                    >
+                      <Database size={15} />
+                      <span>Seed Supabase Site Content</span>
+                    </button>
+                  )}
+
+                  <button type="button" className="admin-secondary-btn" onClick={refresh}>
+                    <span>Reload From Database</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="admin-panel">
+                <h2>Vercel + Supabase Production Checklist</h2>
+                <ol className="admin-checklist">
+                  <li>
+                    Run <code>supabase/schema.sql</code> in Supabase SQL Editor. It creates both
+                    separated domains (Site CMS + Photography Galleries), RLS policies, the{' '}
+                    <code>get_gallery_by_invite</code> RPC, and both buckets (
+                    <code>efecto-media</code> &amp; <code>efecto-galleries</code>).
+                  </li>
+                  <li>
+                    Create your admin account in Supabase{' '}
+                    <strong>Authentication → Users → Add user</strong>.
+                  </li>
+                  <li>
+                    Add the required Environment Variables from <code>.env.example</code> into
+                    Vercel Project Settings (<code>VITE_SUPABASE_URL</code>,{' '}
+                    <code>VITE_SUPABASE_ANON_KEY</code>, <code>SUPABASE_URL</code>,{' '}
+                    <code>SUPABASE_SERVICE_ROLE_KEY</code>, <code>RESEND_API_KEY</code>,{' '}
+                    <code>CONTACT_TO_EMAIL</code>).
+                  </li>
+                  <li>
+                    Redeploy on Vercel, open <code>/admin</code>, sign in, and seed both workspaces.
+                  </li>
+                </ol>
+              </div>
+            </section>
+          )}
+        </div>
       )}
     </div>
   );

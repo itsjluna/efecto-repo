@@ -3,7 +3,8 @@ import { DEFAULT_CMS_DATA } from '../data/defaultCmsData';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
-const STORAGE_BUCKET = 'efecto-media';
+export const MEDIA_STORAGE_BUCKET =
+  import.meta.env.VITE_MEDIA_STORAGE_BUCKET?.trim() || 'efecto-media';
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 export const CMS_MODE = isSupabaseConfigured
@@ -256,12 +257,12 @@ export const cmsClient = {
       const storagePath = `works/${Date.now()}-${slug}.${ext}`;
 
       const { error } = await supabase.storage
-        .from(STORAGE_BUCKET)
+        .from(MEDIA_STORAGE_BUCKET)
         .upload(storagePath, file, { cacheControl: '31536000', upsert: false });
       if (error) throw error;
 
       const { data: urlData } = supabase.storage
-        .from(STORAGE_BUCKET)
+        .from(MEDIA_STORAGE_BUCKET)
         .getPublicUrl(storagePath);
       return urlData.publicUrl;
     }
@@ -339,5 +340,69 @@ export const cmsClient = {
     }
 
     throw new Error('Configure Supabase to import snapshots in production.');
+  },
+
+  async fetchInquiries() {
+    if (CMS_MODE === 'supabase' && supabase) {
+      const { data, error } = await supabase
+        .from('inquiries')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    }
+
+    if (CMS_MODE === 'local') {
+      const res = await fetch('/__local-cms/inquiries');
+      if (!res.ok) return [];
+      const json = await res.json();
+      return Array.isArray(json.inquiries) ? json.inquiries : [];
+    }
+
+    return [];
+  },
+
+  async updateInquiryStatus(id, status) {
+    if (CMS_MODE === 'supabase' && supabase) {
+      const { data, error } = await supabase
+        .from('inquiries')
+        .update({ status })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    }
+
+    if (CMS_MODE === 'local') {
+      const res = await fetch(`/__local-cms/inquiries/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) throw new Error('Failed to update inquiry locally');
+      const json = await res.json();
+      return json.inquiry;
+    }
+
+    throw new Error('Configure Supabase to manage inquiries in production.');
+  },
+
+  async deleteInquiry(id) {
+    if (CMS_MODE === 'supabase' && supabase) {
+      const { error } = await supabase.from('inquiries').delete().eq('id', id);
+      if (error) throw error;
+      return true;
+    }
+
+    if (CMS_MODE === 'local') {
+      const res = await fetch(`/__local-cms/inquiries/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) throw new Error('Failed to delete inquiry locally');
+      return true;
+    }
+
+    throw new Error('Configure Supabase to manage inquiries in production.');
   },
 };

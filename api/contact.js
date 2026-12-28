@@ -30,8 +30,8 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        from: 'Efecto Agency <info@efectoagency.com>',
-        to: 'dvcreativo@gmail.com',
+        from: process.env.CONTACT_FROM_EMAIL || 'Efecto Agency <info@efectoagency.com>',
+        to: process.env.CONTACT_TO_EMAIL || 'dvcreativo@gmail.com',
         subject: `New ${type} Inquiry from ${name || contactInfo}`,
         html: htmlContent
       })

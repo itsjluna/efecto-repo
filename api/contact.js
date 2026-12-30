@@ -44,16 +44,27 @@ export default async function handler(req, res) {
 
     const data = await response.json();
 
-    // Optional: log inquiry in Supabase if server credentials are configured on Vercel
-    if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      fetch(`${process.env.SUPABASE_URL}/rest/v1/inquiries`, {
+    // Log inquiry in Supabase (namespaced public.efecto_inquiries table)
+    const sbUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
+    const sbKey = (
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.VITE_SUPABASE_ANON_KEY ||
+      ''
+    ).trim();
+
+    if (sbUrl && sbKey) {
+      const headers = {
+        apikey: sbKey,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      };
+      if (sbKey.startsWith('eyJ')) {
+        headers.Authorization = `Bearer ${sbKey}`;
+      }
+
+      fetch(`${sbUrl}/rest/v1/efecto_inquiries`, {
         method: 'POST',
-        headers: {
-          'apikey': process.env.SUPABASE_SERVICE_ROLE_KEY,
-          'Authorization': `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal',
-        },
+        headers,
         body: JSON.stringify({
           type,
           name: name || '',

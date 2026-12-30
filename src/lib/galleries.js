@@ -101,7 +101,7 @@ function sortPhotos(photos = []) {
 
 export function normalizeGallery(gal) {
   if (!gal) return null;
-  const photos = sortPhotos(gal.gallery_photos || gal.photos || []);
+  const photos = sortPhotos(gal.efecto_gallery_photos || gal.gallery_photos || gal.photos || []);
   const coverUrl = gal.cover_url || gal.cover || photos[0]?.src || '';
   return {
     id: gal.id,
@@ -205,8 +205,8 @@ export const galleryClient = {
   async fetchPublicGalleries() {
     if (GALLERY_MODE === 'supabase' && supabase) {
       const { data, error } = await supabase
-        .from('photo_galleries')
-        .select('*, gallery_photos(*)')
+        .from('efecto_photo_galleries')
+        .select('*, efecto_gallery_photos(*)')
         .eq('published', true)
         .eq('visibility', 'public')
         .order('sort_order', { ascending: true });
@@ -256,11 +256,11 @@ export const galleryClient = {
     if (GALLERY_MODE === 'supabase' && supabase) {
       const [galRes, selRes] = await Promise.all([
         supabase
-          .from('photo_galleries')
-          .select('*, gallery_photos(*)')
+          .from('efecto_photo_galleries')
+          .select('*, efecto_gallery_photos(*)')
           .order('sort_order', { ascending: true }),
         supabase
-          .from('gallery_selections')
+          .from('efecto_gallery_selections')
           .select('*')
           .order('created_at', { ascending: false }),
       ]);
@@ -302,7 +302,7 @@ export const galleryClient = {
     if (!token) return { status: 'not_found' };
 
     if (GALLERY_MODE === 'supabase' && supabase) {
-      const { data, error } = await supabase.rpc('get_gallery_by_invite', {
+      const { data, error } = await supabase.rpc('efecto_get_gallery_by_invite', {
         p_token: token,
         p_passcode: passcode || null,
       });
@@ -358,9 +358,9 @@ export const galleryClient = {
 
     if (GALLERY_MODE === 'supabase' && supabase) {
       const { data, error } = await supabase
-        .from('photo_galleries')
+        .from('efecto_photo_galleries')
         .insert(cleanPayload)
-        .select('*, gallery_photos(*)')
+        .select('*, efecto_gallery_photos(*)')
         .single();
       if (error) throw error;
       return normalizeGallery(data);
@@ -403,10 +403,10 @@ export const galleryClient = {
 
     if (GALLERY_MODE === 'supabase' && supabase) {
       const { data, error } = await supabase
-        .from('photo_galleries')
+        .from('efecto_photo_galleries')
         .update(patch)
         .eq('id', id)
-        .select('*, gallery_photos(*)')
+        .select('*, efecto_gallery_photos(*)')
         .single();
       if (error) throw error;
       return normalizeGallery(data);
@@ -431,7 +431,7 @@ export const galleryClient = {
 
   async deleteGallery(id) {
     if (GALLERY_MODE === 'supabase' && supabase) {
-      const { error } = await supabase.from('photo_galleries').delete().eq('id', id);
+      const { error } = await supabase.from('efecto_photo_galleries').delete().eq('id', id);
       if (error) throw error;
       return true;
     }
@@ -452,10 +452,10 @@ export const galleryClient = {
 
     if (GALLERY_MODE === 'supabase' && supabase) {
       const { data, error } = await supabase
-        .from('photo_galleries')
+        .from('efecto_photo_galleries')
         .update({ invite_token: nextToken })
         .eq('id', id)
-        .select('*, gallery_photos(*)')
+        .select('*, efecto_gallery_photos(*)')
         .single();
       if (error) throw error;
       return normalizeGallery(data);
@@ -504,7 +504,7 @@ export const galleryClient = {
           .getPublicUrl(storagePath);
 
         const { data: row, error: insertErr } = await supabase
-          .from('gallery_photos')
+          .from('efecto_gallery_photos')
           .insert({
             gallery_id: galleryId,
             storage_path: storagePath,
@@ -578,7 +578,7 @@ export const galleryClient = {
 
     if (GALLERY_MODE === 'supabase' && supabase) {
       const { data, error } = await supabase
-        .from('gallery_photos')
+        .from('efecto_gallery_photos')
         .insert(rowPayload)
         .select()
         .single();
@@ -603,7 +603,7 @@ export const galleryClient = {
   async updateGalleryPhoto(photoId, patch) {
     if (GALLERY_MODE === 'supabase' && supabase) {
       const { data, error } = await supabase
-        .from('gallery_photos')
+        .from('efecto_gallery_photos')
         .update(patch)
         .eq('id', photoId)
         .select()
@@ -631,7 +631,7 @@ export const galleryClient = {
       if (storagePath) {
         await supabase.storage.from(GALLERY_STORAGE_BUCKET).remove([storagePath]).catch(() => {});
       }
-      const { error } = await supabase.from('gallery_photos').delete().eq('id', photoId);
+      const { error } = await supabase.from('efecto_gallery_photos').delete().eq('id', photoId);
       if (error) throw error;
       return true;
     }
@@ -652,7 +652,7 @@ export const galleryClient = {
       await Promise.all(
         orderedPhotoIds.map((pid, idx) =>
           supabase
-            .from('gallery_photos')
+            .from('efecto_gallery_photos')
             .update({ sort_order: idx + 1 })
             .eq('id', pid)
         )
@@ -691,7 +691,7 @@ export const galleryClient = {
     };
 
     if (GALLERY_MODE === 'supabase' && supabase) {
-      const { error } = await supabase.from('gallery_selections').insert(clean);
+      const { error } = await supabase.from('efecto_gallery_selections').insert(clean);
       if (error) throw error;
       return true;
     }
@@ -712,7 +712,7 @@ export const galleryClient = {
   async updateSelectionStatus(id, status) {
     if (GALLERY_MODE === 'supabase' && supabase) {
       const { data, error } = await supabase
-        .from('gallery_selections')
+        .from('efecto_gallery_selections')
         .update({ status })
         .eq('id', id)
         .select()
@@ -737,7 +737,7 @@ export const galleryClient = {
 
   async deleteGallerySelection(id) {
     if (GALLERY_MODE === 'supabase' && supabase) {
-      const { error } = await supabase.from('gallery_selections').delete().eq('id', id);
+      const { error } = await supabase.from('efecto_gallery_selections').delete().eq('id', id);
       if (error) throw error;
       return true;
     }
@@ -763,7 +763,7 @@ export const galleryClient = {
         const g = incoming[i];
         const slug = slugifyGallery(g.slug || g.id || g.title?.en || `album-${i + 1}`);
         const { data: galRow, error: galErr } = await supabase
-          .from('photo_galleries')
+          .from('efecto_photo_galleries')
           .upsert(
             {
               slug,
@@ -791,7 +791,7 @@ export const galleryClient = {
 
         const photos = Array.isArray(g.photos) ? g.photos : [];
         if (photos.length > 0) {
-          await supabase.from('gallery_photos').delete().eq('gallery_id', galRow.id);
+          await supabase.from('efecto_gallery_photos').delete().eq('gallery_id', galRow.id);
           const photoRows = photos.map((p, pIdx) => ({
             gallery_id: galRow.id,
             storage_path: p.storage_path || '',
@@ -801,7 +801,7 @@ export const galleryClient = {
             is_hero_plate: Boolean(p.is_hero_plate),
             sort_order: typeof p.sort_order === 'number' ? p.sort_order : pIdx + 1,
           }));
-          const { error: photoErr } = await supabase.from('gallery_photos').insert(photoRows);
+          const { error: photoErr } = await supabase.from('efecto_gallery_photos').insert(photoRows);
           if (photoErr) throw photoErr;
         }
       }

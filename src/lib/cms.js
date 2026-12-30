@@ -57,9 +57,9 @@ export const cmsClient = {
   async fetchState() {
     if (CMS_MODE === 'supabase' && supabase) {
       const [worksRes, partnersRes, settingsRes] = await Promise.all([
-        supabase.from('works').select('*').order('sort_order', { ascending: true }),
-        supabase.from('partners').select('*').order('sort_order', { ascending: true }),
-        supabase.from('section_settings').select('*'),
+        supabase.from('efecto_works').select('*').order('sort_order', { ascending: true }),
+        supabase.from('efecto_partners').select('*').order('sort_order', { ascending: true }),
+        supabase.from('efecto_section_settings').select('*'),
       ]);
 
       if (worksRes.error) throw worksRes.error;
@@ -108,7 +108,7 @@ export const cmsClient = {
         delete row.id;
       }
       const { data, error } = await supabase
-        .from('works')
+        .from('efecto_works')
         .insert(row)
         .select()
         .single();
@@ -136,7 +136,7 @@ export const cmsClient = {
       delete row.id;
       delete row.created_at;
       const { data, error } = await supabase
-        .from('works')
+        .from('efecto_works')
         .update(row)
         .eq('id', id)
         .select()
@@ -161,7 +161,7 @@ export const cmsClient = {
 
   async deleteWork(id) {
     if (CMS_MODE === 'supabase' && supabase) {
-      const { error } = await supabase.from('works').delete().eq('id', id);
+      const { error } = await supabase.from('efecto_works').delete().eq('id', id);
       if (error) throw error;
       return true;
     }
@@ -190,7 +190,7 @@ export const cmsClient = {
 
     if (CMS_MODE === 'supabase' && supabase) {
       const { error: delError } = await supabase
-        .from('partners')
+        .from('efecto_partners')
         .delete()
         .neq('name', '__never_matches__');
       if (delError) throw delError;
@@ -202,7 +202,7 @@ export const cmsClient = {
           sort_order,
           published,
         }));
-        const { data, error } = await supabase.from('partners').insert(rows).select();
+        const { data, error } = await supabase.from('efecto_partners').insert(rows).select();
         if (error) throw error;
         return data;
       }
@@ -226,7 +226,7 @@ export const cmsClient = {
   async saveSectionSettings(key, data) {
     if (CMS_MODE === 'supabase' && supabase) {
       const { error } = await supabase
-        .from('section_settings')
+        .from('efecto_section_settings')
         .upsert({ key, data }, { onConflict: 'key' });
       if (error) throw error;
       return data;
@@ -305,7 +305,7 @@ export const cmsClient = {
       }));
 
       if (works.length > 0) {
-        const { error: wErr } = await supabase.from('works').insert(works);
+        const { error: wErr } = await supabase.from('efecto_works').insert(works);
         if (wErr) throw wErr;
       }
 
@@ -320,7 +320,7 @@ export const cmsClient = {
         }));
         if (rows.length > 0) {
           const { error: sErr } = await supabase
-            .from('section_settings')
+            .from('efecto_section_settings')
             .upsert(rows, { onConflict: 'key' });
           if (sErr) throw sErr;
         }
@@ -345,7 +345,7 @@ export const cmsClient = {
   async fetchInquiries() {
     if (CMS_MODE === 'supabase' && supabase) {
       const { data, error } = await supabase
-        .from('inquiries')
+        .from('efecto_inquiries')
         .select('*')
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -365,7 +365,7 @@ export const cmsClient = {
   async updateInquiryStatus(id, status) {
     if (CMS_MODE === 'supabase' && supabase) {
       const { data, error } = await supabase
-        .from('inquiries')
+        .from('efecto_inquiries')
         .update({ status })
         .eq('id', id)
         .select()
@@ -390,7 +390,7 @@ export const cmsClient = {
 
   async deleteInquiry(id) {
     if (CMS_MODE === 'supabase' && supabase) {
-      const { error } = await supabase.from('inquiries').delete().eq('id', id);
+      const { error } = await supabase.from('efecto_inquiries').delete().eq('id', id);
       if (error) throw error;
       return true;
     }

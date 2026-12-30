@@ -735,7 +735,7 @@ const Admin = () => {
             <span className="admin-isolation-tag">
               <Layers size={12} />
               <span>
-                Site Storage: <code>{MEDIA_STORAGE_BUCKET}</code> · <code>works / settings</code>
+                Site Storage: <code>{MEDIA_STORAGE_BUCKET}</code> · <code>efecto_works / settings</code>
               </span>
             </span>
           </div>
@@ -1348,7 +1348,7 @@ const Admin = () => {
                   <h2>Contact Inquiries</h2>
                   <p className="admin-panel-desc" style={{ marginBottom: 0 }}>
                     Leads logged automatically by <code>api/contact.js</code> into{' '}
-                    <code>public.inquiries</code>.
+                    <code>public.efecto_inquiries</code>.
                   </p>
                 </div>
                 <button
@@ -1409,8 +1409,8 @@ const Admin = () => {
               <div className="admin-panel">
                 <h2>Site CMS Backup, Import &amp; Seeding</h2>
                 <p className="admin-panel-desc">
-                  Covers only Site Dynamic Content (<code>works</code>, <code>partners</code>,{' '}
-                  <code>section_settings</code>). Photography Galleries have their own dedicated
+                  Covers only Site Dynamic Content (<code>efecto_works</code>, <code>efecto_partners</code>,{' '}
+                  <code>efecto_section_settings</code>). Photography Galleries have their own dedicated
                   backup in the Photography Galleries workspace.
                 </p>
                 <div className="admin-sync-actions">
@@ -1459,8 +1459,8 @@ const Admin = () => {
                 <ol className="admin-checklist">
                   <li>
                     Run <code>supabase/schema.sql</code> in Supabase SQL Editor. It creates both
-                    separated domains (Site CMS + Photography Galleries), RLS policies, the{' '}
-                    <code>get_gallery_by_invite</code> RPC, and both buckets (
+                    separated namespaced domains (Site CMS + Photography Galleries), RLS policies, the{' '}
+                    <code>efecto_get_gallery_by_invite</code> RPC, and both buckets (
                     <code>efecto-media</code> &amp; <code>efecto-galleries</code>).
                   </li>
                   <li>

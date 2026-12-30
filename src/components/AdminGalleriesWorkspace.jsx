@@ -538,7 +538,7 @@ const AdminGalleriesWorkspace = ({ mode, showToast }) => {
           <Lock size={12} />
           <span>
             Isolated Storage: <code>{GALLERY_STORAGE_BUCKET}</code> ·{' '}
-            <code>photo_galleries</code>
+            <code>efecto_photo_galleries</code>
           </span>
         </span>
       </div>
@@ -658,7 +658,7 @@ const AdminGalleriesWorkspace = ({ mode, showToast }) => {
                 <div>
                   <h2>{draft.id ? 'Edit Photography Album' : 'Create New Photography Album'}</h2>
                   <p className="admin-panel-desc" style={{ marginBottom: 0 }}>
-                    Stored strictly in <code>photo_galleries</code> — isolated from agency works &amp; site copy.
+                    Stored strictly in <code>efecto_photo_galleries</code> — isolated from agency works &amp; site copy.
                   </p>
                 </div>
                 <label className="admin-switch">
@@ -1108,7 +1108,7 @@ const AdminGalleriesWorkspace = ({ mode, showToast }) => {
             <div>
               <h2>Client Proofing Selections</h2>
               <p className="admin-panel-desc" style={{ marginBottom: 0 }}>
-                Favorites &amp; retouching notes submitted by clients from public or private albums (<code>gallery_selections</code>).
+                Favorites &amp; retouching notes submitted by clients from public or private albums (<code>efecto_gallery_selections</code>).
               </p>
             </div>
             <button
@@ -1186,7 +1186,7 @@ const AdminGalleriesWorkspace = ({ mode, showToast }) => {
             <p className="admin-panel-desc">
               Completely independent from Site CMS data. Locally stored in{' '}
               <code>data/galleries-db.json</code>; in production synced to{' '}
-              <code>photo_galleries</code>, <code>gallery_photos</code>, and{' '}
+              <code>efecto_photo_galleries</code>, <code>efecto_gallery_photos</code>, and{' '}
               <code>{GALLERY_STORAGE_BUCKET}</code>.
             </p>
             <div className="admin-sync-actions">
@@ -1244,12 +1244,12 @@ const AdminGalleriesWorkspace = ({ mode, showToast }) => {
             <ol className="admin-checklist">
               <li>
                 <strong>Row Level Security (RLS)</strong> blocks anonymous <code>SELECT</code> on
-                all rows in <code>photo_galleries</code> and <code>gallery_photos</code> where{' '}
+                all rows in <code>efecto_photo_galleries</code> and <code>efecto_gallery_photos</code> where{' '}
                 <code>visibility = &apos;private&apos;</code>.
               </li>
               <li>
                 Invited clients unlock private albums strictly through the{' '}
-                <code>get_gallery_by_invite(p_token, p_passcode)</code> Supabase RPC function.
+                <code>efecto_get_gallery_by_invite(p_token, p_passcode)</code> Supabase RPC function.
               </li>
               <li>
                 Each private album gets a cryptographically random 32-character{' '}

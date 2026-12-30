@@ -1,27 +1,30 @@
 -- ============================================================================
--- Efecto Agency & Photography — Complete Supabase Database & Storage Schema
--- Run once (idempotent / safe to re-run) in Supabase SQL Editor.
+-- Efecto Agency & Photography — Isolated Multi-Tenant Supabase Schema
+-- Safe to run on shared Supabase projects (e.g. supabase-orange-garden):
+-- ALL tables, indexes, triggers, functions, policies, and storage buckets
+-- are strictly namespaced with `efecto_` / `efecto-` to prevent any conflict
+-- with other sites sharing the same database.
 --
 -- Architecture:
 --   DOMAIN A: Site Dynamic Content CMS
---     - public.works              (Archive, Marketing, Dev & Tech case studies)
---     - public.partners           (Trusted By plaques)
---     - public.section_settings   (Landing, Hero copy, Global contact settings)
---     - public.inquiries          (Contact form submissions)
+--     - public.efecto_works              (Archive, Marketing, Dev & Tech)
+--     - public.efecto_partners           (Trusted By plaques)
+--     - public.efecto_section_settings   (Landing, Hero copy, Global contact)
+--     - public.efecto_inquiries          (Contact form submissions)
 --     - storage bucket: efecto-media
 --
---   DOMAIN B: Photography Galleries & Private Invitation Albums (Fully Isolated)
---     - public.photo_galleries    (Public + Private invitation-only albums)
---     - public.gallery_photos     (Ordered photos inside each album)
---     - public.gallery_selections (Client proofing favorites & notes)
---     - public.get_gallery_by_invite(p_token, p_passcode)  (Secure RPC)
+--   DOMAIN B: Photography Galleries & Private Invitation Albums (Isolated)
+--     - public.efecto_photo_galleries    (Public + Private invite-only albums)
+--     - public.efecto_gallery_photos     (Ordered photos inside each album)
+--     - public.efecto_gallery_selections (Client proofing favorites & notes)
+--     - public.efecto_get_gallery_by_invite(p_token, p_passcode) (Secure RPC)
 --     - storage bucket: efecto-galleries
 -- ============================================================================
 
 create extension if not exists pgcrypto;
 
--- Shared updated_at trigger helper
-create or replace function public.set_updated_at()
+-- Namespaced updated_at trigger helper (never collides with other apps)
+create or replace function public.efecto_set_updated_at()
 returns trigger
 language plpgsql
 as $$
@@ -35,8 +38,8 @@ $$;
 -- DOMAIN A: SITE DYNAMIC CONTENT CMS
 -- ============================================================================
 
--- 1. WORKS (Archive, Marketing, Dev & Tech case studies — separate from Photo Galleries)
-create table if not exists public.works (
+-- 1. EFECTO WORKS (Archive, Marketing, Dev & Tech — separate from Photo Galleries)
+create table if not exists public.efecto_works (
   id uuid primary key default gen_random_uuid(),
   sections text[] not null default '{archive}',
   category text not null default 'marketing',
@@ -56,11 +59,11 @@ create table if not exists public.works (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists idx_works_published_order
-  on public.works (published, sort_order);
+create index if not exists idx_efecto_works_published_order
+  on public.efecto_works (published, sort_order);
 
--- 2. PARTNERS (Trusted By plaques on Our Archive)
-create table if not exists public.partners (
+-- 2. EFECTO PARTNERS (Trusted By plaques on Our Archive)
+create table if not exists public.efecto_partners (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   url text default '',
@@ -69,18 +72,18 @@ create table if not exists public.partners (
   created_at timestamptz not null default now()
 );
 
-create index if not exists idx_partners_published_order
-  on public.partners (published, sort_order);
+create index if not exists idx_efecto_partners_published_order
+  on public.efecto_partners (published, sort_order);
 
--- 3. SECTION SETTINGS (Global studio info + per-page hero overrides)
-create table if not exists public.section_settings (
+-- 3. EFECTO SECTION SETTINGS (Global studio info + per-page hero overrides)
+create table if not exists public.efecto_section_settings (
   key text primary key,
   data jsonb not null default '{}',
   updated_at timestamptz not null default now()
 );
 
--- 4. INQUIRIES (Lead log synced from api/contact.js)
-create table if not exists public.inquiries (
+-- 4. EFECTO INQUIRIES (Lead log synced from api/contact.js)
+create table if not exists public.efecto_inquiries (
   id uuid primary key default gen_random_uuid(),
   type text not null default 'Contact Form',
   name text default '',
@@ -90,25 +93,25 @@ create table if not exists public.inquiries (
   created_at timestamptz not null default now()
 );
 
-create index if not exists idx_inquiries_created_at
-  on public.inquiries (created_at desc);
+create index if not exists idx_efecto_inquiries_created_at
+  on public.efecto_inquiries (created_at desc);
 
-drop trigger if exists trg_works_updated_at on public.works;
-create trigger trg_works_updated_at
-  before update on public.works
-  for each row execute function public.set_updated_at();
+drop trigger if exists trg_efecto_works_updated_at on public.efecto_works;
+create trigger trg_efecto_works_updated_at
+  before update on public.efecto_works
+  for each row execute function public.efecto_set_updated_at();
 
-drop trigger if exists trg_section_settings_updated_at on public.section_settings;
-create trigger trg_section_settings_updated_at
-  before update on public.section_settings
-  for each row execute function public.set_updated_at();
+drop trigger if exists trg_efecto_section_settings_updated_at on public.efecto_section_settings;
+create trigger trg_efecto_section_settings_updated_at
+  before update on public.efecto_section_settings
+  for each row execute function public.efecto_set_updated_at();
 
 -- ============================================================================
 -- DOMAIN B: PHOTOGRAPHY GALLERIES & PRIVATE INVITATION ALBUMS (ISOLATED)
 -- ============================================================================
 
--- 5. PHOTO GALLERIES (Public + Private Invitation-Only Albums)
-create table if not exists public.photo_galleries (
+-- 5. EFECTO PHOTO GALLERIES (Public + Private Invitation-Only Albums)
+create table if not exists public.efecto_photo_galleries (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   category text not null default 'weddings',
@@ -119,7 +122,7 @@ create table if not exists public.photo_galleries (
   cover_url text not null default '',
   visibility text not null default 'public'
     check (visibility in ('public', 'private')),
-  invite_token text unique default encode(gen_random_bytes(16), 'hex'),
+  invite_token text unique default replace(gen_random_uuid()::text, '-', ''),
   invite_passcode text not null default '',
   invite_expires_at timestamptz,
   allow_downloads boolean not null default true,
@@ -130,22 +133,22 @@ create table if not exists public.photo_galleries (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists idx_photo_galleries_public_order
-  on public.photo_galleries (visibility, published, sort_order);
+create index if not exists idx_efecto_photo_galleries_public_order
+  on public.efecto_photo_galleries (visibility, published, sort_order);
 
-create index if not exists idx_photo_galleries_invite_token
-  on public.photo_galleries (invite_token)
+create index if not exists idx_efecto_photo_galleries_invite_token
+  on public.efecto_photo_galleries (invite_token)
   where invite_token is not null;
 
-drop trigger if exists trg_photo_galleries_updated_at on public.photo_galleries;
-create trigger trg_photo_galleries_updated_at
-  before update on public.photo_galleries
-  for each row execute function public.set_updated_at();
+drop trigger if exists trg_efecto_photo_galleries_updated_at on public.efecto_photo_galleries;
+create trigger trg_efecto_photo_galleries_updated_at
+  before update on public.efecto_photo_galleries
+  for each row execute function public.efecto_set_updated_at();
 
--- 6. GALLERY PHOTOS (Ordered images belonging strictly to a photo_gallery)
-create table if not exists public.gallery_photos (
+-- 6. EFECTO GALLERY PHOTOS (Ordered images belonging strictly to an album)
+create table if not exists public.efecto_gallery_photos (
   id uuid primary key default gen_random_uuid(),
-  gallery_id uuid not null references public.photo_galleries(id) on delete cascade,
+  gallery_id uuid not null references public.efecto_photo_galleries(id) on delete cascade,
   storage_path text not null default '',
   image_url text not null,
   aspect text not null default 'landscape'
@@ -156,13 +159,13 @@ create table if not exists public.gallery_photos (
   created_at timestamptz not null default now()
 );
 
-create index if not exists idx_gallery_photos_gallery_order
-  on public.gallery_photos (gallery_id, sort_order);
+create index if not exists idx_efecto_gallery_photos_gallery_order
+  on public.efecto_gallery_photos (gallery_id, sort_order);
 
--- 7. GALLERY SELECTIONS (Client proofing favorites & per-photo notes)
-create table if not exists public.gallery_selections (
+-- 7. EFECTO GALLERY SELECTIONS (Client proofing favorites & per-photo notes)
+create table if not exists public.efecto_gallery_selections (
   id uuid primary key default gen_random_uuid(),
-  gallery_id uuid references public.photo_galleries(id) on delete set null,
+  gallery_id uuid references public.efecto_photo_galleries(id) on delete set null,
   gallery_slug text not null default '',
   client_name text not null default '',
   client_contact text not null,
@@ -173,8 +176,8 @@ create table if not exists public.gallery_selections (
   created_at timestamptz not null default now()
 );
 
-create index if not exists idx_gallery_selections_created
-  on public.gallery_selections (created_at desc);
+create index if not exists idx_efecto_gallery_selections_created
+  on public.efecto_gallery_selections (created_at desc);
 
 -- ============================================================================
 -- SECURE RPC: UNLOCK PRIVATE INVITATION-ONLY ALBUM
@@ -183,7 +186,7 @@ create index if not exists idx_gallery_selections_created
 -- (and matching invite_passcode if one was configured by the Admin).
 -- ============================================================================
 
-create or replace function public.get_gallery_by_invite(
+create or replace function public.efecto_get_gallery_by_invite(
   p_token text,
   p_passcode text default null
 )
@@ -195,7 +198,7 @@ as $$
 declare
   v_token text := coalesce(trim(p_token), '');
   v_passcode text := coalesce(trim(p_passcode), '');
-  v_gal public.photo_galleries%rowtype;
+  v_gal public.efecto_photo_galleries%rowtype;
   v_photos jsonb;
 begin
   if v_token = '' then
@@ -204,7 +207,7 @@ begin
 
   select *
     into v_gal
-    from public.photo_galleries
+    from public.efecto_photo_galleries
    where invite_token = v_token
      and published = true
    limit 1;
@@ -248,7 +251,7 @@ begin
     '[]'::jsonb
   )
     into v_photos
-    from public.gallery_photos gp
+    from public.efecto_gallery_photos gp
    where gp.gallery_id = v_gal.id;
 
   return jsonb_build_object(
@@ -271,122 +274,120 @@ begin
 end;
 $$;
 
-revoke all on function public.get_gallery_by_invite(text, text) from public;
-grant execute on function public.get_gallery_by_invite(text, text) to anon, authenticated;
+revoke all on function public.efecto_get_gallery_by_invite(text, text) from public;
+grant execute on function public.efecto_get_gallery_by_invite(text, text) to anon, authenticated;
 
 -- ============================================================================
--- ROW LEVEL SECURITY (RLS)
--- Public visitors: read ONLY published public content; submit inquiries/selects.
--- Private albums: ZERO direct anonymous SELECT access (invite RPC only).
--- Authenticated Supabase Admin: full CRUD across both workspaces.
+-- ROW LEVEL SECURITY (RLS) — ALL POLICIES NAMESPACED WITH `Efecto `
 -- ============================================================================
 
-alter table public.works enable row level security;
-alter table public.partners enable row level security;
-alter table public.section_settings enable row level security;
-alter table public.inquiries enable row level security;
-alter table public.photo_galleries enable row level security;
-alter table public.gallery_photos enable row level security;
-alter table public.gallery_selections enable row level security;
+alter table public.efecto_works enable row level security;
+alter table public.efecto_partners enable row level security;
+alter table public.efecto_section_settings enable row level security;
+alter table public.efecto_inquiries enable row level security;
+alter table public.efecto_photo_galleries enable row level security;
+alter table public.efecto_gallery_photos enable row level security;
+alter table public.efecto_gallery_selections enable row level security;
 
--- WORKS
-drop policy if exists "Public read published works" on public.works;
-create policy "Public read published works"
-  on public.works for select
+-- EFECTO WORKS
+drop policy if exists "Efecto public read published works" on public.efecto_works;
+create policy "Efecto public read published works"
+  on public.efecto_works for select
   using (published = true or auth.role() = 'authenticated');
 
-drop policy if exists "Admin write works" on public.works;
-create policy "Admin write works"
-  on public.works for all
+drop policy if exists "Efecto admin write works" on public.efecto_works;
+create policy "Efecto admin write works"
+  on public.efecto_works for all
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
--- PARTNERS
-drop policy if exists "Public read published partners" on public.partners;
-create policy "Public read published partners"
-  on public.partners for select
+-- EFECTO PARTNERS
+drop policy if exists "Efecto public read published partners" on public.efecto_partners;
+create policy "Efecto public read published partners"
+  on public.efecto_partners for select
   using (published = true or auth.role() = 'authenticated');
 
-drop policy if exists "Admin write partners" on public.partners;
-create policy "Admin write partners"
-  on public.partners for all
+drop policy if exists "Efecto admin write partners" on public.efecto_partners;
+create policy "Efecto admin write partners"
+  on public.efecto_partners for all
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
--- SECTION SETTINGS
-drop policy if exists "Public read section settings" on public.section_settings;
-create policy "Public read section settings"
-  on public.section_settings for select
+-- EFECTO SECTION SETTINGS
+drop policy if exists "Efecto public read section settings" on public.efecto_section_settings;
+create policy "Efecto public read section settings"
+  on public.efecto_section_settings for select
   using (true);
 
-drop policy if exists "Admin write section settings" on public.section_settings;
-create policy "Admin write section settings"
-  on public.section_settings for all
+drop policy if exists "Efecto admin write section settings" on public.efecto_section_settings;
+create policy "Efecto admin write section settings"
+  on public.efecto_section_settings for all
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
--- INQUIRIES
-drop policy if exists "Public insert inquiries" on public.inquiries;
-create policy "Public insert inquiries"
-  on public.inquiries for insert
+-- EFECTO INQUIRIES
+drop policy if exists "Efecto public insert inquiries" on public.efecto_inquiries;
+create policy "Efecto public insert inquiries"
+  on public.efecto_inquiries for insert
   with check (true);
 
-drop policy if exists "Admin manage inquiries" on public.inquiries;
-create policy "Admin manage inquiries"
-  on public.inquiries for all
+drop policy if exists "Efecto admin manage inquiries" on public.efecto_inquiries;
+create policy "Efecto admin manage inquiries"
+  on public.efecto_inquiries for all
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
--- PHOTO GALLERIES (Public albums readable by everyone; Private albums Admin-only via table)
-drop policy if exists "Public read public galleries" on public.photo_galleries;
-create policy "Public read public galleries"
-  on public.photo_galleries for select
+-- EFECTO PHOTO GALLERIES (Public albums readable by everyone; Private albums Admin-only via table)
+drop policy if exists "Efecto public read public galleries" on public.efecto_photo_galleries;
+create policy "Efecto public read public galleries"
+  on public.efecto_photo_galleries for select
   using (
     (published = true and visibility = 'public')
     or auth.role() = 'authenticated'
   );
 
-drop policy if exists "Admin manage photo galleries" on public.photo_galleries;
-create policy "Admin manage photo galleries"
-  on public.photo_galleries for all
+drop policy if exists "Efecto admin manage photo galleries" on public.efecto_photo_galleries;
+create policy "Efecto admin manage photo galleries"
+  on public.efecto_photo_galleries for all
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
--- GALLERY PHOTOS (Anonymous can only see photos inside published public galleries)
-drop policy if exists "Public read public gallery photos" on public.gallery_photos;
-create policy "Public read public gallery photos"
-  on public.gallery_photos for select
+-- EFECTO GALLERY PHOTOS (Anonymous can only see photos inside published public galleries)
+drop policy if exists "Efecto public read public gallery photos" on public.efecto_gallery_photos;
+create policy "Efecto public read public gallery photos"
+  on public.efecto_gallery_photos for select
   using (
     auth.role() = 'authenticated'
     or exists (
       select 1
-        from public.photo_galleries pg
-       where pg.id = gallery_photos.gallery_id
+        from public.efecto_photo_galleries pg
+       where pg.id = efecto_gallery_photos.gallery_id
          and pg.published = true
          and pg.visibility = 'public'
     )
   );
 
-drop policy if exists "Admin manage gallery photos" on public.gallery_photos;
-create policy "Admin manage gallery photos"
-  on public.gallery_photos for all
+drop policy if exists "Efecto admin manage gallery photos" on public.efecto_gallery_photos;
+create policy "Efecto admin manage gallery photos"
+  on public.efecto_gallery_photos for all
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
--- GALLERY SELECTIONS (Clients can submit selections; Admin reviews/manages)
-drop policy if exists "Public submit gallery selections" on public.gallery_selections;
-create policy "Public submit gallery selections"
-  on public.gallery_selections for insert
+-- EFECTO GALLERY SELECTIONS (Clients can submit selections; Admin reviews/manages)
+drop policy if exists "Efecto public submit gallery selections" on public.efecto_gallery_selections;
+create policy "Efecto public submit gallery selections"
+  on public.efecto_gallery_selections for insert
   with check (true);
 
-drop policy if exists "Admin manage gallery selections" on public.gallery_selections;
-create policy "Admin manage gallery selections"
-  on public.gallery_selections for all
+drop policy if exists "Efecto admin manage gallery selections" on public.efecto_gallery_selections;
+create policy "Efecto admin manage gallery selections"
+  on public.efecto_gallery_selections for all
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
 -- ============================================================================
--- STORAGE BUCKETS (SEPARATED: Site Media vs. Photography Galleries)
+-- STORAGE BUCKETS (SEPARATED & NAMESPACED: efecto-media & efecto-galleries)
+-- Never touches existing buckets (e.g. anthology-images, moka-photos).
 -- ============================================================================
 
 insert into storage.buckets (id, name, public)
@@ -396,43 +397,43 @@ values
 on conflict (id) do nothing;
 
 -- efecto-media (Site CMS assets)
-drop policy if exists "Public view efecto-media" on storage.objects;
-create policy "Public view efecto-media"
+drop policy if exists "Efecto public view efecto-media" on storage.objects;
+create policy "Efecto public view efecto-media"
   on storage.objects for select
   using (bucket_id = 'efecto-media');
 
-drop policy if exists "Admin upload efecto-media" on storage.objects;
-create policy "Admin upload efecto-media"
+drop policy if exists "Efecto admin upload efecto-media" on storage.objects;
+create policy "Efecto admin upload efecto-media"
   on storage.objects for insert
   with check (bucket_id = 'efecto-media' and auth.role() = 'authenticated');
 
-drop policy if exists "Admin update efecto-media" on storage.objects;
-create policy "Admin update efecto-media"
+drop policy if exists "Efecto admin update efecto-media" on storage.objects;
+create policy "Efecto admin update efecto-media"
   on storage.objects for update
   using (bucket_id = 'efecto-media' and auth.role() = 'authenticated');
 
-drop policy if exists "Admin delete efecto-media" on storage.objects;
-create policy "Admin delete efecto-media"
+drop policy if exists "Efecto admin delete efecto-media" on storage.objects;
+create policy "Efecto admin delete efecto-media"
   on storage.objects for delete
   using (bucket_id = 'efecto-media' and auth.role() = 'authenticated');
 
 -- efecto-galleries (Photography Gallery Albums — fully separated bucket)
-drop policy if exists "Public view efecto-galleries" on storage.objects;
-create policy "Public view efecto-galleries"
+drop policy if exists "Efecto public view efecto-galleries" on storage.objects;
+create policy "Efecto public view efecto-galleries"
   on storage.objects for select
   using (bucket_id = 'efecto-galleries');
 
-drop policy if exists "Admin upload efecto-galleries" on storage.objects;
-create policy "Admin upload efecto-galleries"
+drop policy if exists "Efecto admin upload efecto-galleries" on storage.objects;
+create policy "Efecto admin upload efecto-galleries"
   on storage.objects for insert
   with check (bucket_id = 'efecto-galleries' and auth.role() = 'authenticated');
 
-drop policy if exists "Admin update efecto-galleries" on storage.objects;
-create policy "Admin update efecto-galleries"
+drop policy if exists "Efecto admin update efecto-galleries" on storage.objects;
+create policy "Efecto admin update efecto-galleries"
   on storage.objects for update
   using (bucket_id = 'efecto-galleries' and auth.role() = 'authenticated');
 
-drop policy if exists "Admin delete efecto-galleries" on storage.objects;
-create policy "Admin delete efecto-galleries"
+drop policy if exists "Efecto admin delete efecto-galleries" on storage.objects;
+create policy "Efecto admin delete efecto-galleries"
   on storage.objects for delete
   using (bucket_id = 'efecto-galleries' and auth.role() = 'authenticated');
